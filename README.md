@@ -82,6 +82,26 @@ committed. See [`.gitignore`](.gitignore).
 English is the primary language for repository content and deliverables. Local
 scratch notes may be written in Chinese and are not committed.
 
+## Prototype status
+
+The first controlled experiment uses prompt-grouped five-fold OOF predictions on
+synthetic response embeddings with a known tie/winner mechanism. It is a
+structural prototype, not competition evidence.
+
+| Model | OOF log loss | Exchange error | Identical-response A/B bias |
+| --- | ---: | ---: | ---: |
+| Flat three-class | 0.808007 | 9.91e-02 | 1.07e-01 |
+| Flat + exchange augmentation | **0.807184** | **0.00e+00** | **0.00e+00** |
+| S2BT | 0.813988 | **0.00e+00** | **0.00e+00** |
+
+S2BT enforces A/B symmetry structurally, but it has not beaten the flat model
+with exchange augmentation. It is therefore a candidate for real-data
+validation, not the declared final model. Reproduce the experiment with:
+
+```powershell
+python scripts/prototype_s2bt.py
+```
+
 ## Results
 
 This section will be updated only with results produced by a merged `main`

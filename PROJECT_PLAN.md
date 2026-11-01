@@ -82,6 +82,12 @@ The key evaluation question is not whether it beats a public notebook. The team
 must show whether S2BT improves OOF log loss over a flat three-class model, and
 whether that improvement survives alternative folds and calibration.
 
+Prototype v0 (2026-11-02) passed exact exchange-consistency and
+identical-response symmetry checks, but it was about 0.0068 log loss worse than
+a flat model with exchange augmentation on controlled synthetic folds. S2BT
+therefore remains an experimental contribution; it will not be described as the
+final method unless real prompt-grouped OOF results support it.
+
 ### 4.3 Validation and submission protocol
 
 - Primary metric: five-fold OOF multi-class log loss; accuracy is secondary.

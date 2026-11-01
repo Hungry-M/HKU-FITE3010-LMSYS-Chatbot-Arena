@@ -15,6 +15,7 @@ model weights belong in ignored artifact directories, not in Git.
 
 | ID | Date | Owner | Commit | Split | Model / features | OOF log loss | LB log loss | Runtime | Status |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| P-SYN-01 | 2026-11-02 | A | `abcf77f` | 5-fold grouped synthetic | Linear flat / exchange / S2BT | 0.8072 flat+exchange; 0.8140 S2BT | N/A | ~5 s | S2BT rejected as performance evidence |
 | M0 |  |  |  | prior | Class priors |  |  |  | Planned |
 | M1 |  |  |  |  | TF-IDF baseline |  |  |  | Planned |
 | M1+ |  |  |  |  | Behavioral features |  |  |  | Planned |
@@ -26,13 +27,13 @@ model weights belong in ignored artifact directories, not in Git.
 
 | Experiment | Exchange consistency | Two-stage head | Calibration | Blend | OOF log loss | Delta vs prior row |
 | --- | --- | --- | --- | --- | ---: | ---: |
-| Flat baseline |  |  |  |  |  |  |
-| Plus exchange |  |  |  |  |  |  |
-| Plus two-stage |  |  |  |  |  |  |
+| Flat baseline | No | No | No | No | 0.808007 |  |
+| Plus exchange | Yes | No | No | No | 0.807184 | -0.000823 |
+| Plus two-stage | Yes | Yes | No | No | 0.813988 | +0.006804 vs exchange |
 | Plus calibration |  |  |  |  |  |  |
 
 ## Failed attempts
 
 | Date | Attempt | Observation | Decision |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 2026-11-02 | S2BT v0 on controlled synthetic data | Exact exchange consistency, but +0.0068 grouped-OOF log loss versus a flat model with exchange augmentation | Keep S2BT as an ablation; promote only if real prompt-grouped OOF improves |
