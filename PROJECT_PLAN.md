@@ -2,7 +2,8 @@
 
 > Version: 1.0  
 > Date: 2026-11-02  
-> Team size: 2  
+> Team: @Hungry-M (Role A) and @UssCuriosity (Role B)  
+> Repository: `HKU-FITE3010-LMSYS-Chatbot-Arena`  
 > Project deadline: 2026-12-01  
 > Internal freeze: 2026-11-24  
 > Internal completion target: 2026-11-29
@@ -111,9 +112,9 @@ whether that improvement survives alternative folds and calibration.
 - Both members can execute the final inference workflow.
 - One short weekly sync records decisions and blockers.
 
-The default assignment is Hungry-M as Role A and the teammate as Role B. Role B
-owns analysis decisions for the report; Role A owns final model decisions. Either
-assignment remains provisional until the teammate explicitly confirms it.
+The default assignment is @Hungry-M as Role A and @UssCuriosity as Role B. Role
+B owns analysis decisions for the report; Role A owns final model decisions.
+Either assignment remains provisional until the teammate explicitly confirms it.
 
 ## 6. Milestones and decision gates
 
