@@ -5,8 +5,8 @@ prompt and two anonymous chatbot responses, the task is to estimate the
 probabilities that response A wins, response B wins, or the comparison is a tie.
 The primary competition metric is multi-class log loss.
 
-> Status: Phase 0 repository setup. No competition results have been recorded
-> yet.
+> Status: Real-data baselines complete. The current prompt-grouped OOF reference
+> is 1.024502 log loss from a calibrated pairwise-feature LightGBM.
 
 ## Project objective
 
@@ -37,6 +37,7 @@ valid submission and credible validation come before leaderboard tuning.
 ├── tests/            # Fast unit and schema tests
 ├── CONTRIBUTING.md
 ├── EXPERIMENTS.md
+├── GPU_HANDOFF.md
 └── PROJECT_PLAN.md
 ```
 
@@ -50,6 +51,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m pytest
 ```
+
+For the GPU laptop, follow [`GPU_HANDOFF.md`](GPU_HANDOFF.md) before starting a
+new experiment.
 
 Validate a generated submission after downloading the competition files:
 
