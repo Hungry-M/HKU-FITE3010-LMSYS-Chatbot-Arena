@@ -1,0 +1,39 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.kaggle/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Data and artifacts
+data/*
+!data/README.md
+artifacts/
+models/
+checkpoints/
+logs/
+wandb/
+
+# Submissions are generated outputs
+submissions/*
+!submissions/.gitkeep
+
+# Notebook and OS clutter
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini
