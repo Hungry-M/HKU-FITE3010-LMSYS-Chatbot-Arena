@@ -1,0 +1,63 @@
+{
+  "kind": "controlled_synthetic_prototype",
+  "config": {
+    "groups": 3000,
+    "responses_per_group": 2,
+    "feature_dim": 4,
+    "noise": 0.65,
+    "folds": 5,
+    "seed": 42
+  },
+  "validation": "prompt-grouped stratified OOF",
+  "row_count": 6000,
+  "group_count": 3000,
+  "label_counts": [
+    2628,
+    2642,
+    730
+  ],
+  "models": {
+    "prior": {
+      "log_loss": 0.9793969548629708,
+      "accuracy": 0.433
+    },
+    "flat": {
+      "log_loss": 0.8080067838597815,
+      "accuracy": 0.6563333333333333
+    },
+    "flat_exchange": {
+      "log_loss": 0.8071843824437596,
+      "accuracy": 0.6558333333333334
+    },
+    "s2bt": {
+      "log_loss": 0.8139882202852089,
+      "accuracy": 0.6553333333333333
+    },
+    "generative_floor": {
+      "log_loss": 0.6706242826443954,
+      "accuracy": 0.7233333333333334
+    }
+  },
+  "s2bt_minus_flat_row_loss": {
+    "mean": 0.005981436425427246,
+    "ci95_lower": 0.0032992879540427885,
+    "ci95_upper": 0.008736571189575586,
+    "ci_method": "prompt-grouped percentile bootstrap"
+  },
+  "s2bt_minus_flat_exchange_row_loss": {
+    "mean": 0.006803837841449394,
+    "ci95_lower": 0.004154756728757927,
+    "ci95_upper": 0.00932196690713254,
+    "ci_method": "prompt-grouped percentile bootstrap"
+  },
+  "exchange_consistency_error": {
+    "s2bt": 3.3306690738754696e-16,
+    "flat": 0.09913682283571562,
+    "flat_exchange": 0.0
+  },
+  "max_identical_response_side_bias": {
+    "s2bt": 0.0,
+    "flat": 0.10699815840675048,
+    "flat_exchange": 0.0
+  }
+}
