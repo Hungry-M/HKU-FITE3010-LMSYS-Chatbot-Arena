@@ -107,6 +107,18 @@ python scripts/prototype_s2bt.py
 This section will be updated only with results produced by a merged `main`
 commit.
 
-| Model | Validation log loss | Kaggle log loss | Commit |
-| --- | ---: | ---: | --- |
-| Pending |  |  |  |
+The current test split contains only three rows, so a public leaderboard score
+would be too noisy for model selection. All comparisons use the same
+prompt-grouped, stratified five-fold OOF split.
+
+| Model | OOF log loss | OOF accuracy | Candidate submitted | Commit |
+| --- | ---: | ---: | --- | --- |
+| Class priors | 1.097227 | 0.3491 | No | `5b9a5d9` |
+| TF-IDF, raw | 1.126215 | 0.3794 | No | `5b9a5d9` |
+| TF-IDF, calibrated | 1.088213 | 0.3826 | No | `5b9a5d9` |
+| Pairwise features + LightGBM, raw | 1.024732 | 0.4768 | No | `5b9a5d9` |
+| **Pairwise features + LightGBM, calibrated** | **1.024502** | **0.4768** | Local candidate | `5b9a5d9` |
+
+The current reference model is the calibrated pairwise-feature LightGBM. Its
+three-row candidate file is `submissions/lgbm_features_calibrated.csv` and passes
+the local submission-schema check.

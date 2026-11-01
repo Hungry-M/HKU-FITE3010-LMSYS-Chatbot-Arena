@@ -16,14 +16,19 @@ model weights belong in ignored artifact directories, not in Git.
 | ID | Date | Owner | Commit | Split | Model / features | OOF log loss | LB log loss | Runtime | Status |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | P-SYN-01 | 2026-11-02 | A | `abcf77f` | 5-fold grouped synthetic | Linear flat / exchange / S2BT | 0.8072 flat+exchange; 0.8140 S2BT | N/A | ~5 s | S2BT rejected as performance evidence |
-| M0 |  |  |  | prior | Class priors |  |  |  | Planned |
-| M1 |  |  |  |  | TF-IDF baseline |  |  |  | Planned |
-| M1+ |  |  |  |  | Behavioral features |  |  |  | Planned |
+| M0 | 2026-11-02 | A | `5b9a5d9` | grouped 5-fold | Class priors | 1.097227 | N/A | <1 s | Reference floor |
+| M1a | 2026-11-02 | A | `5b9a5d9` | grouped 5-fold | Word TF-IDF + SGD | 1.126215 | N/A | 320 s | Rejected: overconfident |
+| M1b | 2026-11-02 | A | `5b9a5d9` | grouped 5-fold | M1a + temperature/prior | 1.088213 | N/A | 11 s | Keep as lexical ablation |
+| M1+ | 2026-11-02 | A | `5b9a5d9` | grouped 5-fold | 80 pairwise features + LightGBM | 1.024732 | N/A | 107 s | Current baseline |
+| M1+c | 2026-11-02 | A | `5b9a5d9` | grouped 5-fold | M1+ + temperature/prior | **1.024502** | N/A | 11 s | **Current reference** |
 | M2 |  |  |  |  | Transformer baseline |  |  |  | Planned |
 | M3 |  |  |  |  | S2BT |  |  |  | Planned |
 | M4 |  |  |  |  | Calibrated blend |  |  |  | Planned |
 
 ## Ablation matrix
+
+The following rows record the controlled synthetic prototype; they are not
+real-data results.
 
 | Experiment | Exchange consistency | Two-stage head | Calibration | Blend | OOF log loss | Delta vs prior row |
 | --- | --- | --- | --- | --- | ---: | ---: |
@@ -37,3 +42,4 @@ model weights belong in ignored artifact directories, not in Git.
 | Date | Attempt | Observation | Decision |
 | --- | --- | --- | --- |
 | 2026-11-02 | S2BT v0 on controlled synthetic data | Exact exchange consistency, but +0.0068 grouped-OOF log loss versus a flat model with exchange augmentation | Keep S2BT as an ablation; promote only if real prompt-grouped OOF improves |
+| 2026-11-02 | Raw TF-IDF baseline | OOF log loss 1.1262 was worse than the 1.0972 prior because SGD probabilities were overconfident | Keep as an ablation; always report calibration |

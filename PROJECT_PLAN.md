@@ -67,6 +67,12 @@ reproducibility, then leaderboard optimization.
 If compute is limited, keep the M1+ pipeline and calibration rather than starting
 an unvalidated large-model fine-tune.
 
+As of 2026-11-02, the reference model is a calibrated LightGBM model over 80
+interpretable pairwise text features. Its prompt-grouped five-fold OOF log loss
+is **1.024502** on 57,477 training rows. The official test file contains only
+three rows, so every future model must be compared against this OOF result
+rather than tuned on the public leaderboard.
+
 ### 4.2 Core contribution: S2BT
 
 The proposed model decomposes the three-class problem into:
