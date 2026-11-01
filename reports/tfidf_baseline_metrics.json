@@ -1,0 +1,78 @@
+{
+  "kind": "real_data_tfidf_baseline",
+  "config": {
+    "max_chars_per_field": 3000,
+    "max_features": 80000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 3,
+    "classifier": "SGDClassifier(log_loss, average=True)",
+    "alpha": 1e-05,
+    "seed": 42,
+    "validation": "prompt-grouped stratified 5-fold OOF"
+  },
+  "rows": 57477,
+  "models": {
+    "prior": {
+      "log_loss": 1.097258042986675,
+      "accuracy": 0.34907876193955845
+    },
+    "tfidf": {
+      "log_loss": 1.1262154538850286,
+      "accuracy": 0.37938653722358506
+    }
+  },
+  "fold_results": [
+    {
+      "fold": 0,
+      "train_rows": 45826,
+      "validation_rows": 11651,
+      "vocabulary_size": 80000,
+      "log_loss": 1.1247357118336692,
+      "accuracy": 0.3854604754956656,
+      "seconds": 57.59636589998263
+    },
+    {
+      "fold": 1,
+      "train_rows": 46028,
+      "validation_rows": 11449,
+      "vocabulary_size": 80000,
+      "log_loss": 1.116696105172636,
+      "accuracy": 0.38937898506419777,
+      "seconds": 75.68043569999281
+    },
+    {
+      "fold": 2,
+      "train_rows": 46091,
+      "validation_rows": 11386,
+      "vocabulary_size": 80000,
+      "log_loss": 1.130560932761835,
+      "accuracy": 0.37502195678903916,
+      "seconds": 53.17647950001992
+    },
+    {
+      "fold": 3,
+      "train_rows": 45962,
+      "validation_rows": 11515,
+      "vocabulary_size": 80000,
+      "log_loss": 1.1251343699996794,
+      "accuracy": 0.37724706904038213,
+      "seconds": 62.45576829998754
+    },
+    {
+      "fold": 4,
+      "train_rows": 46001,
+      "validation_rows": 11476,
+      "vocabulary_size": 80000,
+      "log_loss": 1.1339880712165942,
+      "accuracy": 0.3697281282676891,
+      "seconds": 70.10118050000165
+    }
+  ],
+  "tfidf_minus_prior_row_loss": {
+    "mean": 0.028957410898353738
+  },
+  "total_seconds": 321.5959990999836
+}

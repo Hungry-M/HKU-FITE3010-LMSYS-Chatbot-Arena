@@ -1,0 +1,118 @@
+{
+  "files": {
+    "train.csv": {
+      "bytes": 184175071,
+      "sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2"
+    },
+    "test.csv": {
+      "bytes": 10658,
+      "sha256": "4d6a47208951532a0b6bf862a75531806270f4782afc342125fd399682d09957"
+    },
+    "sample_submission.csv": {
+      "bytes": 237,
+      "sha256": "e57b163939f13472cb79f019436a3d980fa1fd6fc69db6177d9fcf8c7b55d4e9"
+    }
+  },
+  "train": {
+    "rows": 57477,
+    "columns": [
+      "id",
+      "model_a",
+      "model_b",
+      "prompt",
+      "response_a",
+      "response_b",
+      "winner_model_a",
+      "winner_model_b",
+      "winner_tie"
+    ],
+    "missing": {},
+    "label_counts": [
+      20064,
+      19652,
+      17761
+    ]
+  },
+  "test": {
+    "rows": 3,
+    "columns": [
+      "id",
+      "prompt",
+      "response_a",
+      "response_b"
+    ],
+    "missing": {},
+    "ids_match_sample": true
+  },
+  "prompts": {
+    "rows": 57477,
+    "unique_exact": 51734,
+    "unique_canonical": 51209,
+    "rows_in_multi_row_groups": 9556,
+    "multi_row_groups": 3288,
+    "max_rows_per_group": 107
+  },
+  "text_lengths": {
+    "prompt": {
+      "mean": 369.19858378133864,
+      "median": 96.0,
+      "p90": 784.0,
+      "p99": 4920.39999999998,
+      "max": 33056.0
+    },
+    "response_a": {
+      "mean": 1377.8189188718966,
+      "median": 1076.0,
+      "p90": 2787.0,
+      "p99": 7004.919999999984,
+      "max": 54058.0
+    },
+    "response_b": {
+      "mean": 1386.1621692155122,
+      "median": 1086.0,
+      "p90": 2781.4000000000015,
+      "p99": 7071.479999999996,
+      "max": 53830.0
+    }
+  },
+  "folds": {
+    "n_splits": 5,
+    "seed": 42,
+    "grouped_by": "canonical prompt",
+    "rows_per_fold": {
+      "0": 11651,
+      "1": 11449,
+      "2": 11386,
+      "3": 11515,
+      "4": 11476
+    },
+    "label_counts_per_fold": {
+      "0": [
+        4032,
+        3939,
+        3680
+      ],
+      "1": [
+        4038,
+        3898,
+        3513
+      ],
+      "2": [
+        3922,
+        3975,
+        3489
+      ],
+      "3": [
+        4038,
+        3931,
+        3546
+      ],
+      "4": [
+        4034,
+        3909,
+        3533
+      ]
+    },
+    "manifest": "data/processed/fold_manifest.csv"
+  }
+}
