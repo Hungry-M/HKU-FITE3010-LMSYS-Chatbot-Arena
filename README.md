@@ -129,6 +129,14 @@ sparse blocks and evaluates `C = 0.1, 1, 10` sequentially. Check the convergence
 flag before comparing candidates. Record the commit alongside the input checksum
 and package versions in the output when logging a run.
 
+The [M2 feature specification](configs/ml_v1_m2_features.md) fixes the
+requirements, interactions and reporting subsets. Run E3, E4, E5, E6a and
+E6b in order on the same F0 with:
+
+```powershell
+python scripts/run_ml_development.py M2 --train-csv data/raw/train.csv --output data/processed/ml_v1/f0_m2.json
+```
+
 Run the synthetic smoke test with
 `python -m pytest tests/test_ml_development.py`. Keep final holdout scoring
 until after the full model and calibration decisions are frozen.

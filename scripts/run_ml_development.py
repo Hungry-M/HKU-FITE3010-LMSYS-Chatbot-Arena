@@ -1,4 +1,4 @@
-"""Audit the locked ML split or score one baseline on development F0."""
+"""Audit the locked ML split or run experiments on development F0."""
 
 from __future__ import annotations
 
@@ -11,7 +11,9 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
+from scipy.sparse import csr_matrix, hstack
 from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 for source_dir in (ROOT_DIR, ROOT_DIR / "src"):
@@ -26,6 +28,7 @@ from arena.development import (  # noqa: E402
 )
 from arena.field_tfidf import WORD_OPTIONS, FieldTfidf  # noqa: E402
 from arena.metrics import multiclass_accuracy, multiclass_log_loss  # noqa: E402
+from arena.prompt_style import build_prompt_style, subset_masks  # noqa: E402
 from arena.text_features import pair_features  # noqa: E402
 from scripts.prepare_data import sha256  # noqa: E402
 
@@ -39,7 +42,9 @@ def score(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
     }
 
 
-def fit_and_score(model, fit_x, fit_y, validation_x, validation_y) -> dict[str, object]:
+def fit_and_score(
+    model, fit_x, fit_y, validation_x, validation_y, *, subsets=None,
+) -> dict[str, object]:
     started = perf_counter()
     model.fit(fit_x, fit_y)
     fit_seconds = perf_counter() - started
@@ -48,11 +53,113 @@ def fit_and_score(model, fit_x, fit_y, validation_x, validation_y) -> dict[str, 
     started = perf_counter()
     probabilities = model.predict_proba(validation_x)
     predict_seconds = perf_counter() - started
-    return {
+    result = {
         **score(validation_y, probabilities),
         "fit_seconds": fit_seconds,
         "predict_seconds": predict_seconds,
         "model": model.get_params(),
+    }
+    if subsets is not None:
+        result["subsets"] = {
+            name: {
+                "rows": int(mask.sum()),
+                **(score(validation_y[mask], probabilities[mask])
+                   if mask.any() else {"log_loss": None, "accuracy": None}),
+            }
+            for name, mask in subsets.items()
+        }
+    return result
+
+
+def build_development_logistic(c_value: float, seed: int) -> LogisticRegression:
+    return LogisticRegression(
+        C=c_value, solver="saga", penalty="l2", max_iter=2_000, tol=1e-3,
+        random_state=seed,
+    )
+
+
+def logistic_convergence(model: LogisticRegression) -> dict[str, int | bool]:
+    iterations = int(model.n_iter_.max())
+    return {"iterations": iterations, "converged": iterations < model.max_iter}
+
+
+def run_prompt_style_ablations(
+    fit_rows: pd.DataFrame,
+    fit_y: np.ndarray,
+    validation_rows: pd.DataFrame,
+    validation_y: np.ndarray,
+    *,
+    seed: int,
+) -> dict[str, object]:
+    from scripts.train_lgbm_baseline import build_lgbm_classifier
+
+    fit_pair, _ = pair_features(*(fit_rows[name] for name in PROMPT_COLUMNS))
+    fit_style = build_prompt_style(fit_rows, fit_pair)
+    long_text_chars = int(np.quantile(fit_style.total_chars, 0.90, method="higher"))
+    coverage = {
+        name: {"rows": int(flag.sum()), "fraction": float(flag.mean())}
+        for name, flag in fit_style.requirements.items()
+    }
+    print(
+        json.dumps({"fit_requirement_coverage": coverage, "long_text_chars": long_text_chars}),
+        file=sys.stderr, flush=True,
+    )
+
+    validation_pair, _ = pair_features(*(validation_rows[name] for name in PROMPT_COLUMNS))
+    validation_style = build_prompt_style(validation_rows, validation_pair)
+    subsets = subset_masks(validation_style, validation_y, long_text_chars)
+    fit_numeric = pd.concat([
+        fit_pair, fit_style.extra_differences, fit_style.requirements, fit_style.interactions,
+    ], axis=1)
+    validation_numeric = pd.concat([
+        validation_pair, validation_style.extra_differences,
+        validation_style.requirements, validation_style.interactions,
+    ], axis=1)
+    scaler = StandardScaler(with_mean=False)
+    fit_scaled = scaler.fit_transform(fit_numeric)
+    validation_scaled = scaler.transform(validation_numeric)
+
+    encoder = FieldTfidf()
+    fit_text = encoder.fit_transform(fit_rows)
+    validation_text = encoder.transform(validation_rows)
+    e3_width = fit_pair.shape[1] + fit_style.extra_differences.shape[1]
+    e4_width = e3_width + fit_style.requirements.shape[1]
+
+    experiments = {}
+    for stage, width in (("E3", e3_width), ("E4", e4_width), ("E5", fit_numeric.shape[1])):
+        model = build_development_logistic(0.1, seed)
+        result = fit_and_score(
+            model,
+            hstack([fit_text, csr_matrix(fit_scaled[:, :width])], format="csr"),
+            fit_y,
+            hstack([validation_text, csr_matrix(validation_scaled[:, :width])], format="csr"),
+            validation_y, subsets=subsets,
+        )
+        experiments[stage] = {
+            **result, **logistic_convergence(model), "feature_count": fit_text.shape[1] + width,
+        }
+        print(f"{stage} complete", file=sys.stderr, flush=True)
+
+    del fit_text, validation_text
+    for stage, add_products in (("E6a", False), ("E6b", True)):
+        fit_blocks = [fit_pair, fit_style.requirements]
+        validation_blocks = [validation_pair, validation_style.requirements]
+        if add_products:
+            fit_blocks.append(fit_style.interactions)
+            validation_blocks.append(validation_style.interactions)
+        fit_x = pd.concat(fit_blocks, axis=1)
+        validation_x = pd.concat(validation_blocks, axis=1)
+        model = build_lgbm_classifier(trees=500, seed=seed)
+        experiments[stage] = {
+            **fit_and_score(model, fit_x, fit_y, validation_x, validation_y, subsets=subsets),
+            "feature_count": fit_x.shape[1],
+        }
+        print(f"{stage} complete", file=sys.stderr, flush=True)
+
+    return {
+        "fit_requirement_coverage": coverage,
+        "long_text_chars": long_text_chars,
+        "experiments": experiments,
     }
 
 
@@ -87,6 +194,12 @@ def run_baseline(
     development = train.iloc[~split.holdout]
     fit_rows = development.iloc[~validate]
     validation_rows = development.iloc[validate]
+    if experiment == "M2":
+        return {
+            **result,
+            **run_prompt_style_ablations(fit_rows, fit_y, validation_rows, validation_y, seed=seed),
+        }
+
     started = perf_counter()
     if experiment == "E1":
         from scripts.train_lgbm_baseline import build_lgbm_classifier
@@ -108,17 +221,9 @@ def run_baseline(
     feature_seconds = perf_counter() - started
     candidates = []
     for c_value in (0.1, 1.0, 10.0):
-        model = LogisticRegression(
-            C=c_value, solver="saga", penalty="l2", max_iter=2_000, tol=1e-3,
-            random_state=seed,
-        )
+        model = build_development_logistic(c_value, seed)
         candidate = fit_and_score(model, fit_x, fit_y, validation_x, validation_y)
-        iterations = int(model.n_iter_.max())
-        candidates.append({
-            **candidate,
-            "iterations": iterations,
-            "converged": iterations < model.max_iter,
-        })
+        candidates.append({**candidate, **logistic_convergence(model)})
     return {
         **result,
         "tfidf": {**WORD_OPTIONS, "fields": list(PROMPT_COLUMNS), "dtype": "float32"},
@@ -131,7 +236,7 @@ def run_baseline(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("audit", "E0", "E1", "E2"))
+    parser.add_argument("stage", choices=("audit", "E0", "E1", "E2", "M2"))
     parser.add_argument("--train-csv", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="Optional path for the aggregate JSON")
     args = parser.parse_args()
@@ -148,9 +253,9 @@ def main() -> int:
     train = pd.read_csv(args.train_csv, usecols=columns)
     split = make_development_split(train, **split_config)
     packages = ["numpy", "pandas", "scikit-learn"]
-    if args.stage == "E1":
+    if args.stage in ("E1", "M2"):
         packages.append("lightgbm")
-    elif args.stage == "E2":
+    if args.stage in ("E2", "M2"):
         packages.append("scipy")
     report = {
         "stage": args.stage,

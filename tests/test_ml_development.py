@@ -9,9 +9,11 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import isspmatrix_csr
 
-from arena.data import LABEL_COLUMNS
+from arena.data import LABEL_COLUMNS, PROMPT_COLUMNS
 from arena.development import make_development_split
 from arena.field_tfidf import FieldTfidf
+from arena.prompt_style import build_prompt_style, subset_masks
+from arena.text_features import pair_features
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,6 +77,36 @@ def test_tfidf_shares_train_vocabulary_and_keeps_positions() -> None:
     assert features[0, width + vocabulary["alpha"]] == 0
 
 
+def test_prompt_style_multiplies_only_the_matching_signed_differences() -> None:
+    text = "Step 1: prepare\n- item\n\n~~~python\nprint(1)\n~~~"
+    rows = pd.DataFrame({
+        "prompt": ['["Answer briefly, step by step", "Write a Python function"]', "Why?"],
+        "response_a": [text, text],
+        "response_b": ["Plain answer.", "Plain answer."],
+    })
+
+    def measure(frame: pd.DataFrame):
+        pair, _ = pair_features(*(frame[name] for name in PROMPT_COLUMNS))
+        return pair, build_prompt_style(frame, pair)
+
+    pair, style = measure(rows)
+    np.testing.assert_array_equal(style.requirements.to_numpy(), [[1, 1, 1], [0, 0, 0]])
+    np.testing.assert_allclose(style.interactions.iloc[0], [
+        pair.loc[0, "log_char_ratio"], 1, 1, 1, 1, len("print(1)\n") / len(text),
+    ])
+    np.testing.assert_array_equal(style.interactions.iloc[1], np.zeros(6))
+    swapped_rows = rows.assign(response_a=rows["response_b"], response_b=rows["response_a"])
+    _, swapped = measure(swapped_rows)
+    np.testing.assert_allclose(swapped.interactions, -style.interactions)
+
+    masks = subset_masks(style, np.array([0, 2]), int(style.total_chars[0]))
+    np.testing.assert_array_equal(masks["no_requirement"], [False, True])
+    np.testing.assert_array_equal(masks["tie"], [False, True])
+    np.testing.assert_array_equal(masks["multi_turn"], [True, False])
+    np.testing.assert_array_equal(masks["long_text"], [True, False])
+    np.testing.assert_array_equal(masks["contains_code"], [True, True])
+
+
 def test_development_cli_audits_then_scores_the_same_f0(tmp_path: Path) -> None:
     train = synthetic_train()
     train_path = tmp_path / "synthetic_train.csv"
@@ -104,7 +136,7 @@ def test_development_cli_audits_then_scores_the_same_f0(tmp_path: Path) -> None:
     assert "development_metrics" not in audit_report
     f0 = audit["folds"][0]
     results = {}
-    for stage in ("E0", "E1", "E2"):
+    for stage in ("E0", "E1", "E2", "M2"):
         report = run(stage)
         assert report["protocol"] == audit_report["protocol"]
         assert report["input_sha256"] == audit_report["input_sha256"]
@@ -119,4 +151,17 @@ def test_development_cli_audits_then_scores_the_same_f0(tmp_path: Path) -> None:
     assert results["E1"]["feature_count"] == 80
     assert [item["model"]["C"] for item in results["E2"]["candidates"]] == [0.1, 1.0, 10.0]
     assert all(np.isfinite(item["log_loss"]) for item in results["E2"]["candidates"])
+    m2 = results["M2"]["experiments"]
+    assert list(m2) == ["E3", "E4", "E5", "E6a", "E6b"]
+    e2_width = results["E2"]["feature_count"]
+    assert [item["feature_count"] for item in m2.values()] == [
+        e2_width + 84, e2_width + 87, e2_width + 93, 83, 89,
+    ]
+    for stage in ("E3", "E4", "E5"):
+        assert m2[stage]["model"] == results["E2"]["candidates"][0]["model"]
+    for stage in ("E6a", "E6b"):
+        assert m2[stage]["model"] == results["E1"]["model"]
+    for experiment in m2.values():
+        assert experiment["subsets"]["no_requirement"]["rows"] == f0["validation"]["rows"]
+        assert experiment["subsets"]["brief"] == {"rows": 0, "log_loss": None, "accuracy": None}
     assert list(tmp_path.iterdir()) == [train_path]
