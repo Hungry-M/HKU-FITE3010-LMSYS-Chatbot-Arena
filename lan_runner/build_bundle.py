@@ -1,0 +1,57 @@
+"""Build a data-free Windows runner ZIP from the fixed E1 Git revision."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import subprocess
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from lan_ml_api import COMMIT, sha256
+
+SERVICE = Path(__file__).resolve().parent
+RUNTIME_PATHS = (
+    "src/arena", "configs/ml_v1.json", "scripts/run_ml_development.py",
+    "scripts/train_lgbm_baseline.py", "scripts/prepare_data.py",
+)
+SERVICE_FILES = (
+    "lan_ml_api.py", "requirements-e1.txt", "START-HERE.zh.md",
+    "TARGET-AGENT.zh.md", "sshd_config.template",
+)
+
+
+def build(output: Path) -> str:
+    snapshot = subprocess.run(
+        ["git", "archive", "--format=zip", COMMIT, *RUNTIME_PATHS],
+        cwd=SERVICE.parent, check=True, stdout=subprocess.PIPE,
+    ).stdout
+    with ZipFile(io.BytesIO(snapshot)) as source:
+        runtime = {item.filename: source.read(item) for item in source.infolist() if not item.is_dir()}
+    manifest = {
+        "experiment_commit": COMMIT,
+        "runtime_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in runtime.items()},
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(output, "x") as bundle:
+        def write(name: str, data: bytes) -> None:
+            bundle.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+
+        for name in SERVICE_FILES:
+            write(name, (SERVICE / name).read_bytes())
+        for name, data in runtime.items():
+            write(f"runtime/{name}", data)
+        write("manifest.json", (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+    digest = sha256(output)
+    output.with_suffix(output.suffix + ".sha256").write_text(
+        f"{digest}  {output.name}\n", encoding="ascii",
+    )
+    return digest
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    print(build(parser.parse_args().output))

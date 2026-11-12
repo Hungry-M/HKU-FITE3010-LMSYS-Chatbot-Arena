@@ -1,0 +1,15 @@
+# For a dedicated Windows OpenSSH service. Replace all <placeholders>.
+# Check with sshd -t and inspect the effective policy before starting.
+Port 22222
+ListenAddress <TARGET_PRIVATE_IPV4>
+HostKey <ABSOLUTE_PATH_TO_ED25519_HOST_PRIVATE_KEY>
+AllowUsers <LOWERCASE_NONADMIN_ACCOUNT>@<CONTROLLER_PRIVATE_IPV4>
+PubkeyAuthentication yes
+PasswordAuthentication no
+AuthenticationMethods publickey
+AuthorizedKeysFile .ssh/authorized_keys
+AllowAgentForwarding no
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:8765
+GatewayPorts no
+MaxSessions 0
