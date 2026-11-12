@@ -63,6 +63,82 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def build_lgbm_classifier(*, trees: int, seed: int) -> LGBMClassifier:
+    """Build the historical baseline with its effective no-bagging settings."""
+
+    return LGBMClassifier(
+        objective="multiclass",
+        num_class=3,
+        n_estimators=trees,
+        learning_rate=0.03,
+        num_leaves=31,
+        min_child_samples=50,
+        subsample=1.0,
+        subsample_freq=0,
+        colsample_bytree=0.8,
+        reg_lambda=1.0,
+        random_state=seed,
+        n_jobs=4,
+        verbosity=-1,
+    )
+
+
+def prepare_pair_features(
+    train: pd.DataFrame,
+    test: pd.DataFrame,
+    feature_cache: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """Load a safe feature cache, rebuilding older object-array caches."""
+
+    if feature_cache.exists():
+        try:
+            with np.load(feature_cache, allow_pickle=False) as cached:
+                feature_names = cached["feature_names"].tolist()
+                train_values = cached["train_features"]
+                test_values = cached["test_features"]
+                cached_train_ids = cached["train_ids"]
+                cached_test_ids = cached["test_ids"]
+        except ValueError as exc:
+            if "Object arrays cannot be loaded when allow_pickle=False" not in str(exc):
+                raise
+            print("Rebuilding legacy feature cache with object-array metadata")
+        else:
+            current_train_ids = train["id"].astype(str).to_numpy()
+            current_test_ids = test["id"].astype(str).to_numpy()
+            if not np.array_equal(cached_train_ids.astype(str), current_train_ids):
+                raise ValueError("Cached training features do not match training IDs")
+            if not np.array_equal(cached_test_ids.astype(str), current_test_ids):
+                raise ValueError("Cached test features do not match test IDs")
+            return (
+                pd.DataFrame(train_values, columns=feature_names),
+                pd.DataFrame(test_values, columns=feature_names),
+                feature_names,
+            )
+
+    features, feature_names = pair_features(
+        train["prompt"],
+        train["response_a"],
+        train["response_b"],
+    )
+    test_features, test_feature_names = pair_features(
+        test["prompt"],
+        test["response_a"],
+        test["response_b"],
+    )
+    if test_feature_names != feature_names:
+        raise ValueError("Train and test feature schemas do not match")
+    feature_cache.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(
+        feature_cache,
+        train_features=features.to_numpy(dtype=np.float32),
+        test_features=test_features.to_numpy(dtype=np.float32),
+        feature_names=np.asarray(feature_names, dtype=str),
+        train_ids=train["id"].astype(str).to_numpy(dtype=str),
+        test_ids=test["id"].astype(str).to_numpy(dtype=str),
+    )
+    return features, test_features, feature_names
+
+
 def main() -> None:
     args = parse_args()
     started = time.perf_counter()
@@ -74,43 +150,9 @@ def main() -> None:
     folds = manifest["fold"].to_numpy(dtype=int)
 
     feature_started = time.perf_counter()
-    if args.feature_cache.exists():
-        cached = np.load(args.feature_cache, allow_pickle=False)
-        feature_names = cached["feature_names"].tolist()
-        features = pd.DataFrame(
-            cached["train_features"],
-            columns=feature_names,
-        )
-        test_features = pd.DataFrame(
-            cached["test_features"],
-            columns=feature_names,
-        )
-        if not np.array_equal(cached["train_ids"], train["id"].to_numpy()):
-            raise ValueError("Cached training features do not match training IDs")
-        if not np.array_equal(cached["test_ids"], test["id"].to_numpy()):
-            raise ValueError("Cached test features do not match test IDs")
-    else:
-        features, feature_names = pair_features(
-            train["prompt"],
-            train["response_a"],
-            train["response_b"],
-        )
-        test_features, test_feature_names = pair_features(
-            test["prompt"],
-            test["response_a"],
-            test["response_b"],
-        )
-        if test_feature_names != feature_names:
-            raise ValueError("Train and test feature schemas do not match")
-        args.feature_cache.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            args.feature_cache,
-            train_features=features.to_numpy(dtype=np.float32),
-            test_features=test_features.to_numpy(dtype=np.float32),
-            feature_names=np.array(feature_names, dtype=object),
-            train_ids=train["id"].to_numpy(),
-            test_ids=test["id"].to_numpy(),
-        )
+    features, test_features, feature_names = prepare_pair_features(
+        train, test, args.feature_cache
+    )
     feature_seconds = time.perf_counter() - feature_started
     print(
         f"Prepared {len(feature_names)} features in {feature_seconds:.1f}s "
@@ -123,20 +165,7 @@ def main() -> None:
         fold_started = time.perf_counter()
         fit_mask = folds != fold_index
         validation_mask = ~fit_mask
-        model = LGBMClassifier(
-            objective="multiclass",
-            num_class=3,
-            n_estimators=args.trees,
-            learning_rate=0.03,
-            num_leaves=31,
-            min_child_samples=50,
-            subsample=0.8,
-            colsample_bytree=0.8,
-            reg_lambda=1.0,
-            random_state=args.seed,
-            n_jobs=4,
-            verbosity=-1,
-        )
+        model = build_lgbm_classifier(trees=args.trees, seed=args.seed)
         model.fit(features.loc[fit_mask], labels[fit_mask])
         probabilities = model.predict_proba(features.loc[validation_mask])
         ordered = np.zeros_like(probabilities)
@@ -177,20 +206,9 @@ def main() -> None:
         prior,
     )
 
-    full_model = LGBMClassifier(
-        objective="multiclass",
-        num_class=3,
-        n_estimators=args.trees,
-        learning_rate=0.03,
-        num_leaves=31,
-        min_child_samples=50,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
-        random_state=args.seed,
-        n_jobs=4,
-        verbosity=-1,
-    ).fit(features, labels)
+    full_model = build_lgbm_classifier(trees=args.trees, seed=args.seed).fit(
+        features, labels
+    )
     raw_test_probabilities = full_model.predict_proba(test_features)
     ordered_test = np.zeros_like(raw_test_probabilities)
     ordered_test[:, full_model.classes_.astype(int)] = raw_test_probabilities
@@ -216,7 +234,8 @@ def main() -> None:
             "learning_rate": 0.03,
             "num_leaves": 31,
             "min_child_samples": 50,
-            "subsample": 0.8,
+            "subsample": 1.0,
+            "subsample_freq": 0,
             "colsample_bytree": 0.8,
             "reg_lambda": 1.0,
             "seed": args.seed,

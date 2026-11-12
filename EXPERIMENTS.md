@@ -25,6 +25,13 @@ model weights belong in ignored artifact directories, not in Git.
 | M3 |  |  |  |  | S2BT |  |  |  | Planned |
 | M4 |  |  |  |  | Calibrated blend |  |  |  | Planned |
 
+The historical M1+ and M1+c runs set `subsample=0.8` but left LightGBM's
+`subsample_freq` at its default `0`, so row bagging did not occur. The baseline
+code now states that effective behavior explicitly as `subsample=1.0` and
+`subsample_freq=0`. Scores above are historical and have not been rerun after
+this configuration clarification. Any bagged variant needs its own experiment
+ID and OOF comparison.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not
