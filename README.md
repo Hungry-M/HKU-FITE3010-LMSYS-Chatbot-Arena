@@ -5,8 +5,9 @@ prompt and two anonymous chatbot responses, the task is to estimate the
 probabilities that response A wins, response B wins, or the comparison is a tie.
 The primary competition metric is multi-class log loss.
 
-> Status: Real-data baselines complete. The current prompt-grouped OOF reference
-> is 1.024502 log loss from a calibrated pairwise-feature LightGBM.
+> Status: Real-data baselines complete. The calibrated pairwise-feature LightGBM
+> has an exploratory 1.024502 OOF log loss: calibration was fitted and scored
+> on the same OOF predictions.
 
 ## Project objective
 
@@ -121,8 +122,24 @@ prompt-grouped, stratified five-fold OOF split.
 | TF-IDF, raw | 1.126215 | 0.3794 | No | `5b9a5d9` |
 | TF-IDF, calibrated | 1.088213 | 0.3826 | No | `5b9a5d9` |
 | Pairwise features + LightGBM, raw | 1.024732 | 0.4768 | No | `5b9a5d9` |
-| **Pairwise features + LightGBM, calibrated** | **1.024502** | **0.4768** | Local candidate | `5b9a5d9` |
+| **Pairwise features + LightGBM, calibrated (exploratory)** | **1.024502** | **0.4768** | Local candidate | `5b9a5d9` |
 
-The current reference model is the calibrated pairwise-feature LightGBM. Its
+The calibrated score is not an independent estimate of calibration gain. The
+current reference model is the calibrated pairwise-feature LightGBM. Its
 three-row candidate file is `submissions/lgbm_features_calibrated.csv` and passes
 the local submission-schema check.
+
+For a future group-disjoint outer evaluation, freeze the holdout fraction and
+salt before viewing any results, then run:
+
+```powershell
+python scripts/evaluate_lgbm_calibration.py `
+  --train-csv data/raw/train.csv `
+  --split-salt "your-locked-salt" `
+  --metrics-output reports/lgbm_nested_calibration_metrics.json
+```
+
+The command fits inner-fold LightGBM models and calibration only on outer
+training rows, then scores raw and calibrated probabilities on outer validation
+rows. It writes aggregate metrics only. A newly chosen split cannot make the
+rows unseen to models already explored on the full training set.

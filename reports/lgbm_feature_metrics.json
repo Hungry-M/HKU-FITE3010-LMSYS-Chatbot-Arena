@@ -106,7 +106,8 @@
     },
     "lgbm_features_calibrated": {
       "log_loss": 1.024501658261758,
-      "accuracy": 0.476782017154688
+      "accuracy": 0.476782017154688,
+      "evaluation": "exploratory: calibration fitted and scored on the same OOF"
     }
   },
   "calibration": {

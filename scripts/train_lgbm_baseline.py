@@ -1,4 +1,8 @@
-"""Train a prompt-grouped OOF LightGBM baseline on pairwise text features."""
+"""Train a prompt-grouped OOF LightGBM baseline on pairwise text features.
+
+Calibration fitted and scored on this same OOF is exploratory. Use the nested
+outer-holdout evaluation entry for a separate calibration comparison.
+"""
 
 from __future__ import annotations
 
@@ -256,6 +260,7 @@ def main() -> None:
             "lgbm_features_calibrated": {
                 "log_loss": multiclass_log_loss(labels, calibrated_oof),
                 "accuracy": multiclass_accuracy(labels, calibrated_oof),
+                "evaluation": "exploratory: calibration fitted and scored on the same OOF",
             },
         },
         "calibration": {
@@ -295,7 +300,7 @@ def main() -> None:
     )
     print(f"LightGBM OOF accuracy: {result['models']['lgbm_features']['accuracy']:.4f}")
     print(
-        "LightGBM calibrated OOF log loss: "
+        "LightGBM calibrated OOF log loss (exploratory; same OOF fit and score): "
         f"{result['models']['lgbm_features_calibrated']['log_loss']:.6f}"
     )
     print(f"Wrote {args.oof_output}")
