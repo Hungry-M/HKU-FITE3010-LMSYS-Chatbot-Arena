@@ -116,6 +116,7 @@ def subset_masks(style: PromptStyle, labels: np.ndarray, long_text_chars: int) -
         **{name: flags[name].to_numpy() for name in flags},
         "no_requirement": ~flags.any(axis=1).to_numpy(),
         "tie": labels == 2,
+        "decisive": labels != 2,
         "long_text": style.total_chars >= long_text_chars,
         "multi_turn": style.multi_turn,
         "contains_code": style.contains_code,

@@ -1,4 +1,4 @@
-"""Audit the locked ML split or run experiments on development F0."""
+"""Audit the locked ML split or run experiments on development folds."""
 
 from __future__ import annotations
 
@@ -33,6 +33,8 @@ from arena.text_features import pair_features  # noqa: E402
 from scripts.prepare_data import sha256  # noqa: E402
 
 CONFIG_PATH = ROOT_DIR / "configs" / "ml_v1.json"
+M2_STAGES = ("E3", "E4", "E5", "E6a", "E6b")
+E7_STAGES = ("E1", "E4", "E5", "E6a", "E6b")
 
 
 def score(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
@@ -83,6 +85,24 @@ def logistic_convergence(model: LogisticRegression) -> dict[str, int | bool]:
     return {"iterations": iterations, "converged": iterations < model.max_iter}
 
 
+def tree_features(pair, style, stage: str) -> pd.DataFrame:
+    if stage == "E1":
+        return pair
+    blocks = [pair, style.requirements]
+    if stage == "E6b":
+        blocks.append(style.interactions)
+    return pd.concat(blocks, axis=1)
+
+
+def linear_numeric_features(pair, style, stage: str) -> pd.DataFrame:
+    blocks = [pair, style.extra_differences]
+    if stage in ("E4", "E5"):
+        blocks.append(style.requirements)
+    if stage == "E5":
+        blocks.append(style.interactions)
+    return pd.concat(blocks, axis=1)
+
+
 def run_prompt_style_ablations(
     fit_rows: pd.DataFrame,
     fit_y: np.ndarray,
@@ -90,6 +110,7 @@ def run_prompt_style_ablations(
     validation_y: np.ndarray,
     *,
     seed: int,
+    stages: tuple[str, ...] = M2_STAGES,
 ) -> dict[str, object]:
     from scripts.train_lgbm_baseline import build_lgbm_classifier
 
@@ -108,47 +129,39 @@ def run_prompt_style_ablations(
     validation_pair, _ = pair_features(*(validation_rows[name] for name in PROMPT_COLUMNS))
     validation_style = build_prompt_style(validation_rows, validation_pair)
     subsets = subset_masks(validation_style, validation_y, long_text_chars)
-    fit_numeric = pd.concat([
-        fit_pair, fit_style.extra_differences, fit_style.requirements, fit_style.interactions,
-    ], axis=1)
-    validation_numeric = pd.concat([
-        validation_pair, validation_style.extra_differences,
-        validation_style.requirements, validation_style.interactions,
-    ], axis=1)
-    scaler = StandardScaler(with_mean=False)
-    fit_scaled = scaler.fit_transform(fit_numeric)
-    validation_scaled = scaler.transform(validation_numeric)
-
-    encoder = FieldTfidf()
-    fit_text = encoder.fit_transform(fit_rows)
-    validation_text = encoder.transform(validation_rows)
-    e3_width = fit_pair.shape[1] + fit_style.extra_differences.shape[1]
-    e4_width = e3_width + fit_style.requirements.shape[1]
+    linear_stages = tuple(stage for stage in stages if stage in ("E3", "E4", "E5"))
 
     experiments = {}
-    for stage, width in (("E3", e3_width), ("E4", e4_width), ("E5", fit_numeric.shape[1])):
-        model = build_development_logistic(0.1, seed)
-        result = fit_and_score(
-            model,
-            hstack([fit_text, csr_matrix(fit_scaled[:, :width])], format="csr"),
-            fit_y,
-            hstack([validation_text, csr_matrix(validation_scaled[:, :width])], format="csr"),
-            validation_y, subsets=subsets,
-        )
-        experiments[stage] = {
-            **result, **logistic_convergence(model), "feature_count": fit_text.shape[1] + width,
-        }
-        print(f"{stage} complete", file=sys.stderr, flush=True)
+    if linear_stages:
+        encoder = FieldTfidf()
+        fit_text = encoder.fit_transform(fit_rows)
+        validation_text = encoder.transform(validation_rows)
+        for stage in linear_stages:
+            scaler = StandardScaler(with_mean=False)
+            fit_scaled = scaler.fit_transform(linear_numeric_features(fit_pair, fit_style, stage))
+            validation_scaled = scaler.transform(
+                linear_numeric_features(validation_pair, validation_style, stage)
+            )
+            model = build_development_logistic(0.1, seed)
+            result = fit_and_score(
+                model,
+                hstack([fit_text, csr_matrix(fit_scaled)], format="csr"),
+                fit_y,
+                hstack([validation_text, csr_matrix(validation_scaled)], format="csr"),
+                validation_y, subsets=subsets,
+            )
+            experiments[stage] = {
+                **result, **logistic_convergence(model),
+                "feature_count": fit_text.shape[1] + fit_scaled.shape[1],
+            }
+            print(f"{stage} complete", file=sys.stderr, flush=True)
+        del fit_text, validation_text
 
-    del fit_text, validation_text
-    for stage, add_products in (("E6a", False), ("E6b", True)):
-        fit_blocks = [fit_pair, fit_style.requirements]
-        validation_blocks = [validation_pair, validation_style.requirements]
-        if add_products:
-            fit_blocks.append(fit_style.interactions)
-            validation_blocks.append(validation_style.interactions)
-        fit_x = pd.concat(fit_blocks, axis=1)
-        validation_x = pd.concat(validation_blocks, axis=1)
+    for stage in stages:
+        if stage in linear_stages:
+            continue
+        fit_x = tree_features(fit_pair, fit_style, stage)
+        validation_x = tree_features(validation_pair, validation_style, stage)
         model = build_lgbm_classifier(trees=500, seed=seed)
         experiments[stage] = {
             **fit_and_score(model, fit_x, fit_y, validation_x, validation_y, subsets=subsets),
@@ -194,10 +207,13 @@ def run_baseline(
     development = train.iloc[~split.holdout]
     fit_rows = development.iloc[~validate]
     validation_rows = development.iloc[validate]
-    if experiment == "M2":
+    if experiment in ("M2", "E7"):
+        stages = M2_STAGES if experiment == "M2" else E7_STAGES if fold else ("E1",)
         return {
             **result,
-            **run_prompt_style_ablations(fit_rows, fit_y, validation_rows, validation_y, seed=seed),
+            **run_prompt_style_ablations(
+                fit_rows, fit_y, validation_rows, validation_y, seed=seed, stages=stages,
+            ),
         }
 
     started = perf_counter()
@@ -236,10 +252,13 @@ def run_baseline(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("audit", "E0", "E1", "E2", "M2"))
+    parser.add_argument("stage", choices=("audit", "E0", "E1", "E2", "M2", "E7"))
+    parser.add_argument("--fold", type=int, choices=(0, 1, 2), help="Required for E7")
     parser.add_argument("--train-csv", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="Optional path for the aggregate JSON")
     args = parser.parse_args()
+    if (args.stage == "E7") != (args.fold is not None):
+        parser.error("--fold is required for E7 and only applies to E7")
     if args.output is not None and args.output.resolve() == args.train_csv.resolve():
         parser.error("--output must differ from --train-csv")
 
@@ -253,9 +272,9 @@ def main() -> int:
     train = pd.read_csv(args.train_csv, usecols=columns)
     split = make_development_split(train, **split_config)
     packages = ["numpy", "pandas", "scikit-learn"]
-    if args.stage in ("E1", "M2"):
+    if args.stage in ("E1", "M2", "E7"):
         packages.append("lightgbm")
-    if args.stage in ("E2", "M2"):
+    if args.stage in ("E2", "M2", "E7"):
         packages.append("scipy")
     report = {
         "stage": args.stage,
@@ -271,7 +290,9 @@ def main() -> int:
         exit_code = 0 if audit["passed"] else 1
     else:
         report["development_metrics"] = run_baseline(
-            args.stage, train, split, fold=protocol["screening_fold"], seed=protocol["seed"],
+            args.stage, train, split,
+            fold=protocol["screening_fold"] if args.fold is None else args.fold,
+            seed=protocol["seed"],
         )
         exit_code = 0
 
