@@ -107,6 +107,32 @@ validation, not the declared final model. Reproduce the experiment with:
 python scripts/prototype_s2bt.py
 ```
 
+## ML development protocol
+
+The [ML v1 configuration](configs/ml_v1.json) fixes the prompt hash holdout,
+three development folds, and F0 as the common screening fold. Audit the split
+first and check that `passed` is true. The audit reports row, group, and class
+counts for the holdout and each development partition without fitting a model.
+
+```powershell
+python scripts/run_ml_development.py audit --train-csv data/raw/train.csv
+python scripts/run_ml_development.py E0 --train-csv data/raw/train.csv
+python scripts/run_ml_development.py E1 --train-csv data/raw/train.csv
+python scripts/run_ml_development.py E2 --train-csv data/raw/train.csv --output data/processed/ml_v1/f0_e2.json
+```
+
+Each experiment fits and scores only on its development F0 partitions and
+outputs aggregate JSON. E0 recomputes the fit-side class priors, E1 uses the
+80-feature LightGBM baseline, and E2 fits one word TF-IDF vocabulary and IDF on
+the fit-side prompt and response fields. E2 keeps the three fields in separate
+sparse blocks and evaluates `C = 0.1, 1, 10` sequentially. Check the convergence
+flag before comparing candidates. Record the commit alongside the input checksum
+and package versions in the output when logging a run.
+
+Run the synthetic smoke test with
+`python -m pytest tests/test_ml_development.py`. Keep final holdout scoring
+until after the full model and calibration decisions are frozen.
+
 ## Results
 
 This section will be updated only with results produced by a merged `main`

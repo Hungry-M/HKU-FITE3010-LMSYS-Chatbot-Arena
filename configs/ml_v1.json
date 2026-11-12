@@ -1,0 +1,8 @@
+{
+  "protocol": "fite3010-ml-v1",
+  "holdout_fraction": 0.2,
+  "split_salt": "fite3010-ml-v1-20261112",
+  "development_folds": 3,
+  "seed": 42,
+  "screening_fold": 0
+}
