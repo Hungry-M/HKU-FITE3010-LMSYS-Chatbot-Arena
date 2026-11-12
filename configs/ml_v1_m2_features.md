@@ -1,6 +1,6 @@
 # ML v1 M2 feature specification
 
-Use development F0 from the locked ML v1 split. Decode the original fields
+Use development F0 for screening and F1/F2 for confirmation in the locked ML v1 split. Decode the original fields
 with the existing JSON-list decoder. Join turns with newlines for feature
 extraction. Use normalized prompt groups only for the split.
 
@@ -45,7 +45,8 @@ the row count, Log Loss and accuracy for each. Empty masks have null scores.
 | Brief, steps, code | Each respective prompt flag is set |
 | No requirement | All three flags are zero |
 | Tie | Ground truth is the tie class, used only for reporting |
-| Long text | Total decoded characters across Prompt, A and B is at least the 90th percentile of F0 fit rows, using the higher observed order statistic |
+| Decisive | Ground truth is A or B, used only for reporting during confirmation |
+| Long text | Total decoded characters across Prompt, A and B is at least the 90th percentile of the current development fold's fit rows, using the higher observed order statistic |
 | Multiple turns | The raw Prompt parses as a JSON list with at least two nonempty string turns |
 | Contains code | At least one complete fenced code block in Prompt, A or B |
 

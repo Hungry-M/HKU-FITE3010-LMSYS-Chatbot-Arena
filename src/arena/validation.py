@@ -6,14 +6,16 @@ any learned preprocessing inside ``model_factory`` so every fit is isolated.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from typing import Protocol
+from collections.abc import Callable, Mapping, Sequence
+from typing import Literal, Protocol
 
 import numpy as np
 import pandas as pd
 
 from arena.calibration import (
+    apply_temperature,
     apply_temperature_and_prior_blend,
+    fit_temperature,
     fit_temperature_and_prior_blend,
 )
 from arena.metrics import multiclass_accuracy, multiclass_log_loss
@@ -62,7 +64,9 @@ def evaluate_nested_calibration_split(
     *,
     inner_splits: int = 5,
     seed: int = 42,
-) -> dict[str, float | int]:
+    calibration: Literal["temperature_and_prior", "temperature"] = "temperature_and_prior",
+    validation_subsets: Mapping[str, np.ndarray] | None = None,
+) -> dict[str, object]:
     """Score raw and calibrated models on a disjoint outer validation split.
 
     Inner OOF models and calibration parameters use only ``train_indices``.
@@ -103,6 +107,8 @@ def evaluate_nested_calibration_split(
         raise ValueError("outer training must contain labels 0, 1, and 2")
     if len(np.unique(groups[train_indices])) < inner_splits:
         raise ValueError("outer training has too few groups for inner folds")
+    if calibration not in ("temperature_and_prior", "temperature"):
+        raise ValueError("unknown calibration method")
 
     inner_folds = make_group_folds(
         groups[train_indices], labels[train_indices],
@@ -121,29 +127,53 @@ def evaluate_nested_calibration_split(
         )
 
     train_labels = labels[train_indices]
-    prior = np.bincount(train_labels, minlength=3) / len(train_labels)
-    temperature, prior_weight = fit_temperature_and_prior_blend(
-        inner_oof, train_labels, prior
-    )
+    prior_weight = None
+    if calibration == "temperature":
+        temperature = fit_temperature(inner_oof, train_labels)
+    else:
+        prior = np.bincount(train_labels, minlength=3) / len(train_labels)
+        temperature, prior_weight = fit_temperature_and_prior_blend(inner_oof, train_labels, prior)
     final_model = model_factory().fit(
         _take_rows(features, train_indices), train_labels
     )
     raw = _ordered_probabilities(
         final_model, _take_rows(features, validation_indices)
     )
-    calibrated = apply_temperature_and_prior_blend(
-        raw, temperature, prior_weight, prior
-    )
+    if prior_weight is None:
+        calibrated = apply_temperature(raw, temperature)
+    else:
+        calibrated = apply_temperature_and_prior_blend(raw, temperature, prior_weight, prior)
     validation_labels = labels[validation_indices]
-    return {
+    result: dict[str, object] = {
         "train_rows": int(len(train_indices)),
         "validation_rows": int(len(validation_indices)),
         "inner_splits": int(inner_splits),
         "temperature": float(temperature),
-        "prior_weight": float(prior_weight),
         "inner_oof_log_loss": multiclass_log_loss(train_labels, inner_oof),
         "raw_log_loss": multiclass_log_loss(validation_labels, raw),
         "calibrated_log_loss": multiclass_log_loss(validation_labels, calibrated),
         "raw_accuracy": multiclass_accuracy(validation_labels, raw),
         "calibrated_accuracy": multiclass_accuracy(validation_labels, calibrated),
     }
+    if prior_weight is not None:
+        result["prior_weight"] = float(prior_weight)
+    if validation_subsets is not None:
+        subsets = {}
+        for name, mask in validation_subsets.items():
+            mask = np.asarray(mask)
+            if mask.shape != validation_labels.shape or mask.dtype != bool:
+                raise ValueError("subsets must be boolean masks aligned to outer validation rows")
+            subset_labels = validation_labels[mask]
+            subsets[name] = {
+                "rows": len(subset_labels),
+                "raw_log_loss": multiclass_log_loss(subset_labels, raw[mask]) if mask.any() else None,
+                "calibrated_log_loss": (
+                    multiclass_log_loss(subset_labels, calibrated[mask]) if mask.any() else None
+                ),
+                "raw_accuracy": multiclass_accuracy(subset_labels, raw[mask]) if mask.any() else None,
+                "calibrated_accuracy": (
+                    multiclass_accuracy(subset_labels, calibrated[mask]) if mask.any() else None
+                ),
+            }
+        result["subsets"] = subsets
+    return result

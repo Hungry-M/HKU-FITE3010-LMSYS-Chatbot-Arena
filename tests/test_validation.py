@@ -42,7 +42,8 @@ def test_hash_holdout_is_stable_and_keeps_groups_intact() -> None:
         assert len(np.unique(mask[groups == group])) == 1
 
 
-def test_nested_calibration_never_fits_on_outer_validation_labels() -> None:
+@pytest.mark.parametrize("calibration", ["temperature_and_prior", "temperature"])
+def test_nested_calibration_never_fits_on_outer_validation_labels(calibration: str) -> None:
     features, labels, groups = _synthetic_rows()
     holdout = make_hash_group_holdout(groups, fraction=0.2, salt="locked-v1")
     train_indices = np.flatnonzero(~holdout)
@@ -50,7 +51,8 @@ def test_nested_calibration_never_fits_on_outer_validation_labels() -> None:
     fit_records: list[set[int]] = []
     first = evaluate_nested_calibration_split(
         features, labels, groups, train_indices, validation_indices,
-        lambda: RecordingPriorModel(fit_records), inner_splits=3,
+        lambda: RecordingPriorModel(fit_records), inner_splits=3, calibration=calibration,
+        validation_subsets={"all": np.ones(len(validation_indices), dtype=bool)},
     )
     assert len(fit_records) == 4  # Three inner fits and one outer fit.
     assert all(record.isdisjoint(validation_indices) for record in fit_records)
@@ -61,11 +63,13 @@ def test_nested_calibration_never_fits_on_outer_validation_labels() -> None:
     second_records: list[set[int]] = []
     second = evaluate_nested_calibration_split(
         features, changed_labels, groups, train_indices, validation_indices,
-        lambda: RecordingPriorModel(second_records), inner_splits=3,
+        lambda: RecordingPriorModel(second_records), inner_splits=3, calibration=calibration,
     )
     assert fit_records == second_records
     assert first["temperature"] == second["temperature"]
-    assert first["prior_weight"] == second["prior_weight"]
+    assert first.get("prior_weight") == second.get("prior_weight")
+    assert ("prior_weight" in first) == (calibration == "temperature_and_prior")
+    assert first["subsets"]["all"]["calibrated_log_loss"] == first["calibrated_log_loss"]
     assert first["raw_log_loss"] != second["raw_log_loss"]
 
 

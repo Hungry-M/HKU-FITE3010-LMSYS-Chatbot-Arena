@@ -137,6 +137,23 @@ E6b in order on the same F0 with:
 python scripts/run_ml_development.py M2 --train-csv data/raw/train.csv --output data/processed/ml_v1/f0_m2.json
 ```
 
+E7 reuses the F0 M2 metrics, adds the E1 subset report on F0, and evaluates
+E1, E4, E5, E6a and E6b on F1 and F2. Pool metrics by validation row count.
+E8 takes the converged configuration with the lowest pooled E7 log loss.
+It fits a single temperature on group-disjoint inner three-fold predictions
+inside each outer development fold.
+
+```powershell
+$train = "data/raw/train.csv"
+$reports = "data/processed/ml_v1"
+foreach ($fold in 0,1,2) {
+    python scripts/run_ml_development.py E7 --fold $fold --train-csv $train --output "$reports/f${fold}_e7.json"
+    if ($LASTEXITCODE -ne 0) { throw "E7 failed on F$fold" }
+}
+python scripts/run_ml_confirmation.py E7 --reports-dir $reports
+python scripts/run_ml_confirmation.py E8 --reports-dir $reports --train-csv $train
+```
+
 Run the synthetic smoke test with
 `python -m pytest tests/test_ml_development.py`. Keep final holdout scoring
 until after the full model and calibration decisions are frozen.

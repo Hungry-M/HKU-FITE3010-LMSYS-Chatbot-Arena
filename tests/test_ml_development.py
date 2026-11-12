@@ -14,6 +14,9 @@ from arena.development import make_development_split
 from arena.field_tfidf import FieldTfidf
 from arena.prompt_style import build_prompt_style, subset_masks
 from arena.text_features import pair_features
+from scripts.prepare_data import sha256
+from scripts.run_ml_confirmation import run_e8, summarize_e7
+from scripts.run_ml_development import CONFIG_PATH, run_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -165,3 +168,41 @@ def test_development_cli_audits_then_scores_the_same_f0(tmp_path: Path) -> None:
         assert experiment["subsets"]["no_requirement"]["rows"] == f0["validation"]["rows"]
         assert experiment["subsets"]["brief"] == {"rows": 0, "log_loss": None, "accuracy": None}
     assert list(tmp_path.iterdir()) == [train_path]
+
+
+def test_ml_confirmation_replays_the_same_candidate_on_development_folds(tmp_path: Path) -> None:
+    train_path = tmp_path / "synthetic_train.csv"
+    train = synthetic_train().iloc[:-3]
+    train.to_csv(train_path, index=False)
+    protocol = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    split = make_development_split(train, **{
+        name: protocol[name] for name in ("holdout_fraction", "split_salt", "development_folds", "seed")
+    })
+    metadata = {
+        "protocol": protocol,
+        "input_sha256": sha256(train_path),
+        "class_order": list(LABEL_COLUMNS),
+        "package_versions": {},
+    }
+
+    def report(stage: str, fold: int) -> dict:
+        metrics = run_baseline(stage, train, split, fold=fold, seed=protocol["seed"])
+        return {**metadata, "stage": stage, "development_metrics": metrics}
+
+    m2 = report("M2", 0)
+    for run in m2["development_metrics"]["experiments"].values():
+        del run["subsets"]["decisive"]
+    e7 = summarize_e7(m2, [report("E7", fold) for fold in range(3)])
+    candidate = e7["calibration_candidate"]
+    counts = [fold["validation_rows"] for fold in e7["folds"]]
+    losses = [fold["experiments"][candidate]["log_loss"] for fold in e7["folds"]]
+    assert e7["weighted"][candidate]["log_loss"] == np.average(losses, weights=counts)
+    assert e7["weighted"][candidate]["rows"] == (~split.holdout).sum()
+    assert e7["weighted"][candidate]["subsets"]["decisive"]["rows"] == (split.labels != 2).sum()
+
+    e8 = run_e8(train_path, e7)
+    assert e8["candidate"] == candidate
+    assert e8["method"] == "temperature"
+    assert e8["weighted"]["rows"] == sum(counts)
+    assert np.isclose(e8["weighted"]["raw_log_loss"], e7["weighted"][candidate]["log_loss"])
+    assert all("prior_weight" not in fold and fold["inner_splits"] == 3 for fold in e8["folds"])
