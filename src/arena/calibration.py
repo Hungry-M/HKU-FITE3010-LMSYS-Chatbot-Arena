@@ -92,7 +92,12 @@ def cross_fit_calibration(
     labels: np.ndarray,
     folds: np.ndarray,
 ) -> tuple[np.ndarray, list[dict[str, float]]]:
-    """Calibrate each fold using parameters fitted on the other folds."""
+    """Calibrate saved OOF predictions for exploratory comparisons.
+
+    This is not an independent outer-fold evaluation: predictions from the
+    other OOF folds may come from base models trained on the evaluated fold.
+    Use nested model fitting for an unbiased calibration comparison.
+    """
 
     probabilities = np.asarray(probabilities, dtype=float)
     labels = np.asarray(labels, dtype=int)
