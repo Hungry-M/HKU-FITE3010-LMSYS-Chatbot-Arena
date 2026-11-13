@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "scope": "development",
+  "machine_id": "9e26916a1df4b1d7f05df00de603507f52dfbe84cf6a09e9c2c7ab42dccd5bbc",
+  "tasks": {
+    "E1_F0_LENGTH_CONTROL": {
+      "sha256": "9f37dd4567a2402407d5349a796fbc1ffce3e0468be3ef0e335b53c958b28ae8",
+      "bytes": 44628,
+      "entrypoint": "run_lgbm_length_control.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": false
+    },
+    "E1_F0_SINGLE_VARIABLE_SWEEP": {
+      "sha256": "640c4ef3dab4056793f30ff5a6c7b007965b67ed497495e1cb28679bed82b9c5",
+      "bytes": 44667,
+      "entrypoint": "run_lgbm_f0_sweep.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": true
+    }
+  }
+}
