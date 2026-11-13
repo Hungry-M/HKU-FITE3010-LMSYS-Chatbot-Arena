@@ -18,7 +18,7 @@ Python、token 文件、训练 CSV 和本地报告目录的绝对路径。启动
 
 ## 每次运行
 
-1. 用户在目标机关闭占用回环 8765 的旧 E1 API 进程，并手动运行启动器。
+1. 用户在目标机确认旧作业已结束，关闭占用回环 8765 的旧接收器，并手动运行启动器。
    启动器执行以下命令。路径变量由一次性安装时配置。
 
 ~~~powershell
@@ -39,5 +39,32 @@ python -I -B $transfer collect --token-file $clientToken --request-id $job --out
 ~~~
 
 3. 控制端核对并保存聚合 JSON，关闭隧道。用户可关闭接收窗口。一个接收
-   进程只接受一个作业，后续运行需要用户重新启动进程。当前任务固定为
-   F0 LightGBM 单变量对照，使用开发集。
+   进程只接受一个作业，后续运行需要用户重新启动进程。默认任务为 F0
+   LightGBM 单变量对照。
+
+## 长度与空答对照
+
+先按「一次性安装」更新 `transfer_f0_sweep.py`，复用原有 E1 包目录和
+已验证的本地路径。目标机将启动器的接收命令改成以下形式，输出路径须为
+未使用的聚合 JSON 文件：
+
+~~~powershell
+& $python -I -B (Join-Path $PSScriptRoot 'transfer_f0_sweep.py') serve --task length `
+  --token-file $tokenFile --train-csv $train --output $aggregateOutput
+~~~
+
+看到 `F0 length receiver ready` 后通知控制端。控制端建立原有受限 SSH
+隧道，确认健康回执为 `E1_F0_LENGTH_CONTROL`，且包 SHA-256 与长度对照 ZIP
+一致。控制端以同一任务参数执行三步：
+
+~~~powershell
+python -I -B $transfer health --task length --token-file $clientToken
+$job = [guid]::NewGuid().ToString('N')
+Write-Output "request_id=$job"
+python -I -B $transfer submit --task length --token-file $clientToken --request-id $job --bundle $bundle
+python -I -B $transfer collect --task length --token-file $clientToken --request-id $job --output $report
+~~~
+
+此处 `$bundle` 指向 `FITE3010-LAN-F0-LENGTH.zip`。回执包含两组开发
+F0 聚合指标。客户端与接收器均校验任务、固定包、目标机、数据指纹、
+30,483/15,439 行、80/8 项特征、相同模型参数和 E1 参考分数。

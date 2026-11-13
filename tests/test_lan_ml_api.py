@@ -218,15 +218,16 @@ def test_sweep_bundle_runs_only_predeclared_changes_after_reference_check(tmp_pa
     assert calls == [{}]
 
 
-def test_sweep_transport_uploads_once_and_collects_only_aggregate(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("kind", ["sweep", "length"])
+def test_f0_transport_uploads_once_and_collects_only_aggregate(tmp_path, monkeypatch, kind) -> None:
     import hashlib
 
-    source = tmp_path / "sweep.zip"
+    preset = transfer.TASKS[kind]
+    source = tmp_path / "job.zip"
     with ZipFile(source, "w") as bundle:
-        bundle.writestr("run_lgbm_f0_sweep.py", "# synthetic fixture")
+        bundle.writestr(preset.runner, "# synthetic fixture")
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    monkeypatch.setattr(transfer, "ZIP_SHA256", digest)
-    monkeypatch.setattr(transfer, "ZIP_BYTES", source.stat().st_size)
+    task = transfer.FixedTask(preset.name, digest, source.stat().st_size, preset.runner)
     monkeypatch.setattr(transfer, "MACHINE", IDENTITY)
 
     identity = {
@@ -234,17 +235,28 @@ def test_sweep_transport_uploads_once_and_collects_only_aggregate(tmp_path, monk
         "dataset_sha256": runner.DATA_SHA256, "hardware_match": True,
         "dataset_match": True, "dependencies_match": True,
     }
-    aggregate = {**identity, "task": transfer.TASK, "development_metrics": {"fold": 0}}
+    metrics = {"fold": 0}
+    if kind == "length":
+        e1 = {"feature_count": 80, "model": {"n_estimators": 500},
+              "log_loss": runner.REFERENCE_LOSS, "accuracy": 0.46}
+        control = {**e1, "feature_count": 8, "log_loss": 1.06}
+        metrics.update(
+            fit_rows=30483, validation_rows=15439, e1=e1, length_control=control,
+            e1_log_loss_improvement_over_length_control=control["log_loss"] - e1["log_loss"],
+        )
+    aggregate = {**identity, "task": task.name, "development_metrics": metrics}
     runs = []
 
     def fake_train(command, **kwargs):
         runs.append(command)
         assert kwargs["stdout"] == kwargs["stderr"] == subprocess.DEVNULL
-        Path(command[-1]).write_text(json.dumps(aggregate), encoding="utf-8")
+        assert Path(command[3]).name == preset.runner
+        assert ("--expected-machine-id" in command) == (kind == "sweep")
+        Path(command[command.index("--output") + 1]).write_text(json.dumps(aggregate), encoding="utf-8")
 
     monkeypatch.setattr(transfer.subprocess, "run", fake_train)
     target_output = tmp_path / "target.json"
-    jobs = transfer.SweepJob(identity, tmp_path / "synthetic.csv", target_output)
+    jobs = transfer.FixedJob(identity, tmp_path / "synthetic.csv", target_output, task)
     token = secrets.token_urlsafe(32)
     with runner.ApiServer(jobs, token, port=0) as api:
         api.RequestHandlerClass = transfer.Receiver
@@ -253,19 +265,22 @@ def test_sweep_transport_uploads_once_and_collects_only_aggregate(tmp_path, monk
         server.start()
         try:
             request_id = "2" * 32
-            assert transfer.receiver_health(token)["training_enabled"]
+            assert transfer.receiver_health(token, task)["training_enabled"]
+            other = transfer.TASKS["length" if kind == "sweep" else "sweep"]
+            with pytest.raises(runner.RunnerError, match="receiver_not_ready"):
+                transfer.submit(token, source, request_id, other)
             with pytest.raises(runner.RunnerError, match="bundle_hash_mismatch"):
-                transfer.request(token, "POST", "/jobs", b"x" * transfer.ZIP_BYTES, {
+                transfer.request(token, "POST", "/jobs", b"x" * task.zip_bytes, {
                     "Content-Type": "application/zip", "X-Request-ID": request_id,
                     "X-Instance-ID": jobs.health["instance_id"],
                 })
             assert not runs
-            assert transfer.submit(token, source, request_id)["job_id"] == request_id
-            assert transfer.submit(token, source, request_id)["job_id"] == request_id
+            assert transfer.submit(token, source, request_id, task)["job_id"] == request_id
+            assert transfer.submit(token, source, request_id, task)["job_id"] == request_id
             with pytest.raises(runner.RunnerError, match="one_job_per_receiver"):
-                transfer.submit(token, source, "3" * 32)
+                transfer.submit(token, source, "3" * 32, task)
             received = tmp_path / "controller.json"
-            assert transfer.collect(token, request_id, received)["status"] == "succeeded"
+            assert transfer.collect(token, request_id, received, task)["status"] == "succeeded"
             assert received.read_text(encoding="utf-8") == target_output.read_text(encoding="utf-8")
             assert json.loads(received.read_text(encoding="utf-8")) == {**aggregate, "bundle_sha256": digest}
             assert len(runs) == 1
