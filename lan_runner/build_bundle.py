@@ -25,14 +25,18 @@ SERVICE_FILES = (
 
 def build(
     output: Path, *, include_f0_sweep: bool = False, include_length_control: bool = False,
-    include_char_ablation: bool = False,
+    include_char_ablation: bool = False, char_fold: int = 0,
 ) -> str:
+    if char_fold not in (0, 1, 2) or (char_fold and not include_char_ablation):
+        raise ValueError("a character ablation fold requires --include-char-ablation")
     snapshot = subprocess.run(
         ["git", "archive", "--format=zip", COMMIT, *RUNTIME_PATHS],
         cwd=SERVICE.parent, check=True, stdout=subprocess.PIPE,
     ).stdout
     with ZipFile(io.BytesIO(snapshot)) as source:
         runtime = {item.filename: source.read(item) for item in source.infolist() if not item.is_dir()}
+    if include_char_ablation:
+        runtime["configs/char_ablation_fold.json"] = (json.dumps({"fold": char_fold}) + "\n").encode("ascii")
     manifest = {
         "experiment_commit": COMMIT,
         "runtime_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in runtime.items()},
@@ -65,9 +69,11 @@ if __name__ == "__main__":
     parser.add_argument("--include-f0-sweep", action="store_true")
     parser.add_argument("--include-length-control", action="store_true")
     parser.add_argument("--include-char-ablation", action="store_true")
+    parser.add_argument("--char-fold", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     print(build(
         args.output, include_f0_sweep=args.include_f0_sweep,
         include_length_control=args.include_length_control,
         include_char_ablation=args.include_char_ablation,
+        char_fold=args.char_fold,
     ))

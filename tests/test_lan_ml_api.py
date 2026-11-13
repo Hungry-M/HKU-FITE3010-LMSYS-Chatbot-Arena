@@ -175,6 +175,23 @@ def test_bundle_contains_locked_runtime_and_rejects_modifications(tmp_path) -> N
         runner.verify_bundle(extracted)
 
 
+@pytest.mark.parametrize("fold", [1, 2])
+def test_character_ablation_package_pins_development_fold(tmp_path, fold) -> None:
+    output = tmp_path / "char.zip"
+    subprocess.run(
+        [
+            sys.executable, "-B", str(ROOT / "lan_runner" / "build_bundle.py"),
+            "--include-char-ablation", "--char-fold", str(fold), "--output", str(output),
+        ],
+        cwd=ROOT, capture_output=True, check=True,
+    )
+    with ZipFile(output) as bundle:
+        assert "run_tfidf_char_ablation.py" in bundle.namelist()
+        assert json.loads(bundle.read("runtime/configs/char_ablation_fold.json")) == {"fold": fold}
+        bundle.extractall(tmp_path / "extracted")
+    runner.verify_bundle(tmp_path / "extracted")
+
+
 def test_sweep_bundle_runs_only_predeclared_changes_after_reference_check(tmp_path) -> None:
     output = tmp_path / "sweep.zip"
     subprocess.run(

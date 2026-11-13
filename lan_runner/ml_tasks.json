@@ -1,12 +1,26 @@
 {
   "schema": 1,
-  "revision": 2,
+  "revision": 3,
   "scope": "development",
   "machine_id": "9e26916a1df4b1d7f05df00de603507f52dfbe84cf6a09e9c2c7ab42dccd5bbc",
   "tasks": {
     "E2_F0_CHAR_TFIDF_ABLATION": {
       "sha256": "d37bbd8e1b730e34a43f620589a8f7ce97c0833e2b8eedd1d536d91e10008e03",
       "bytes": 43835,
+      "entrypoint": "run_tfidf_char_ablation.py",
+      "timeout_seconds": 1800,
+      "pass_machine_id": false
+    },
+    "E2_F1_CHAR_TFIDF_ABLATION": {
+      "sha256": "c2f8e41e632a5b38e5aaed55c031fc4961caf946f0b8bf08b48edb4af0b0e2c6",
+      "bytes": 44194,
+      "entrypoint": "run_tfidf_char_ablation.py",
+      "timeout_seconds": 1800,
+      "pass_machine_id": false
+    },
+    "E2_F2_CHAR_TFIDF_ABLATION": {
+      "sha256": "97eb476dd255188a61657421121447eaaa9276082c333debf4392aa0862fd4e5",
+      "bytes": 44192,
       "entrypoint": "run_tfidf_char_ablation.py",
       "timeout_seconds": 1800,
       "pass_machine_id": false
