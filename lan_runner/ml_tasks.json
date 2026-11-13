@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 3,
+  "revision": 7,
   "scope": "development",
   "machine_id": "9e26916a1df4b1d7f05df00de603507f52dfbe84cf6a09e9c2c7ab42dccd5bbc",
   "tasks": {
@@ -38,6 +38,41 @@
       "entrypoint": "run_lgbm_f0_sweep.py",
       "timeout_seconds": 900,
       "pass_machine_id": true
+    },
+    "E1_F0_CPU_PROFILE": {
+      "sha256": "2f414c65b69a1205bc1933a5e1ae8ec8bd9d3e0359defbc81129e66e8ab3ff47",
+      "bytes": 44240,
+      "entrypoint": "run_lgbm_cpu_profile.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": true
+    },
+    "E2_F0_TFIDF_CPU_PROFILE": {
+      "sha256": "8215f1f65a0c9f9b0975c9d15d3cef7ba8e1aede323b8e7dd10e603fd76899ab",
+      "bytes": 45460,
+      "entrypoint": "run_tfidf_cpu_profile.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": false
+    },
+    "E1_F0_PARALLEL": {
+      "sha256": "4415952a4b8dda6fdba0b07496e47327fecf43f05bed1cce0408b63f34e598eb",
+      "bytes": 43713,
+      "entrypoint": "run_lgbm_e1_parallel.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": true
+    },
+    "M4_E1_FINAL_HOLDOUT": {
+      "sha256": "b1f4bbfa90bdb4b60f5214249ffc9543715054f882ca01611563e30676a18881",
+      "bytes": 44800,
+      "entrypoint": "run_m4_holdout.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": true
+    },
+    "M4_E1_NOTEBOOK_CHECK": {
+      "sha256": "c950f5a7e63b119eaa61c84d180bc21d89045f1666c7a8331033bca555d6be1a",
+      "bytes": 49885,
+      "entrypoint": "run_m4_notebook_check.py",
+      "timeout_seconds": 900,
+      "pass_machine_id": false
     }
   }
 }

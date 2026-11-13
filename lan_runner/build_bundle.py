@@ -25,7 +25,9 @@ SERVICE_FILES = (
 
 def build(
     output: Path, *, include_f0_sweep: bool = False, include_length_control: bool = False,
-    include_char_ablation: bool = False, char_fold: int = 0,
+    include_char_ablation: bool = False, char_fold: int = 0, include_cpu_profile: bool = False,
+    include_tfidf_profile: bool = False, include_e1_parallel: bool = False,
+    include_m4_holdout: bool = False, include_m4_notebook_check: bool = False,
 ) -> str:
     if char_fold not in (0, 1, 2) or (char_fold and not include_char_ablation):
         raise ValueError("a character ablation fold requires --include-char-ablation")
@@ -35,8 +37,25 @@ def build(
     ).stdout
     with ZipFile(io.BytesIO(snapshot)) as source:
         runtime = {item.filename: source.read(item) for item in source.infolist() if not item.is_dir()}
-    if include_char_ablation:
+    if include_char_ablation or include_tfidf_profile:
         runtime["configs/char_ablation_fold.json"] = (json.dumps({"fold": char_fold}) + "\n").encode("ascii")
+    if include_cpu_profile or include_e1_parallel or include_m4_holdout:
+        path = "src/arena/parallel_text_features.py"
+        runtime[path] = (SERVICE.parent / path).read_bytes()
+    if include_e1_parallel:
+        path = "scripts/run_ml_development.py"
+        runtime[path] = (SERVICE.parent / path).read_bytes()
+    if include_tfidf_profile:
+        path = "src/arena/field_tfidf.py"
+        runtime[path] = (SERVICE.parent / path).read_bytes()
+    if include_m4_holdout or include_m4_notebook_check:
+        path = "configs/ml_v1_m4.json"
+        runtime[path] = (SERVICE.parent / path).read_bytes()
+    if include_m4_notebook_check:
+        path = "notebooks/submit_lgbm_baseline.ipynb"
+        # The validated Windows bundle used CRLF, while Git stores the notebook with LF.
+        notebook = (SERVICE.parent / path).read_bytes().replace(b"\r\n", b"\n")
+        runtime[path] = notebook.replace(b"\n", b"\r\n")
     manifest = {
         "experiment_commit": COMMIT,
         "runtime_sha256": {name: hashlib.sha256(data).hexdigest() for name, data in runtime.items()},
@@ -49,8 +68,18 @@ def build(
         extra = ("run_lgbm_f0_sweep.py", "F0-SWEEP.zh.md") if include_f0_sweep else ()
         if include_length_control:
             extra += ("run_lgbm_length_control.py", "F0-LENGTH.zh.md")
-        if include_char_ablation:
+        if include_char_ablation or include_tfidf_profile:
             extra += ("run_tfidf_char_ablation.py",)
+        if include_cpu_profile:
+            extra += ("run_lgbm_cpu_profile.py",)
+        if include_tfidf_profile:
+            extra += ("run_tfidf_cpu_profile.py",)
+        if include_e1_parallel:
+            extra += ("run_lgbm_e1_parallel.py",)
+        if include_m4_holdout:
+            extra += ("run_m4_holdout.py",)
+        if include_m4_notebook_check:
+            extra += ("run_m4_notebook_check.py",)
         for name in (*SERVICE_FILES, *extra):
             write(name, (SERVICE / name).read_bytes())
         for name, data in runtime.items():
@@ -69,6 +98,11 @@ if __name__ == "__main__":
     parser.add_argument("--include-f0-sweep", action="store_true")
     parser.add_argument("--include-length-control", action="store_true")
     parser.add_argument("--include-char-ablation", action="store_true")
+    parser.add_argument("--include-cpu-profile", action="store_true")
+    parser.add_argument("--include-tfidf-profile", action="store_true")
+    parser.add_argument("--include-e1-parallel", action="store_true")
+    parser.add_argument("--include-m4-holdout", action="store_true")
+    parser.add_argument("--include-m4-notebook-check", action="store_true")
     parser.add_argument("--char-fold", type=int, choices=(0, 1, 2), default=0)
     args = parser.parse_args()
     print(build(
@@ -76,4 +110,9 @@ if __name__ == "__main__":
         include_length_control=args.include_length_control,
         include_char_ablation=args.include_char_ablation,
         char_fold=args.char_fold,
+        include_cpu_profile=args.include_cpu_profile,
+        include_tfidf_profile=args.include_tfidf_profile,
+        include_e1_parallel=args.include_e1_parallel,
+        include_m4_holdout=args.include_m4_holdout,
+        include_m4_notebook_check=args.include_m4_notebook_check,
     ))

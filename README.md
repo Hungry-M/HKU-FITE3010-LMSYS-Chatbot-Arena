@@ -129,6 +129,10 @@ sparse blocks and evaluates `C = 0.1, 1, 10` sequentially. Check the convergence
 flag before comparing candidates. Record the commit alongside the input checksum
 and package versions in the output when logging a run.
 
+E1 accepts `--feature-workers` for pair-feature processes and `--model-threads`
+for LightGBM. On the i9-13980HX target use the signed `E1_F0_PARALLEL` task,
+which sets these to 8 and 16. The CLI defaults are 1 and 4 for other hosts.
+
 The [M2 feature specification](configs/ml_v1_m2_features.md) fixes the
 requirements, interactions and reporting subsets. Run E3, E4, E5, E6a and
 E6b in order on the same F0 with:

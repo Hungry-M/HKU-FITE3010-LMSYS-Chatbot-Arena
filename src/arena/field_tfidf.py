@@ -30,8 +30,11 @@ class FieldTfidf:
 
     def fit_transform(self, train: pd.DataFrame) -> csr_matrix:
         fields = self._decode_fields(train)
-        self.vectorizer.fit(chain.from_iterable(fields))
-        return self._transform_fields(fields)
+        encoded = self.vectorizer.fit_transform(chain.from_iterable(fields))
+        encoded.sort_indices()
+        rows = len(train)
+        blocks = [encoded[i * rows:(i + 1) * rows] for i in range(len(fields))]
+        return hstack(blocks, format="csr", dtype=np.float32)
 
     def transform(self, frame: pd.DataFrame) -> csr_matrix:
         return self._transform_fields(self._decode_fields(frame))

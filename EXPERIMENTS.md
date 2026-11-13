@@ -58,6 +58,45 @@ was 43.27% with eight features and 46.78% with the full E1 feature set.
 The character ablation completed in 416.26 seconds on 2026-11-14. Accuracy
 rose from 44.31% to 45.20%, with 20 and 21 SAGA iterations respectively.
 
+### F0 CPU performance on the target
+
+The i9-13980HX reported 32 logical CPUs. E1 feature extraction took 39.30,
+9.63, and 5.60 seconds with 1, 4, and 8 processes. All 80 columns matched
+the serial matrix exactly. Median LightGBM fit and prediction time over two
+runs per configuration was 6.99, 4.14, 2.70, and 2.09 seconds with 2, 4, 8,
+and 16 threads. Every run reproduced E1 log loss 1.035162095949214 and
+accuracy 46.78%. The signed `E1_F0_PARALLEL` rerun used 8 feature processes
+and 16 LightGBM threads. Its target-side runtime was 16.28 seconds.
+
+Reusing the training matrix from `TfidfVectorizer.fit_transform` reduced the
+F0 character-ablation runtime from 416.26 to 288.60 seconds on the same target.
+The word feature phase fell from 50.24 to 36.67 seconds and the additional
+character phase from 306.07 to 193.85 seconds. Both candidates reproduced the
+previous log losses, accuracies, and SAGA iteration counts exactly. This was
+a single F0 performance rerun against the previous receipt.
+
+### M4 frozen pure ML evaluation
+
+`configs/ml_v1_m4.json` freezes uncalibrated E1 before the final evaluation.
+E8 lowered three-fold weighted log loss by 0.000154 with identical accuracy
+and a regression on F1. The final evaluation fits one model on the 45,922
+development rows and evaluates it once on the 11,555 rows in the original
+prompt-hash holdout. Prompt-group overlap is zero.
+
+| Model | Final holdout log loss | Accuracy | Target elapsed seconds |
+| --- | ---: | ---: | ---: |
+| Frozen E1 | 1.026268 | 47.44% | 16.10 |
+
+Target receipt `d40cefb894695e5ae196a33b7860cb2d` identifies the only final
+holdout job for this freeze. Earlier exploratory work saw portions of these
+rows. The Kaggle notebook uses the same model parameters and fits all labeled
+rows for its separate, unlabeled test input.
+
+Notebook receipt `c950f5a7e63b119eaa61c84d180bc21d` confirms offline execution
+of all five code cells in 66.96 seconds, training on 57,477 rows. Output on
+the three official public test rows matched the sample submission schema and
+IDs. The maximum probability row-sum error was 2.22e-16.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not

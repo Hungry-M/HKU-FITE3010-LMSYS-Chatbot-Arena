@@ -28,6 +28,7 @@ from arena.development import (  # noqa: E402
 )
 from arena.field_tfidf import WORD_OPTIONS, FieldTfidf  # noqa: E402
 from arena.metrics import multiclass_accuracy, multiclass_log_loss  # noqa: E402
+from arena.parallel_text_features import extract_pair_features  # noqa: E402
 from arena.prompt_style import build_prompt_style, subset_masks  # noqa: E402
 from arena.text_features import pair_features  # noqa: E402
 from scripts.prepare_data import sha256  # noqa: E402
@@ -183,6 +184,8 @@ def run_baseline(
     *,
     fold: int,
     seed: int,
+    feature_workers: int = 1,
+    model_threads: int = 4,
 ) -> dict[str, object]:
     validate = split.folds == fold
     fit_y, validation_y = split.labels[~validate], split.labels[validate]
@@ -220,15 +223,15 @@ def run_baseline(
     if experiment == "E1":
         from scripts.train_lgbm_baseline import build_lgbm_classifier
 
-        fit_x, feature_names = pair_features(*(fit_rows[name] for name in PROMPT_COLUMNS))
-        validation_x, _ = pair_features(*(validation_rows[name] for name in PROMPT_COLUMNS))
+        features = extract_pair_features(development, workers=feature_workers)
         feature_seconds = perf_counter() - started
-        model = build_lgbm_classifier(trees=500, seed=seed)
+        model = build_lgbm_classifier(trees=500, seed=seed).set_params(n_jobs=model_threads)
         return {
             **result,
-            "feature_count": len(feature_names),
+            "feature_count": features.shape[1],
+            "feature_workers": feature_workers,
             "feature_seconds": feature_seconds,
-            **fit_and_score(model, fit_x, fit_y, validation_x, validation_y),
+            **fit_and_score(model, features.iloc[~validate], fit_y, features.iloc[validate], validation_y),
         }
 
     encoder = FieldTfidf()
@@ -254,11 +257,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("audit", "E0", "E1", "E2", "M2", "E7"))
     parser.add_argument("--fold", type=int, choices=(0, 1, 2), help="Required for E7")
+    parser.add_argument("--feature-workers", type=int, help="E1 pair-feature processes (default: 1)")
+    parser.add_argument("--model-threads", type=int, help="E1 LightGBM threads (default: 4)")
     parser.add_argument("--train-csv", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="Optional path for the aggregate JSON")
     args = parser.parse_args()
     if (args.stage == "E7") != (args.fold is not None):
         parser.error("--fold is required for E7 and only applies to E7")
+    for value in (args.feature_workers, args.model_threads):
+        if value is not None and (args.stage != "E1" or value < 1):
+            parser.error("worker and thread counts must be positive and only apply to E1")
     if args.output is not None and args.output.resolve() == args.train_csv.resolve():
         parser.error("--output must differ from --train-csv")
 
@@ -293,6 +301,8 @@ def main() -> int:
             args.stage, train, split,
             fold=protocol["screening_fold"] if args.fold is None else args.fold,
             seed=protocol["seed"],
+            feature_workers=args.feature_workers or 1,
+            model_threads=args.model_threads or 4,
         )
         exit_code = 0
 

@@ -1,0 +1,41 @@
+{
+  "freeze_id": "ml-v1-m4-e1-20261114",
+  "selection": "E1",
+  "calibration": "none",
+  "llm": false,
+  "blend": false,
+  "development_evidence": {
+    "e8_summary_sha256": "bdea00d3bfc0529040840494f9f0c079c8bf92bd97bd3defd6aaaa75f49d0696",
+    "rows": 45922,
+    "e1_log_loss": 1.028250732837134,
+    "e8_log_loss": 1.0280967583796075,
+    "accuracy": 0.47147336788467403,
+    "e8_folds_improved": 2
+  },
+  "data_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split": {
+    "method": "sha256_canonical_prompt_group",
+    "holdout_fraction": 0.2,
+    "split_salt": "fite3010-ml-v1-20261112",
+    "fit_rows": 45922,
+    "holdout_rows": 11555
+  },
+  "feature_count": 80,
+  "class_order": ["winner_model_a", "winner_model_b", "winner_tie"],
+  "model": {
+    "objective": "multiclass",
+    "num_class": 3,
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "random_state": 42,
+    "verbosity": -1
+  },
+  "runtime": {"target_feature_workers": 8, "target_model_threads": 16, "notebook_model_threads": 4},
+  "metrics": ["log_loss", "accuracy"]
+}

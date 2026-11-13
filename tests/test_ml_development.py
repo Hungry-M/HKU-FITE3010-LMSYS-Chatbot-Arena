@@ -62,7 +62,11 @@ def test_tfidf_shares_train_vocabulary_and_keeps_positions() -> None:
         "response_b": ['["bravo token"]'] * 4,
     })
     encoder = FieldTfidf()
-    encoder.fit_transform(train)
+    train_features = encoder.fit_transform(train)
+    original_path = encoder.transform(train)
+    np.testing.assert_array_equal(train_features.indptr, original_path.indptr)
+    np.testing.assert_array_equal(train_features.indices, original_path.indices)
+    np.testing.assert_allclose(train_features.data, original_path.data, rtol=1e-6)
     validation = pd.DataFrame({
         "prompt": ["validationonly"],
         "response_a": ["x " * 1600 + "bravo"],

@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK_PATH = ROOT / "notebooks" / "submit_lgbm_baseline.ipynb"
+M4_CONFIG_PATH = ROOT / "configs" / "ml_v1_m4.json"
 EMBEDDED_SOURCES = (
     ("data", ROOT / "src" / "arena" / "data.py"),
     ("text_features", ROOT / "src" / "arena" / "text_features.py"),
@@ -23,22 +24,7 @@ from lightgbm import LGBMClassifier
 
 
 def make_model() -> LGBMClassifier:
-    # Preserve the current reference model's effective no-row-bagging behavior.
-    return LGBMClassifier(
-        objective="multiclass",
-        num_class=3,
-        n_estimators=500,
-        learning_rate=0.03,
-        num_leaves=31,
-        min_child_samples=50,
-        subsample=1.0,
-        subsample_freq=0,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
-        random_state=42,
-        n_jobs=4,
-        verbosity=-1,
-    )
+    return LGBMClassifier(**FROZEN_MODEL_PARAMS)
 
 
 def make_submission(
@@ -78,15 +64,17 @@ def make_submission(
     return result
 '''
 
-RUN_SOURCE = '''from pathlib import Path
+RUN_SOURCE = '''import os
+from pathlib import Path
 
 # The visible three-row test is only an example in this Code Competition.
 # Kaggle replaces it during scoring; predict every row without fixed IDs.
-data_dir = Path("/kaggle/input/lmsys-chatbot-arena")
+data_dir = Path(os.environ.get("LMSYS_INPUT_DIR", "/kaggle/input/lmsys-chatbot-arena"))
 train = pd.read_csv(data_dir / "train.csv")
 test = pd.read_csv(data_dir / "test.csv")
 submission = make_submission(train, test)
-output_path = Path("/kaggle/working/submission.csv")
+working_dir = Path(os.environ.get("LMSYS_WORKING_DIR", "/kaggle/working"))
+output_path = working_dir / "submission.csv"
 submission.to_csv(output_path, index=False)
 print(f"Prepared {len(submission):,} prediction rows.")
 '''
@@ -104,16 +92,19 @@ def _code_cell(source: str, tag: str) -> dict[str, object]:
 
 
 def build_notebook() -> dict[str, object]:
+    freeze = json.loads(M4_CONFIG_PATH.read_bytes())
+    params = {**freeze["model"], "n_jobs": freeze["runtime"]["notebook_model_threads"]}
+    model_source = f"FROZEN_MODEL_PARAMS = {params!r}\n\n" + MODEL_SOURCE
     cells: list[dict[str, object]] = [
         {
             "cell_type": "markdown",
             "id": "overview",
             "metadata": {},
             "source": [
-                "# LMSYS LightGBM baseline submission\n",
+                "# LMSYS E1 LightGBM submission\n",
                 "\n",
                 "Offline Code Competition notebook. It trains the uncalibrated ",
-                "80-feature LightGBM reference model on the supplied training set ",
+                "80-feature LightGBM model frozen for M4 on the supplied training set ",
                 "and predicts every test row. Source cells are generated from this ",
                 "repository by `scripts/build_kaggle_notebook.py`; do not edit ",
                 "the embedded copies by hand. No credentials or internet access ",
@@ -123,7 +114,7 @@ def build_notebook() -> dict[str, object]:
     ]
     for tag, source_path in EMBEDDED_SOURCES:
         cells.append(_code_cell(source_path.read_text(encoding="utf-8"), tag))
-    cells.append(_code_cell(MODEL_SOURCE, "model"))
+    cells.append(_code_cell(model_source, "model"))
     cells.append(_code_cell(RUN_SOURCE, "run"))
     return {
         "cells": cells,

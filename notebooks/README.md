@@ -20,12 +20,17 @@ notebook can run with internet disabled. Regenerate it after changing any of
 those source files; the synthetic test checks that the embedded code stays in
 sync.
 
-The notebook trains the existing, effectively unbagged LightGBM baseline on the
-competition training set and predicts every row in the test set. It deliberately
-does not apply the current OOF-fitted calibration, whose independent validation
-is still pending. It writes `/kaggle/working/submission.csv` only when executed
-inside Kaggle. A local synthetic test checks row counts and class ordering
-without reading competition data or writing a submission file.
+The notebook uses the model parameters in `configs/ml_v1_m4.json`. It trains
+the uncalibrated E1 LightGBM on the full competition training set and predicts
+every row in the supplied test set. The notebook uses Kaggle's default input
+directory and writes `/kaggle/working/submission.csv`. For offline verification,
+`LMSYS_INPUT_DIR` and `LMSYS_WORKING_DIR` can point at local directories.
+A synthetic test checks dynamic row counts and probability class ordering.
+
+The signed M4 target check executed all five code cells offline in 66.96
+seconds. It trained on 57,477 rows and verified the three output rows against
+the official public test sample and sample submission. The temporary CSV was
+removed after validation.
 
 Before treating this as a graded submission, verify that the course accepts
 late submissions to the original competition, then run and submit the notebook
