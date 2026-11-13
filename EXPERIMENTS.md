@@ -32,6 +32,27 @@ code now states that effective behavior explicitly as `subsample=1.0` and
 this configuration clarification. Any bagged variant needs its own experiment
 ID and OOF comparison.
 
+## ML v1 development results
+
+Use the locked [development configuration](configs/ml_v1.json) and compare the
+LLM's first full F0 run with the uncalibrated E1 F0 reference. Input SHA-256:
+`0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2`.
+F0 has 30,483 fit and 15,439 validation rows.
+
+| Experiment | Commit | Development split | Log loss | Decision |
+| --- | --- | --- | ---: | --- |
+| E1, 80 pair features and LightGBM | `9699bc6` | F0, RTX 4060 laptop CPU | 1.035162 | Exact reproduction of the controller reference |
+| E1, 15 leaves | `9699bc6` | Same F0 and host | 1.032951 | +0.002212, below the 0.005 follow-up threshold |
+| E1, 100 minimum leaf samples | `9699bc6` | Same F0 and host | 1.036045 | −0.000883 |
+| E1, L2 = 5 | `9699bc6` | Same F0 and host | 1.034221 | +0.000941, below the 0.005 follow-up threshold |
+| E7 E1 confirmation | `9699bc6` | Three development folds, row weighted | 1.028251 | Retain the original E1 configuration |
+| E8 E1 with nested temperature scaling | `9699bc6` | Same three development folds | 1.028097 | Candidate; improvement was 0.000154 overall and varied by subset |
+
+The target F0 sweep completed in 68.56 seconds on 2026-11-13. The confirmed
+runner and aggregate receipt are indexed in the local dual-end handbook.
+P0 is the next LLM experiment. It measures prompt-inference feasibility
+and leaves model selection and final holdout scoring for later stages.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not
