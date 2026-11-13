@@ -39,8 +39,10 @@ python -I -B $receiver collect --task $task --bundle-sha256 $digest --request-id
 接收器校验清单签名、版本和目标身份，再核对 ZIP 的 SHA-256 与大小。每个
 签名任务声明一个根目录 Python 入口，使用 `--train-csv`、`--output` 两个
 参数。报告须含目标机核验字段、`task`、`runner_sha256`、`elapsed_seconds`
-和 `development_metrics`。签名只用于已审核的开发集 ML 包，接收器按签名
-授权执行包内 Python。输出不包含原始行或逐行预测。
+和 `development_metrics`。现有接收器沿用这两个协议名 `scope: development`
+和 `development_metrics`。第 7 版清单另登记一次 M4 冻结留出评估，其回执用
+`evaluation_scope: locked_final_holdout` 标明评估口径。接收器按签名授权执行
+包内 Python，输出只包含约定的聚合字段。
 
 新增或删除任务时编辑 `ml_tasks.json`，将 `revision` 加一，由控制端重新
 签名并通过隧道发布。清单和作业回执保存在目标机状态目录。同一请求 ID
