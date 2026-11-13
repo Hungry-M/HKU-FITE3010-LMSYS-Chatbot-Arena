@@ -50,8 +50,6 @@ F0 has 30,483 fit and 15,439 validation rows.
 
 The target F0 sweep completed in 68.56 seconds on 2026-11-13. The confirmed
 runner and aggregate receipt are indexed in the local dual-end handbook.
-P0 is the next LLM experiment. It measures prompt-inference feasibility
-and leaves model selection and final holdout scoring for later stages.
 
 ## Ablation matrix
 

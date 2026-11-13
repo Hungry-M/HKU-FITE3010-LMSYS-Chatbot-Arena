@@ -23,7 +23,7 @@ SERVICE_FILES = (
 )
 
 
-def build(output: Path, *, include_f0_sweep: bool = False) -> str:
+def build(output: Path, *, include_f0_sweep: bool = False, include_length_control: bool = False) -> str:
     snapshot = subprocess.run(
         ["git", "archive", "--format=zip", COMMIT, *RUNTIME_PATHS],
         cwd=SERVICE.parent, check=True, stdout=subprocess.PIPE,
@@ -40,6 +40,8 @@ def build(output: Path, *, include_f0_sweep: bool = False) -> str:
             bundle.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 
         extra = ("run_lgbm_f0_sweep.py", "F0-SWEEP.zh.md") if include_f0_sweep else ()
+        if include_length_control:
+            extra += ("run_lgbm_length_control.py", "F0-LENGTH.zh.md")
         for name in (*SERVICE_FILES, *extra):
             write(name, (SERVICE / name).read_bytes())
         for name, data in runtime.items():
@@ -56,5 +58,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--include-f0-sweep", action="store_true")
+    parser.add_argument("--include-length-control", action="store_true")
     args = parser.parse_args()
-    print(build(args.output, include_f0_sweep=args.include_f0_sweep))
+    print(build(
+        args.output, include_f0_sweep=args.include_f0_sweep,
+        include_length_control=args.include_length_control,
+    ))

@@ -12,12 +12,27 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+import pandas as pd
 
 from lan_runner import lan_ml_api as runner
 from lan_runner import transfer_f0_sweep as transfer
+from lan_runner.run_lgbm_length_control import length_features
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = "1" * 64
+
+
+def test_length_control_decodes_replies_and_signed_features_swap() -> None:
+    rows = pd.DataFrame({"response_a": ['["abcd"]', None], "response_b": ['["ab"]', '[""]']})
+    fit = length_features(rows)
+    swapped = length_features(rows.rename(columns={"response_a": "response_b", "response_b": "response_a"}))
+    assert fit.shape == (2, 8)
+    assert fit.loc[0, "mean_chars"] == 3
+    assert fit.loc[0, "relative_diff_chars"] == pytest.approx(1 / 3)
+    assert fit.loc[1, "relative_diff_chars"] == 0
+    assert fit.loc[1, "a_empty"] == fit.loc[1, "b_empty"] == 1
+    for feature in ("diff_chars", "relative_diff_chars", "diff_empty"):
+        assert fit[feature].equals(-swapped[feature])
 
 
 def test_http_health_and_admission_only_run_one_mock_job() -> None:
