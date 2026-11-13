@@ -45,11 +45,14 @@ F0 has 30,483 fit and 15,439 validation rows.
 | E1, 15 leaves | `9699bc6` | Same F0 and host | 1.032951 | +0.002212, below the 0.005 follow-up threshold |
 | E1, 100 minimum leaf samples | `9699bc6` | Same F0 and host | 1.036045 | −0.000883 |
 | E1, L2 = 5 | `9699bc6` | Same F0 and host | 1.034221 | +0.000941, below the 0.005 follow-up threshold |
+| Eight length and empty-answer features with E1 parameters | `76c6d77` | Same F0 and host | 1.071046 | E1 reproduced at 1.035162, improving log loss by 0.035884 |
 | E7 E1 confirmation | `9699bc6` | Three development folds, row weighted | 1.028251 | Retain the original E1 configuration |
 | E8 E1 with nested temperature scaling | `9699bc6` | Same three development folds | 1.028097 | Candidate; improvement was 0.000154 overall and varied by subset |
 
 The target F0 sweep completed in 68.56 seconds on 2026-11-13. The confirmed
 runner and aggregate receipt are indexed in the local dual-end handbook.
+The length comparison completed in 56.07 seconds on the same host. Accuracy
+was 43.27% with eight features and 46.78% with the full E1 feature set.
 
 ## Ablation matrix
 
