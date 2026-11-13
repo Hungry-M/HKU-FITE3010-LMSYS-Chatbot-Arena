@@ -14,6 +14,7 @@ from arena.development import make_development_split
 from arena.field_tfidf import FieldTfidf
 from arena.prompt_style import build_prompt_style, subset_masks
 from arena.text_features import pair_features
+from lan_runner.run_tfidf_char_ablation import CHAR_OPTIONS, compare
 from scripts.prepare_data import sha256
 from scripts.run_ml_confirmation import run_e8, summarize_e7
 from scripts.run_ml_development import CONFIG_PATH, run_baseline
@@ -78,6 +79,37 @@ def test_tfidf_shares_train_vocabulary_and_keeps_positions() -> None:
     assert features[0, width + vocabulary["bravo"]] > 0
     assert features[0, 2 * width + vocabulary["alpha"]] > 0
     assert features[0, width + vocabulary["alpha"]] == 0
+
+
+def test_character_ablation_only_appends_train_fitted_character_blocks(monkeypatch) -> None:
+    from scripts import run_ml_development
+
+    train = synthetic_train()
+    validation = train.iloc[-3:].assign(response_a="zzzzzzzzzz")
+    observed = []
+
+    def record_score(model, fit_x, fit_y, validation_x, validation_y):
+        assert model.C == 0.1 and model.random_state == 42
+        assert isspmatrix_csr(fit_x) and isspmatrix_csr(validation_x)
+        assert fit_x.dtype == validation_x.dtype == np.float32
+        model.n_iter_ = np.array([1])
+        observed.append((fit_x, validation_x))
+        return {"log_loss": 1.05, "accuracy": 0.45, "model": model.get_params()}
+
+    monkeypatch.setattr(run_ml_development, "fit_and_score", record_score)
+    result = compare(
+        train.iloc[:-3], validation, np.tile([0, 1, 2], 89), np.array([0, 1, 2]),
+        seed=42, reference_loss=1.05,
+    )
+    baseline, expanded = observed
+    word_width = baseline[0].shape[1]
+    for word, combined in zip(baseline, expanded, strict=True):
+        assert (word != combined[:, :word_width]).nnz == 0
+    char_width = result["char_vocabulary_size"]
+    assert expanded[0].shape[1] == word_width + 3 * char_width
+    assert expanded[1][:, word_width + char_width:word_width + 2 * char_width].nnz == 0
+    assert CHAR_OPTIONS == {"analyzer": "char", "ngram_range": (3, 5), "max_features": 20_000}
+    assert result["log_loss_improvement"] == 0
 
 
 def test_prompt_style_multiplies_only_the_matching_signed_differences() -> None:
