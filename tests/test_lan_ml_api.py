@@ -14,6 +14,7 @@ from zipfile import ZipFile
 import pytest
 
 from lan_runner import lan_ml_api as runner
+from lan_runner import transfer_f0_sweep as transfer
 
 ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = "1" * 64
@@ -200,3 +201,59 @@ def test_sweep_bundle_runs_only_predeclared_changes_after_reference_check(tmp_pa
     with pytest.raises(sweep.RunnerError, match="reference_not_reproduced"):
         sweep.compare(Model, lambda model: {"log_loss": score(model)["log_loss"] + 0.01}, seed=42)
     assert calls == [{}]
+
+
+def test_sweep_transport_uploads_once_and_collects_only_aggregate(tmp_path, monkeypatch) -> None:
+    import hashlib
+
+    source = tmp_path / "sweep.zip"
+    with ZipFile(source, "w") as bundle:
+        bundle.writestr("run_lgbm_f0_sweep.py", "# synthetic fixture")
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    monkeypatch.setattr(transfer, "ZIP_SHA256", digest)
+    monkeypatch.setattr(transfer, "ZIP_BYTES", source.stat().st_size)
+    monkeypatch.setattr(transfer, "MACHINE", IDENTITY)
+
+    identity = {
+        "machine_id": IDENTITY, "experiment_commit": runner.COMMIT,
+        "dataset_sha256": runner.DATA_SHA256, "hardware_match": True,
+        "dataset_match": True, "dependencies_match": True,
+    }
+    aggregate = {**identity, "task": transfer.TASK, "development_metrics": {"fold": 0}}
+    runs = []
+
+    def fake_train(command, **kwargs):
+        runs.append(command)
+        assert kwargs["stdout"] == kwargs["stderr"] == subprocess.DEVNULL
+        Path(command[-1]).write_text(json.dumps(aggregate), encoding="utf-8")
+
+    monkeypatch.setattr(transfer.subprocess, "run", fake_train)
+    target_output = tmp_path / "target.json"
+    jobs = transfer.SweepJob(identity, tmp_path / "synthetic.csv", target_output)
+    token = secrets.token_urlsafe(32)
+    with runner.ApiServer(jobs, token, port=0) as api:
+        api.RequestHandlerClass = transfer.Receiver
+        monkeypatch.setattr(transfer.api, "PORT", api.server_port)
+        server = threading.Thread(target=api.serve_forever)
+        server.start()
+        try:
+            request_id = "2" * 32
+            assert transfer.receiver_health(token)["training_enabled"]
+            with pytest.raises(runner.RunnerError, match="bundle_hash_mismatch"):
+                transfer.request(token, "POST", "/jobs", b"x" * transfer.ZIP_BYTES, {
+                    "Content-Type": "application/zip", "X-Request-ID": request_id,
+                    "X-Instance-ID": jobs.health["instance_id"],
+                })
+            assert not runs
+            assert transfer.submit(token, source, request_id)["job_id"] == request_id
+            assert transfer.submit(token, source, request_id)["job_id"] == request_id
+            with pytest.raises(runner.RunnerError, match="one_job_per_receiver"):
+                transfer.submit(token, source, "3" * 32)
+            received = tmp_path / "controller.json"
+            assert transfer.collect(token, request_id, received)["status"] == "succeeded"
+            assert received.read_text(encoding="utf-8") == target_output.read_text(encoding="utf-8")
+            assert json.loads(received.read_text(encoding="utf-8")) == {**aggregate, "bundle_sha256": digest}
+            assert len(runs) == 1
+        finally:
+            api.shutdown()
+            server.join()
