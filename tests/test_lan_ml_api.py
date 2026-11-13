@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 import time
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -156,3 +157,46 @@ def test_bundle_contains_locked_runtime_and_rejects_modifications(tmp_path) -> N
     (extracted / "runtime" / "configs" / "ml_v1.json").write_text("{}")
     with pytest.raises(runner.RunnerError, match="runtime_integrity"):
         runner.verify_bundle(extracted)
+
+
+def test_sweep_bundle_runs_only_predeclared_changes_after_reference_check(tmp_path) -> None:
+    output = tmp_path / "sweep.zip"
+    subprocess.run(
+        [
+            sys.executable, "-B", str(ROOT / "lan_runner" / "build_bundle.py"),
+            "--output", str(output), "--include-f0-sweep",
+        ],
+        cwd=ROOT, stdout=subprocess.PIPE, check=True,
+    )
+    extracted = tmp_path / "extracted"
+    with ZipFile(output) as bundle:
+        assert "F0-SWEEP.zh.md" in bundle.namelist()
+        bundle.extractall(extracted)
+    runner.verify_bundle(extracted)
+    spec = spec_from_file_location("sweep", extracted / "run_lgbm_f0_sweep.py")
+    sweep = module_from_spec(spec)
+    spec.loader.exec_module(sweep)
+    calls = []
+
+    class Model:
+        def __init__(self, *, trees, seed):
+            assert (trees, seed) == (500, 42)
+            self.change = {}
+
+        def set_params(self, **change):
+            self.change.update(change)
+            return self
+
+    def score(model):
+        calls.append(model.change)
+        return {"log_loss": runner.REFERENCE_LOSS - 0.006 * bool(model.change)}
+
+    result = sweep.compare(Model, score, seed=42)
+    assert calls == [{}, {"num_leaves": 15}, {"min_child_samples": 100}, {"reg_lambda": 5.0}]
+    assert result["absolute_reference_difference"] == 0
+    assert all(row["meets_confirmation_threshold"] for row in result["variants"].values())
+
+    calls.clear()
+    with pytest.raises(sweep.RunnerError, match="reference_not_reproduced"):
+        sweep.compare(Model, lambda model: {"log_loss": score(model)["log_loss"] + 0.01}, seed=42)
+    assert calls == [{}]

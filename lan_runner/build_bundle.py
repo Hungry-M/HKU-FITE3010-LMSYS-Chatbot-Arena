@@ -23,7 +23,7 @@ SERVICE_FILES = (
 )
 
 
-def build(output: Path) -> str:
+def build(output: Path, *, include_f0_sweep: bool = False) -> str:
     snapshot = subprocess.run(
         ["git", "archive", "--format=zip", COMMIT, *RUNTIME_PATHS],
         cwd=SERVICE.parent, check=True, stdout=subprocess.PIPE,
@@ -39,7 +39,8 @@ def build(output: Path) -> str:
         def write(name: str, data: bytes) -> None:
             bundle.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
 
-        for name in SERVICE_FILES:
+        extra = ("run_lgbm_f0_sweep.py", "F0-SWEEP.zh.md") if include_f0_sweep else ()
+        for name in (*SERVICE_FILES, *extra):
             write(name, (SERVICE / name).read_bytes())
         for name, data in runtime.items():
             write(f"runtime/{name}", data)
@@ -54,4 +55,6 @@ def build(output: Path) -> str:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    print(build(parser.parse_args().output))
+    parser.add_argument("--include-f0-sweep", action="store_true")
+    args = parser.parse_args()
+    print(build(args.output, include_f0_sweep=args.include_f0_sweep))
