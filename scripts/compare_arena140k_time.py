@@ -13,6 +13,34 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 
+def load_vote_metadata(arena_dir: Path) -> dict:
+    """Read timestamps and session IDs from the pinned 140k release."""
+    import pyarrow.parquet as pq
+
+    from scripts.prepare_arena_releases import SHARDS, verify_arena_shards
+
+    verify_arena_shards(arena_dir, ("140k",))
+    metadata = {}
+    for name in SHARDS["140k"]:
+        shard = arena_dir / "arena-human-preference-140k" / "data" / name
+        for batch in pq.ParquetFile(shard).iter_batches(columns=["id", "timestamp", "evaluation_session_id"]):
+            for row in batch.to_pylist():
+                metadata[f"arena140k:{row['id']}"] = row["timestamp"], row["evaluation_session_id"]
+    return metadata
+
+
+def time_partition(strict, strict_groups, metadata, cutoff):
+    """Preserve the archived comparison's cutoff and prompt/session purge."""
+    import numpy as np
+    import pandas as pd
+
+    times, sessions = map(np.asarray, zip(*(metadata[item] for item in strict["id"])))
+    late = times >= cutoff
+    validation_groups, validation_sessions = strict_groups[late], sessions[late]
+    overlap = pd.Index(strict_groups).isin(validation_groups) | pd.Index(sessions).isin(validation_sessions)
+    return ~(late | overlap), late, validation_groups, validation_sessions
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-csv", required=True, type=Path)
@@ -29,13 +57,12 @@ def main() -> None:
     os.environ.update(OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     import numpy as np
     import pandas as pd
-    import pyarrow.parquet as pq
 
     from arena.data import LABEL_COLUMNS, PROMPT_COLUMNS, labels_from_one_hot, prompt_groups
     from arena.development import make_development_split
     from arena.metrics import bootstrap_group_mean_ci, per_sample_log_loss
     from arena.parallel_text_features import extract_pair_features
-    from scripts.prepare_arena_releases import KAGGLE_TRAIN_SHA256, MIRROR_REVISION, SHARDS, sha256, verify_arena_shards
+    from scripts.prepare_arena_releases import KAGGLE_TRAIN_SHA256, MIRROR_REVISION, sha256
     from scripts.run_ml_development import fit_and_score
     from scripts.train_lgbm_baseline import build_lgbm_classifier
 
@@ -49,14 +76,7 @@ def main() -> None:
             or native_audit["strict_extension_sha256"] != strict_sha or sha256(strict_path) != strict_sha
             or sha256(native_path) != native_audit["sha256"]):
         raise ValueError("inputs do not match the audited snapshots")
-    verify_arena_shards(args.arena_dir, ("140k",))
-
-    metadata = {}
-    for name in SHARDS["140k"]:
-        shard = args.arena_dir / "arena-human-preference-140k" / "data" / name
-        for batch in pq.ParquetFile(shard).iter_batches(columns=["id", "timestamp", "evaluation_session_id"]):
-            for row in batch.to_pylist():
-                metadata[f"arena140k:{row['id']}"] = row["timestamp"], row["evaluation_session_id"]
+    metadata = load_vote_metadata(args.arena_dir)
     columns = (*PROMPT_COLUMNS, *LABEL_COLUMNS)
     protocol = json.loads((ROOT / "configs" / "ml_v1.json").read_bytes())
     original = pd.read_csv(args.train_csv, usecols=columns)
@@ -69,14 +89,10 @@ def main() -> None:
     native = pd.read_csv(native_path, usecols=("id", "kind", *columns))
     strict_groups = prompt_groups(strict["prompt"])
     native_groups = prompt_groups(native["prompt"])
-    strict_times, strict_sessions = map(np.asarray, zip(*(metadata[item] for item in strict["id"])))
+    early, late, validation_groups, validation_sessions = time_partition(strict, strict_groups, metadata, args.cutoff_utc)
     native_times, native_sessions = map(np.asarray, zip(*(metadata[item] for item in native["id"])))
-    late = strict_times >= args.cutoff_utc
-    validation_groups = strict_groups[late]
-    validation_sessions = strict_sessions[late]
     if pd.Index(split.groups).isin(validation_groups).any():
         raise ValueError("time validation overlaps a 55k prompt group")
-    early = ~(late | pd.Index(strict_groups).isin(validation_groups) | pd.Index(strict_sessions).isin(validation_sessions))
     additions = ((native_times < args.cutoff_utc) & ~pd.Index(native_groups).isin(validation_groups)
                  & ~pd.Index(native_sessions).isin(validation_sessions))
     if not early.any() or not late.any() or not additions.any():

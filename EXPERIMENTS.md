@@ -141,6 +141,43 @@ the public release subset. Kaggle single-submission and list lookups agreed:
 
 [Kaggle Notebook](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-55k-plus-140k-v1)
 
+### Character TF-IDF/SVD on expanded E1
+
+Add 32 SVD coordinates for each of Prompt, A, and B to the frozen E1
+features. The 20,000-term character 3–5 gram vocabulary uses 4,096 rows
+from the shared training subset. Fit IDF and SVD independently on the
+training side of each split. The validation rows match the earlier expansion
+experiment. No Kaggle submission was made for this candidate.
+
+| Validation | Rows | E1 Log Loss | E1 + character SVD | Candidate minus E1 |
+| --- | ---: | ---: | ---: | ---: |
+| F0 | 15,439 | 1.030752 | 1.027491 | −0.003261 |
+| F1 | 15,345 | 1.020332 | 1.015381 | −0.004950 |
+| F2 | 15,138 | 1.028618 | 1.023655 | −0.004964 |
+| Row-weighted | 45,922 | 1.026567 | 1.022180 | −0.004387 |
+| Late 140k | 19,431 | 1.037850 | 1.031396 | −0.006455 |
+
+On the i9-13980HX, serial and independent workers produced identical E1
+features and sparse character counts in an initial 1,024-row check and
+each timing run over the same 8,192 rows. Times are medians of two runs
+after preparing the common input blocks. CPU use is worker CPU time divided
+by elapsed time and by 32 logical CPUs. Memory is the maximum sum, across
+repeats, of the individual worker peak working sets. It is an upper bound
+for simultaneous worker residency and excludes the orchestration process.
+
+| Workers | Seconds | Speedup | Mean CPU use | Sum of individual peaks |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 52.90 | 1.00× | 3.06% | 206 MiB |
+| 4 | 20.28 | 2.61× | 11.67% | 736 MiB |
+| 8 | 11.76 | 4.50× | 22.23% | 1,426 MiB |
+
+The target run extracts E1 and character counts with eight independent
+Python processes and reassembles the file shards in row order. F2 and late
+140k scores exactly match the serial target run. Target elapsed time fell
+from 1,117.98 to 464.67 seconds (2.41×), with the same four LightGBM threads.
+The benchmark and full repeat used signed manifest revisions 15 and 16.
+Worker affinity used the Windows default.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not
