@@ -31,7 +31,8 @@ of 16 F0 validation rows. The sample score checks the pipeline.
    Human Preference Predictions** using **Add Input** and enable Internet for the
    Python environment, dependencies, and pinned Hugging Face snapshots.
 2. When ready to use GPU time, select **GPU T4 x2**, set `RUN_GPU_SMOKE = True`,
-   and run all cells. The code uses GPU 0 in FP16. To audit F0 with the CPU
+   and run all cells. The default uses GPU 0 in FP16. Set \`GPU_COUNT = 2\`
+   to use both cards via single-node NCCL DDP. To audit F0 with the CPU
    accelerator, set `RUN_CPU_AUDIT = True` with the GPU switch still off.
 3. The notebook prepares an isolated Python 3.12 environment with PyTorch
    2.10.0 + CUDA 12.6. Model caches and the environment stay in Kaggle scratch
@@ -52,6 +53,14 @@ a BF16 run on a supported card. Set `FITE3010_GEMMA_SNAPSHOT` and
 revisions (Gemma weights and tokenizer, Qwen tokenizer). Outside Kaggle you
 can set `FITE3010_REPO_ROOT` to enable the local CSV default and include the
 matching checkout commit in the receipt.
+
+For DDP, start the notebook within one allocation with two visible GPUs on
+the same node. Single-card and DDP runs use the same sampled rows and seed.
+With microbatch 1, single-card runs accumulate 16 steps and DDP accumulates
+8 per card, keeping the effective batch at 16. The receipt distinguishes
+training throughput and per-card peaks from loading and checkpoint checks.
+For throughput comparisons, use the same compute dtype, checkpoint, and
+update count on both runs. One update is primarily a correctness check.
 
 Before comparing full F0 scores, confirm the Qwen revision and use
 `arena.llm_f0.PreferenceEncoder` on both sides so they retain the same
@@ -75,6 +84,7 @@ from pathlib import Path
 
 RUN_CPU_AUDIT = False
 RUN_GPU_SMOKE = False
+GPU_COUNT = 1
 
 IS_KAGGLE = Path("/kaggle/input").is_dir() and Path("/kaggle/working").is_dir()
 REPO_ROOT = Path(os.environ.get("FITE3010_REPO_ROOT", Path.cwd())).expanduser().resolve()
@@ -172,6 +182,8 @@ def prepare_kaggle_python(scratch, environment, include_gpu):
 
 
 def execute_notebook():
+    if RUN_GPU_SMOKE and GPU_COUNT not in (1, 2):
+        raise ValueError("Set GPU_COUNT to 1 or 2")
     kaggle_input = Path("/kaggle/input") if IS_KAGGLE else None
     train = locate_train_csv(kaggle_input)
     # Use an isolated copy of the embedded source, including on Farm.
@@ -215,6 +227,7 @@ def execute_notebook():
             commit = result.stdout.strip() if result.returncode == 0 else None
     data = {
         "run_gpu": RUN_GPU_SMOKE,
+        "gpu_count": GPU_COUNT if RUN_GPU_SMOKE else 1,
         "packages": PACKAGES,
         "settings": SETTINGS,
         "train_csv": str(train),
@@ -223,12 +236,23 @@ def execute_notebook():
         "provenance": {"commit": commit, "source_sha256": source_hash,
                        "platform": "kaggle" if IS_KAGGLE else "linux_checkout"},
     }
-    subprocess.run(
-        [python, "-B", "-m", "arena.gemma4_smoke_cli"], input=json.dumps(data),
-        text=True, cwd=source, env=child_env, check=True,
-    )
+    launch_smoke(python, data, source, child_env, scratch)
     if RUN_GPU_SMOKE:
         print(f"Receipt: {output / 'receipt.json'}")
+
+
+def launch_smoke(python, data, source, environment, scratch):
+    command = [python, "-B", "-m", "arena.gemma4_smoke_cli"]
+    if data["gpu_count"] == 1:
+        subprocess.run(command, input=json.dumps(data), text=True, cwd=source, env=environment, check=True)
+        return
+    with tempfile.TemporaryDirectory(prefix="ddp-", dir=scratch) as launch_dir:
+        payload = Path(launch_dir) / "settings.json"
+        payload.write_text(json.dumps(data), encoding="utf-8")
+        subprocess.run([
+            python, "-B", "-m", "torch.distributed.run", "--standalone", "--nnodes=1",
+            "--nproc-per-node=2", "--max-restarts=0", "--module", "arena.gemma4_smoke_cli", str(payload),
+        ], cwd=source, env=environment, check=True)
 
 
 if RUN_CPU_AUDIT or RUN_GPU_SMOKE:

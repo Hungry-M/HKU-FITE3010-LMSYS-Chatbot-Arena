@@ -79,9 +79,15 @@ Open [the Gemma 4 E4B QLoRA notebook](train_gemma4_e4b_qlora_smoke.ipynb)
 for the pinned environment, F0 audit, and one-update short run. On Kaggle,
 import the notebook, attach the LMSYS competition input, and enable Internet
 for dependency and model downloads. The notebook embeds its repo sources,
-selects FP16 on GPU 0 of the T4 x2 session, and writes to `/kaggle/working`.
-The CPU audit and GPU run are disabled by default. On the HKU GPU Farm, use
-the same notebook with your own Python environment and `LMSYS_TRAIN_CSV`.
+defaults to FP16 on GPU 0 of the T4 x2 session, and writes to `/kaggle/working`.
+The CPU audit and GPU run are disabled by default. Set `GPU_COUNT = 2` and
+`RUN_GPU_SMOKE = True` to launch single-node DDP with one process per card.
+At microbatch 1, each of the two workers accumulates 8 batches before one
+optimizer update, keeping the effective batch at 16. The receipt records
+global training throughput, a digest of the training sample order, and
+per-GPU peaks. Worker 0 evaluates and saves the adapter and classification head.
+On the HKU GPU Farm, use the same notebook with your own Python environment
+and `LMSYS_TRAIN_CSV`. Run DDP inside one allocation with two visible GPUs.
 Regenerate after changing the embedded sources with
 `python scripts/build_gemma4_smoke_notebook.py`. Confirm the Qwen tokenizer
 revision and share the input encoder before comparing scores.
