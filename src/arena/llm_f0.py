@@ -34,7 +34,8 @@ def load_f0(train_csv: Path, split_config: Path) -> tuple[pd.DataFrame, pd.DataF
     training, validation = development.loc[~validation_mask], development.loc[validation_mask]
     if (len(training), len(validation)) != F0_COUNTS:
         raise ValueError(f"Unexpected F0 row counts: {len(training)}, {len(validation)}")
-    if set(split.groups[~validation_mask]) & set(split.groups[validation_mask]):
+    development_groups = split.groups[~split.holdout]
+    if set(development_groups[~validation_mask]) & set(development_groups[validation_mask]):
         raise ValueError("F0 train and validation Prompt groups overlap")
     return training.reset_index(drop=True), validation.reset_index(drop=True)
 

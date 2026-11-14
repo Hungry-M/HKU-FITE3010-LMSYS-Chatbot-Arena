@@ -5,7 +5,6 @@ from __future__ import annotations
 import gc
 import json
 import math
-import subprocess
 from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
@@ -49,7 +48,10 @@ class GemmaPreferenceClassifier(nn.Module):
 
 def _load_base(settings: dict, dtype: torch.dtype, *, gradient_checkpointing: bool):
     model_id, revision = settings["model_id"], settings["revision"]
-    text_config = AutoConfig.from_pretrained(model_id, revision=revision).get_text_config()
+    snapshot = settings.get("gemma_snapshot")
+    model_source = snapshot or model_id
+    load_options = {"local_files_only": True} if snapshot else {"revision": revision}
+    text_config = AutoConfig.from_pretrained(model_source, **load_options).get_text_config()
     text_config.use_cache = False
     text_config.num_labels = len(LABEL_COLUMNS)
     text_config.id2label = dict(enumerate(LABEL_COLUMNS))
@@ -57,8 +59,7 @@ def _load_base(settings: dict, dtype: torch.dtype, *, gradient_checkpointing: bo
     # The published E4B-IT safetensors file nests the text weights under this prefix.
     # Load just those weights and fail if any expected text weight was not restored.
     backbone, loading = Gemma4TextModel.from_pretrained(
-        model_id,
-        revision=revision,
+        model_source,
         config=text_config,
         key_mapping={r"^model\.language_model\.": ""},
         quantization_config=BitsAndBytesConfig(
@@ -72,6 +73,7 @@ def _load_base(settings: dict, dtype: torch.dtype, *, gradient_checkpointing: bo
         attn_implementation=settings["attention"],
         use_safetensors=True,
         output_loading_info=True,
+        **load_options,
     )
     for field in ("missing_keys", "mismatched_keys", "error_msgs", "conversion_errors"):
         if loading.get(field):
@@ -83,6 +85,7 @@ def _load_base(settings: dict, dtype: torch.dtype, *, gradient_checkpointing: bo
     # Non-reentrant checkpointing supports frozen embedding inputs.
     if gradient_checkpointing:
         backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    backbone.name_or_path = model_id
     return GemmaPreferenceClassifier(backbone)
 
 
@@ -223,7 +226,7 @@ def _train_updates(model, rows, pad_id, device, dtype, settings):
     }
 
 
-def run_smoke(training, validation, encoder: PreferenceEncoder, settings: dict, root: Path, output: Path):
+def run_smoke(training, validation, encoder: PreferenceEncoder, settings: dict, output: Path, *, provenance: dict):
     """Train a few updates and write aggregate evidence to a new, ignored directory."""
     if not torch.cuda.is_available():
         raise RuntimeError("This short run requires a CUDA GPU")
@@ -247,7 +250,6 @@ def run_smoke(training, validation, encoder: PreferenceEncoder, settings: dict, 
     pad_id = encoder.tokenizer.pad_token_id
     if pad_id is None:
         raise ValueError("The Gemma tokenizer must provide a padding token")
-    commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     seed = settings["seed"]
     torch.manual_seed(seed)
     train_indices = np.random.default_rng(seed).permutation(len(training))[:train_size]
@@ -307,8 +309,11 @@ def run_smoke(training, validation, encoder: PreferenceEncoder, settings: dict, 
     torch.cuda.synchronize(device)
     elapsed = perf_counter() - started
     report.update({
-        "stage": "gemma4_e4b_qlora_smoke", "commit": commit,
-        "settings": settings, "probability_columns": list(LABEL_COLUMNS),
+        "stage": "gemma4_e4b_qlora_smoke", **provenance,
+        "settings": {key: value for key, value in settings.items() if not key.endswith("_snapshot")},
+        "local_snapshots": {"gemma": bool(settings.get("gemma_snapshot")),
+                            "qwen": bool(settings.get("qwen_snapshot"))},
+        "probability_columns": list(LABEL_COLUMNS),
         "f0_training_rows": len(training), "f0_validation_rows": len(validation),
         "smoke_training_rows": len(train_rows), "smoke_swapped_rows": int(swaps[train_indices].sum()),
         "smoke_validation_rows": eval_size, "smoke_validation_log_loss": sample_loss,
@@ -319,7 +324,8 @@ def run_smoke(training, validation, encoder: PreferenceEncoder, settings: dict, 
         "pad_token_id": pad_id, "target_module_counts": target_counts,
         "mixed_batch_max_abs_probability_difference": padding_delta,
         "reload_max_abs_probability_difference": reload_delta,
-        "gpu": torch.cuda.get_device_name(device), "torch_cuda": torch.version.cuda,
+        "gpu": torch.cuda.get_device_name(device), "visible_gpu_count": torch.cuda.device_count(),
+        "training_gpu_count": 1, "torch_cuda": torch.version.cuda,
         "training_peak_allocated_bytes": train_peak, "training_elapsed_seconds": training_elapsed,
         "peak_allocated_bytes": max(load_peak, train_peak, torch.cuda.max_memory_allocated(device)),
         "peak_reserved_bytes": max(load_reserved, train_reserved, torch.cuda.max_memory_reserved(device)),

@@ -76,9 +76,15 @@ the repository. Share the configuration and aggregate short-run results.
 ### Gemma 4 E4B implementation
 
 Open [the Gemma 4 E4B QLoRA notebook](train_gemma4_e4b_qlora_smoke.ipynb)
-for the pinned environment, F0 audit, and one-update short run. The GPU cell
-is disabled by default. Copy the shared input encoder and confirm the Qwen
-tokenizer revision with the Qwen notebook author before comparing scores.
+for the pinned environment, F0 audit, and one-update short run. On Kaggle,
+import the notebook, attach the LMSYS competition input, and enable Internet
+for dependency and model downloads. The notebook embeds its repo sources,
+selects FP16 on GPU 0 of the T4 x2 session, and writes to `/kaggle/working`.
+The CPU audit and GPU run are disabled by default. On the HKU GPU Farm, use
+the same notebook with your own Python environment and `LMSYS_TRAIN_CSV`.
+Regenerate after changing the embedded sources with
+`python scripts/build_gemma4_smoke_notebook.py`. Confirm the Qwen tokenizer
+revision and share the input encoder before comparing scores.
 
 ## LMSYS baseline submission candidate
 
