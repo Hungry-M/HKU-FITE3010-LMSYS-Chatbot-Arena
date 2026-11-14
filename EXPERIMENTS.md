@@ -97,6 +97,50 @@ of all five code cells in 66.96 seconds, training on 57,477 rows. Output on
 the three official public test rows matched the sample submission schema and
 IDs. The maximum probability row-sum error was 2.22e-16.
 
+## Arena 140k data ablations
+
+Hold E1 features and model parameters fixed. The first comparison adds the
+107,581-row audited 140k v1 extension to each original 55k training fold. The
+second also restores audited first votes on shared development prompts with
+different response pairs, plus independently recorded votes on the same
+response pair. Remove restoration candidates sharing a validation prompt in
+the respective fold. The 100k release is excluded from both experiments.
+
+| Validation | Rows | 55k | Add 140k | Also preserve native repeats | Restored training rows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| F0 | 15,439 | 1.035162 | 1.030752 | 1.030720 | 333 |
+| F1 | 15,345 | 1.020966 | 1.020332 | 1.020308 | 336 |
+| F2 | 15,138 | 1.028587 | 1.028618 | 1.028588 | 364 |
+| Row-weighted | 45,922 | 1.028251 | 1.026567 | 1.026538 | — |
+
+Expansion yielded a row-weighted log loss reduction of 0.001684 (paired 95%
+prompt-group bootstrap interval −0.000134 to 0.003459). Restoring the two
+types of omitted votes yielded a further reduction of 0.000029 (interval
+−0.000319 to 0.000391). Accuracy was 47.15%, 47.67%, and 47.62%, respectively.
+The restoration audit found 488 same-prompt, different-pair rows and 19
+additional votes on repeated pairs. These effects describe the two restoration
+types together. [Data preparation and commands](data/README.md#expansion-and-preservation-of-native-repeats).
+
+For the time check, use the 19,431 v1 rows on or after 2025-07-11 UTC as the
+fixed validation set. Starting with the 45,922 original development rows,
+add 87,621 earlier 140k rows, then 428 eligible restoration rows. Purge 529
+earlier v1 rows sharing validation prompts or sessions. Log loss was
+1.104769, 1.037850, and 1.037739. Expansion improved by 0.066918 (paired 95%
+interval 0.062055 to 0.071882), while restoration added 0.000111 (interval
+−0.000519 to 0.000753). This measures performance on later 2025 Arena rows.
+An independent Kaggle late submission tested the frozen E1 configuration on
+all 57,477 original labelled rows and the 107,581-row v1 extension. The
+offline Notebook used an attachment with the 80 E1 features and labels of
+the public release subset. Kaggle single-submission and list lookups agreed:
+
+| Submission | Training data | Public | Private |
+| --- | --- | ---: | ---: |
+| `58339239` | 55k | 1.02173 | 1.08758 |
+| `58346705` | 55k + 140k v1 | 1.02310 | 1.07301 |
+| Expanded minus baseline | | +0.00137 | −0.01457 |
+
+[Kaggle Notebook](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-55k-plus-140k-v1)
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not

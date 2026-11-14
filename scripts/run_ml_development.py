@@ -46,7 +46,7 @@ def score(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
 
 
 def fit_and_score(
-    model, fit_x, fit_y, validation_x, validation_y, *, subsets=None,
+    model, fit_x, fit_y, validation_x, validation_y, *, subsets=None, return_probabilities=False,
 ) -> dict[str, object]:
     started = perf_counter()
     model.fit(fit_x, fit_y)
@@ -71,6 +71,8 @@ def fit_and_score(
             }
             for name, mask in subsets.items()
         }
+    if return_probabilities:
+        return result, probabilities
     return result
 
 

@@ -36,3 +36,16 @@ The original signed local check uses the pinned Notebook from the M4 commit.
 Kaggle Notebook v2 uses the mount lookup above and was accepted as late
 submission `58339239`. Confirm with the course staff which late-submission
 record and screenshot they accept for grading.
+
+## E1 with Arena 140k v1
+
+`submit_e1_arena140k.ipynb` is the source for independent Kaggle late
+submission `58346705`. It keeps the baseline feature and model cells, and
+adds the 107,581-row audited Arena 140k v1 extension at fit time. The
+private Notebook ran on CPU with network access disabled. Its attached
+input contains the numeric feature matrix and labels from the public Arena
+release. See [data preparation and offline verification](../data/README.md#offline-kaggle-comparison)
+to regenerate the attachment and Notebook locally.
+
+The original 55k Notebook and late submission `58339239` stay available
+as the controlled baseline. See [recorded scores](../EXPERIMENTS.md#arena-140k-data-ablations).
