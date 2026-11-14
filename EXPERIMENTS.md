@@ -185,6 +185,18 @@ building the 176-column attachment. The scoring notebook pins the
 attachment SHA-256 and uses the training projection for the hidden test.
 See [notebook instructions](notebooks/README.md#expanded-e1-with-character-tf-idfsvd).
 
+The CPU notebook ran with internet disabled. Its three visible sample rows
+passed the ID, class-column order, and probability checks before the late
+submission. Kaggle's submission detail and list returned the same scores:
+
+| Submission | Features | Public Log Loss | Private Log Loss |
+| --- | --- | ---: | ---: |
+| `58346705` | Expanded E1 | 1.02310 | 1.07301 |
+| `58351967` | Expanded E1 + character SVD | 1.01523 | 1.06813 |
+| Character SVD minus expanded E1 | | −0.00787 | −0.00488 |
+
+[Kaggle Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-55k-plus-140k-char-svd/versions/1)
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not
