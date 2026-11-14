@@ -88,7 +88,7 @@ def count_fields(frame, vocabulary, workers, scratch: Path):
     ) for (values, indices), pointer in zip(paths, offsets, strict=True))
 
 
-def project_fields(counts, fit_rows, validation_rows, scratch: Path):
+def fit_projection(counts, fit_rows, scratch: Path):
     import numpy as np
     from scipy.sparse import csr_matrix
     from sklearn.decomposition import TruncatedSVD
@@ -130,6 +130,14 @@ def project_fields(counts, fit_rows, validation_rows, scratch: Path):
     del training, block, batch, data, terms, values, indices
     (scratch / "training.values").unlink()
     (scratch / "training.indices").unlink()
+    return fit_values, idf, svd.components_
+
+
+def project_fields(counts, fit_rows, validation_rows, scratch: Path):
+    import numpy as np
+    from sklearn.preprocessing import normalize
+
+    fit_values, idf, components = fit_projection(counts, fit_rows, scratch)
     validation_blocks = []
     for field in counts:
         projections = []
@@ -138,7 +146,7 @@ def project_fields(counts, fit_rows, validation_rows, scratch: Path):
             np.log(block.data, out=block.data)
             block.data += 1
             block.data *= idf[block.indices]
-            projections.append(svd.transform(normalize(block, norm="l2", copy=False)))
+            projections.append(normalize(block, norm="l2", copy=False) @ components.T)
         validation_blocks.append(np.vstack(projections))
     validation_values = np.hstack(validation_blocks)
     return fit_values, validation_values

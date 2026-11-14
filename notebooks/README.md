@@ -49,3 +49,29 @@ to regenerate the attachment and Notebook locally.
 
 The original 55k Notebook and late submission `58339239` stay available
 as the controlled baseline. See [recorded scores](../EXPERIMENTS.md#arena-140k-data-ablations).
+
+## Expanded E1 with character TF-IDF/SVD
+
+`submit_e1_arena140k_char_svd.ipynb` fits the frozen E1 LightGBM on the original
+57,477 competition rows and the 107,581 audited Arena 140k v1 rows. It extends
+E1's 80 features with 32 character SVD coordinates for each of Prompt, A, and B.
+The vocabulary comes from the same seeded 4,096-row training subset used in the
+ablation. IDF and SVD are refit on the full submission training corpus and reused
+to transform every scoring row. The notebook verifies the training attachment
+digest and checks the output against the scoring test IDs.
+
+Generate the training attachment with `scripts/prepare_e1_char_svd_submission.py`
+using the original 55k CSV, audited 140k v1 CSV and time assignments from the ablation
+bundle. Alternatively, `scripts/build_e1_char_svd_preparation.py` generates a
+separate private preparation notebook and a selection attachment for the pinned
+public Arena release. Only the preparation notebook needs network access. Its
+numeric `.npz` output and digest report stay outside Git. Generate the offline
+submission notebook with `python scripts/build_e1_char_svd_notebook.py
+--attachment-sha256 <digest>`. On Kaggle, attach the competition files and the
+numeric training input, and disable internet access. For a local run, use
+`LMSYS_INPUT_DIR`, `LMSYS_CHAR_SVD_FEATURES`, and `LMSYS_WORKING_DIR`.
+
+The checked-in notebook pins the attachment produced by
+[training preparation v1](https://www.kaggle.com/code/hungrym/fite3010-e1-char-svd-training-preparation/versions/1).
+Its [scoring notebook](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-55k-plus-140k-char-svd)
+uses the preparation output as an input with internet disabled.

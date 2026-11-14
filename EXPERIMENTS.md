@@ -147,7 +147,7 @@ Add 32 SVD coordinates for each of Prompt, A, and B to the frozen E1
 features. The 20,000-term character 3–5 gram vocabulary uses 4,096 rows
 from the shared training subset. Fit IDF and SVD independently on the
 training side of each split. The validation rows match the earlier expansion
-experiment. No Kaggle submission was made for this candidate.
+experiment.
 
 | Validation | Rows | E1 Log Loss | E1 + character SVD | Candidate minus E1 |
 | --- | ---: | ---: | ---: | ---: |
@@ -177,6 +177,13 @@ Python processes and reassembles the file shards in row order. F2 and late
 from 1,117.98 to 464.67 seconds (2.41×), with the same four LightGBM threads.
 The benchmark and full repeat used signed manifest revisions 15 and 16.
 Worker affinity used the Windows default.
+
+For the offline Kaggle comparison, refit IDF and SVD on all 165,058
+labelled rows. Keep E1 and the character feature settings fixed. The
+separate training preparation notebook verified both CSV hashes before
+building the 176-column attachment. The scoring notebook pins the
+attachment SHA-256 and uses the training projection for the hidden test.
+See [notebook instructions](notebooks/README.md#expanded-e1-with-character-tf-idfsvd).
 
 ## Ablation matrix
 
