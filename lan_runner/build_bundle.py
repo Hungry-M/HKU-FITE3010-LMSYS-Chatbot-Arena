@@ -13,6 +13,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from lan_ml_api import COMMIT, sha256
 
 SERVICE = Path(__file__).resolve().parent
+M4_NOTEBOOK_REVISION = "b75ae37"
 RUNTIME_PATHS = (
     "src/arena", "configs/ml_v1.json", "scripts/run_ml_development.py",
     "scripts/train_lgbm_baseline.py", "scripts/prepare_data.py",
@@ -53,8 +54,11 @@ def build(
         runtime[path] = (SERVICE.parent / path).read_bytes()
     if include_m4_notebook_check:
         path = "notebooks/submit_lgbm_baseline.ipynb"
-        # The validated Windows bundle used CRLF, while Git stores the notebook with LF.
-        notebook = (SERVICE.parent / path).read_bytes().replace(b"\r\n", b"\n")
+        # Keep the signed rev. 7 check reproducible after changes to the submission notebook.
+        notebook = subprocess.run(
+            ["git", "show", f"{M4_NOTEBOOK_REVISION}:{path}"],
+            cwd=SERVICE.parent, check=True, stdout=subprocess.PIPE,
+        ).stdout
         runtime[path] = notebook.replace(b"\n", b"\r\n")
     manifest = {
         "experiment_commit": COMMIT,

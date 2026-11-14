@@ -22,8 +22,8 @@ sync.
 
 The notebook uses the model parameters in `configs/ml_v1_m4.json`. It trains
 the uncalibrated E1 LightGBM on the full competition training set and predicts
-every row in the supplied test set. The notebook uses Kaggle's default input
-directory and writes `/kaggle/working/submission.csv`. For offline verification,
+every row in the supplied test set. It finds the competition data in Kaggle's
+current or legacy mount and writes `/kaggle/working/submission.csv`. For offline verification,
 `LMSYS_INPUT_DIR` and `LMSYS_WORKING_DIR` can point at local directories.
 A synthetic test checks dynamic row counts and probability class ordering.
 
@@ -32,7 +32,7 @@ seconds. It trained on 57,477 rows and verified the three output rows against
 the official public test sample and sample submission. The temporary CSV was
 removed after validation.
 
-Before treating this as a graded submission, verify that the course accepts
-late submissions to the original competition, then run and submit the notebook
-through the team's Kaggle account. This repository does not contain a scored
-Notebook run.
+The original signed local check uses the pinned Notebook from the M4 commit.
+Kaggle Notebook v2 uses the mount lookup above and was accepted as late
+submission `58339239`. Confirm with the course staff which late-submission
+record and screenshot they accept for grading.

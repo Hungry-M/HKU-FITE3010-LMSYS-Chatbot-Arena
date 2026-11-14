@@ -69,7 +69,17 @@ from pathlib import Path
 
 # The visible three-row test is only an example in this Code Competition.
 # Kaggle replaces it during scoring; predict every row without fixed IDs.
-data_dir = Path(os.environ.get("LMSYS_INPUT_DIR", "/kaggle/input/lmsys-chatbot-arena"))
+configured_input = os.environ.get("LMSYS_INPUT_DIR")
+if configured_input:
+    data_dir = Path(configured_input)
+else:
+    competition_dirs = (
+        Path("/kaggle/input/competitions/lmsys-chatbot-arena"),
+        Path("/kaggle/input/lmsys-chatbot-arena"),
+    )
+    data_dir = next((p for p in competition_dirs if (p / "train.csv").is_file() and (p / "test.csv").is_file()), None)
+    if data_dir is None:
+        raise FileNotFoundError("Attach the LMSYS competition dataset in Kaggle Notebook inputs")
 train = pd.read_csv(data_dir / "train.csv")
 test = pd.read_csv(data_dir / "test.csv")
 submission = make_submission(train, test)
