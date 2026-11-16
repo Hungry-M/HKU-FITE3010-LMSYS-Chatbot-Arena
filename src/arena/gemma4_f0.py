@@ -126,6 +126,7 @@ def _write_result(output, model, receipt):
 def _run(
     training, validation, epoch, settings, plan, output, *,
     rank, world_size, resume, checkpoint_every, max_updates_this_run, swap_average=False,
+    model_loader=_load_base, encoder=None, run_prefix="gemma4_e4b_qlora",
 ):
     device = torch.device("cuda", rank)
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}[settings["compute_dtype"]]
@@ -148,16 +149,17 @@ def _run(
             print(result.read_text(encoding="utf-8"), flush=True)
         return
 
-    gemma = _load_tokenizer(AutoTokenizer, settings, "gemma_snapshot", "model_id", "revision")
-    qwen = _load_tokenizer(AutoTokenizer, settings, "qwen_snapshot", "comparison_model_id", "comparison_revision")
-    gemma.padding_side = settings["padding_side"]
-    encoder = PreferenceEncoder(gemma, qwen, max_tokens=settings["max_tokens"])
-    pad_id = gemma.pad_token_id
+    if encoder is None:
+        tokenizer = _load_tokenizer(AutoTokenizer, settings, "gemma_snapshot", "model_id", "revision")
+        comparison = _load_tokenizer(AutoTokenizer, settings, "qwen_snapshot", "comparison_model_id", "comparison_revision")
+        tokenizer.padding_side = settings["padding_side"]
+        encoder = PreferenceEncoder(tokenizer, comparison, max_tokens=settings["max_tokens"])
+    pad_id = encoder.tokenizer.pad_token_id
     if pad_id is None:
         raise RuntimeError("The Gemma tokenizer must provide a padding token")
 
     torch.manual_seed(settings["seed"])
-    classifier = _load_base(settings, device, dtype, gradient_checkpointing=True)
+    classifier = model_loader(settings, device, dtype, gradient_checkpointing=True)
     if classifier.config.pad_token_id != pad_id:
         raise RuntimeError("Gemma model and tokenizer padding IDs disagree")
     model, target_counts = _attach_lora(classifier, settings)
@@ -220,7 +222,7 @@ def _run(
     if rank == 0:
         fold = plan.get("fold", 0)
         receipt = {
-            "stage": f"gemma4_e4b_qlora_full_f{fold}",
+            "stage": f"{run_prefix}_full_f{fold}",
             **plan,
             "settings": {key: value for key, value in settings.items() if not key.endswith("_snapshot")},
             "packages": packages,

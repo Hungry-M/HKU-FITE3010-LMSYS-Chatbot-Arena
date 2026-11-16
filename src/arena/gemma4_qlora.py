@@ -28,10 +28,10 @@ from arena.data import ID_COLUMN, LABEL_COLUMNS, PROMPT_COLUMNS
 from arena.llm_f0 import F0_COUNTS, PreferenceEncoder, score_f0_rows
 
 
-class GemmaPreferenceClassifier(nn.Module):
+class TextPreferenceClassifier(nn.Module):
     """Pool the last unmasked text token and predict A/B/tie with an FP32 head."""
 
-    def __init__(self, backbone: Gemma4TextModel):
+    def __init__(self, backbone: nn.Module):
         super().__init__()
         self.backbone = backbone
         self.config = backbone.config
@@ -49,6 +49,9 @@ class GemmaPreferenceClassifier(nn.Module):
         pooled = hidden[torch.arange(input_ids.shape[0], device=input_ids.device), last]
         with torch.autocast(device_type=pooled.device.type, enabled=False):
             return self.score(pooled.float())
+
+
+GemmaPreferenceClassifier = TextPreferenceClassifier
 
 
 def _load_base(settings: dict, device: torch.device, dtype: torch.dtype, *, gradient_checkpointing: bool):
@@ -248,6 +251,7 @@ def _gather_training_stats(stats: dict, device: torch.device, world_size: int) -
 def run_smoke(
     training, validation, encoder: PreferenceEncoder, settings: dict, output: Path,
     *, provenance: dict, local_rank: int = 0, world_size: int = 1,
+    model_loader=_load_base, run_prefix: str = "gemma4_e4b_qlora",
 ):
     """Train a few updates and write aggregate evidence to a new, ignored directory."""
     if not torch.cuda.is_available():
@@ -292,7 +296,7 @@ def run_smoke(
 
     torch.cuda.reset_peak_memory_stats(device)
     started = perf_counter()
-    classifier = _load_base(settings, device, dtype, gradient_checkpointing=True)
+    classifier = model_loader(settings, device, dtype, gradient_checkpointing=True)
     if classifier.config.pad_token_id != pad_id:
         raise RuntimeError("Gemma model and tokenizer padding IDs disagree")
     model, target_counts = _attach_lora(classifier, settings)
@@ -356,7 +360,7 @@ def run_smoke(
     gc.collect()
     torch.cuda.empty_cache()
 
-    base = _load_base(settings, device, dtype, gradient_checkpointing=False)
+    base = model_loader(settings, device, dtype, gradient_checkpointing=False)
     reloaded = PeftModel.from_pretrained(base, adapter_path, is_trainable=False)
     reloaded_probabilities = _predict(reloaded, mixed, pad_id, device, batch_size=2)
     reload_delta = _assert_close(before, reloaded_probabilities, settings["reload_atol"], "Checkpoint reload")
@@ -369,7 +373,7 @@ def run_smoke(
                     "training_peak_reserved_bytes", "longest_input_tokens", "truncated_rows"):
             item[key] = int(item[key])
     report.update({
-        "stage": "gemma4_e4b_qlora_smoke", **provenance,
+        "stage": f"{run_prefix}_smoke", **provenance,
         "settings": {key: value for key, value in settings.items() if not key.endswith("_snapshot")},
         "local_snapshots": {"gemma": bool(settings.get("gemma_snapshot")),
                             "qwen": bool(settings.get("qwen_snapshot"))},
