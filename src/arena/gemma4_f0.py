@@ -20,14 +20,18 @@ from transformers import AutoTokenizer
 
 from arena.data import LABEL_COLUMNS
 from arena.gemma4_f0_checkpoint import read_checkpoint, restore_checkpoint, write_checkpoint
-from arena.gemma4_f0_plan import learning_rate, run_lock, score_validation_shards
+from arena.gemma4_f0_plan import average_answer_orders, ddp_batch, learning_rate, run_lock, score_validation_shards
 from arena.gemma4_qlora import _attach_lora, _collate, _encode_rows, _load_base, _parameter_groups, _predict
 from arena.gemma4_smoke_cli import _load_tokenizer
 from arena.llm_f0 import PreferenceEncoder
 
 
-def _train_batch(model, optimizer, scaler, parameters, rows, global_count, pad_id, device, dtype, world_size):
+def _train_batch(
+    model, optimizer, scaler, parameters, rows, global_count, pad_id, device, dtype, world_size, *,
+    contributes=True,
+):
     """DDP averages gradients. Weight by the global row count, including the uneven tail."""
+    weight = world_size / global_count if contributes else 0.0
     for _ in range(8):
         optimizer.zero_grad(set_to_none=True)
         loss_sum = torch.zeros((), device=device)
@@ -39,9 +43,10 @@ def _train_batch(model, optimizer, scaler, parameters, rows, global_count, pad_i
                     logits = model(input_ids=ids, attention_mask=mask)
                     loss = nn.functional.cross_entropy(logits.float(), labels)
                 if not torch.isfinite(loss).item():
-                    raise RuntimeError("Non-finite F0 training loss")
-                loss_sum += loss.detach()
-                scaler.scale(loss * (world_size / global_count)).backward()
+                    raise RuntimeError("Non-finite training loss")
+                if contributes:
+                    loss_sum += loss.detach()
+                scaler.scale(loss * weight).backward()
         if not scaler.is_enabled():
             torch.nn.utils.get_total_norm(
                 [parameter.grad for parameter in parameters if parameter.grad is not None],
@@ -73,14 +78,21 @@ def _save_checkpoint(path, manifest, progress, trainable, optimizer, scaler, dev
         dist.barrier()
 
 
-def _validate(model, validation, encoder, pad_id, device, rank, world_size):
-    """Predict each original-order validation row exactly once, then align by ID."""
+def _validate(model, validation, encoder, pad_id, device, rank, world_size, *, swap_average=False):
+    """Score original-order or swap-averaged predictions on the locked validation IDs."""
     shard = validation.iloc[rank::world_size]
     chunks = []
     for start in range(0, len(shard), 128):
         frame = shard.iloc[start:start + 128]
         rows = _encode_rows(frame, encoder, np.zeros(len(frame), dtype=bool))
-        chunks.append(_predict(model, rows, pad_id, device, batch_size=1))
+        ab = _predict(model, rows, pad_id, device, batch_size=1)
+        if swap_average:
+            rows = _encode_rows(frame, encoder, np.ones(len(frame), dtype=bool))
+            ba = _predict(model, rows, pad_id, device, batch_size=1)
+            ab = torch.from_numpy(average_answer_orders(ab.numpy(), ba.numpy()))
+            if (start + len(frame)) % 1024 == 0 or start + len(frame) == len(shard):
+                print(f"Swap validation rank {rank}: {start + len(frame)}/{len(shard)} rows", flush=True)
+        chunks.append(ab)
     local = torch.cat(chunks)
     workers = [local]
     if world_size > 1:
@@ -113,7 +125,7 @@ def _write_result(output, model, receipt):
 
 def _run(
     training, validation, epoch, settings, plan, output, *,
-    rank, world_size, resume, checkpoint_every, max_updates_this_run,
+    rank, world_size, resume, checkpoint_every, max_updates_this_run, swap_average=False,
 ):
     device = torch.device("cuda", rank)
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}[settings["compute_dtype"]]
@@ -180,13 +192,14 @@ def _run(
     training_model.train()
     for step in range(start, end):
         started = perf_counter()
-        indices, global_count = epoch.batch(step, rank, world_size)
+        indices, global_count, contributes = ddp_batch(epoch, step, rank, world_size)
         rows = _encode_rows(training.iloc[indices], encoder, epoch.swaps[indices])
         optimizer.param_groups[0]["lr"] = learning_rate(
             step, epoch.updates, settings["learning_rate"], settings["warmup_fraction"],
         )
         loss = _train_batch(
             training_model, optimizer, scaler, parameters, rows, global_count, pad_id, device, dtype, world_size,
+            contributes=contributes,
         )
         if world_size > 1:
             dist.all_reduce(loss)
@@ -201,10 +214,13 @@ def _run(
 
     del training_model
     validation_started = perf_counter()
-    log_loss = _validate(model, validation, encoder, pad_id, device, rank, world_size)
+    if rank == 0 and swap_average:
+        print("Started swap-averaged validation", flush=True)
+    log_loss = _validate(model, validation, encoder, pad_id, device, rank, world_size, swap_average=swap_average)
     if rank == 0:
+        fold = plan.get("fold", 0)
         receipt = {
-            "stage": "gemma4_e4b_qlora_full_f0",
+            "stage": f"gemma4_e4b_qlora_full_f{fold}",
             **plan,
             "settings": {key: value for key, value in settings.items() if not key.endswith("_snapshot")},
             "packages": packages,
@@ -214,7 +230,7 @@ def _run(
             "mean_training_loss": progress["loss_sum"] / progress["rows"],
             "training_seconds": progress["training_seconds"],
             "validation_seconds": perf_counter() - validation_started,
-            "f0_validation_log_loss": log_loss,
+            f"f{fold}_validation_log_loss": log_loss,
             "target_module_counts": target_counts,
         }
         _write_result(output, model, receipt)
@@ -223,7 +239,7 @@ def _run(
 
 def run_f0(training, validation, epoch, settings, plan, output, *, rank, world_size, **options):
     if torch.cuda.device_count() < world_size:
-        raise RuntimeError(f"Full F0 requires {world_size} visible CUDA GPU(s)")
+        raise RuntimeError(f"Training requires {world_size} visible CUDA GPU(s)")
     if world_size > 1 and not dist.is_nccl_available():
         raise RuntimeError("Two-GPU mode requires an NCCL-enabled PyTorch build")
     torch.cuda.set_device(rank)

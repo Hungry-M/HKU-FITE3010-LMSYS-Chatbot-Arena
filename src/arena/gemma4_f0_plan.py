@@ -55,10 +55,23 @@ def learning_rate(step: int, total: int, rate: float, warmup_fraction: float) ->
     return rate * scale
 
 
+def ddp_batch(epoch: F0Epoch, step: int, rank: int, world_size: int) -> tuple[np.ndarray, int, bool]:
+    indices, count = epoch.batch(step, rank, world_size)
+    if len(indices):
+        return indices, count, True
+    # A worker with no real row still joins DDP's backward pass with zero loss
+    # weight. The repeated input contributes no gradient, loss, or row count.
+    return epoch.batch(step, 0, 1)[0][:1], count, False
+
+
+def average_answer_orders(ab: np.ndarray, ba: np.ndarray) -> np.ndarray:
+    return (ab.astype(np.float64) + ba[:, [1, 0, 2]].astype(np.float64)) / 2
+
+
 def score_validation_shards(validation: pd.DataFrame, shards: list[np.ndarray]) -> float:
     if not shards:
         raise ValueError("Validation requires at least one shard")
-    probabilities = np.empty((len(validation), len(LABEL_COLUMNS)), dtype=np.float32)
+    probabilities = np.empty((len(validation), len(LABEL_COLUMNS)), dtype=shards[0].dtype)
     for rank, shard in enumerate(shards):
         target = probabilities[rank::len(shards)]
         if target.shape != shard.shape:

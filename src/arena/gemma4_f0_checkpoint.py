@@ -17,11 +17,12 @@ def read_checkpoint(path: Path, manifest: dict) -> dict:
         raise ValueError("Checkpoint does not match the data, source, runtime, settings, or GPU count")
     step = state["progress"]["updates"]
     plan = manifest["plan"]
-    expected_rows = min(step * manifest["settings"]["effective_batch_size"], plan["f0_training_rows"])
+    fold = plan.get("fold", 0)
+    expected_rows = min(step * manifest["settings"]["effective_batch_size"], plan[f"f{fold}_training_rows"])
     if (not 0 < step <= plan["optimizer_updates_planned"]
             or state["progress"]["rows"] != expected_rows
             or len(state["rng_by_rank"]) != plan["training_gpu_count"]):
-        raise ValueError("Checkpoint progress or per-rank RNG state does not match the F0 plan")
+        raise ValueError(f"Checkpoint progress or per-rank RNG state does not match the F{fold} plan")
     return state
 
 
