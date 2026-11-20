@@ -197,6 +197,34 @@ submission. Kaggle's submission detail and list returned the same scores:
 
 [Kaggle Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-55k-plus-140k-char-svd/versions/1)
 
+### Official-vocabulary character SVD and Arena training weights
+
+The target machine repeated the fixed official Prompt-grouped development folds
+and the July 11, 2025 UTC time split. Character variants use a vocabulary fitted
+on the same 4,096 official training rows per split, then fit IDF and 32 SVD
+components per field on their own training data. In the all-row weight ablation,
+these features are shared across models. Only the LightGBM training weights vary.
+
+| External relative weight | Three-fold row-weighted Log Loss | Time-validation Log Loss (19,431 rows) |
+|---:|---:|---:|
+| 1 | 1.021946 | 1.032066 |
+| 0.5 | 1.018913 | 1.034445 |
+| 0.25 | 1.018285 | 1.037970 |
+
+Weights of 0.5 improve the official development result by 0.003033 versus equal
+weight (fold-stratified paired Prompt bootstrap 95% CI [−0.003793, −0.002221]).
+The time score retains about 94% of the equal-weight expansion gain versus the
+official-only character model (1.070754). The three-fold difference of 0.25
+minus 0.5 is −0.000628 (95% CI [−0.001466, +0.000178]). The weighted freeze uses
+0.5 to balance both validations.
+
+On F0, two fixed-seed external subsets of 20,000 rows used the same total source
+weight as the full 0.5 reference. The random subset scored 1.030765, the subset
+stratified by response length, winner and prompt writing system scored 1.028368,
+and the full model scored 1.024825. The two small subsets closed at F0. The
+[weighted notebook freeze](configs/ml_v1_e1_char_weighted.json) records the
+data digests and selection evidence for the resulting full-data candidate.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not

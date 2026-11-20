@@ -102,6 +102,22 @@ def bootstrap_group_mean_ci(
     Groups are resampled with replacement, and every row belonging to a selected
     group is included. This accounts for multiple comparisons sharing a prompt.
     """
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be between zero and one")
+    boot_means, mean = bootstrap_group_means(values, groups, n_boot=n_boot, seed=seed)
+    alpha = (1.0 - confidence) / 2.0
+    lower, upper = np.quantile(boot_means, [alpha, 1.0 - alpha])
+    return float(lower), float(upper), mean
+
+
+def bootstrap_group_means(
+    values: np.ndarray,
+    groups: np.ndarray,
+    *,
+    n_boot: int = 2_000,
+    seed: int = 42,
+) -> tuple[np.ndarray, float]:
+    """Return aggregate group-bootstrap draws and the observed row-weighted mean."""
 
     values = np.asarray(values, dtype=float)
     groups = np.asarray(groups, dtype=object)
@@ -115,8 +131,6 @@ def bootstrap_group_mean_ci(
         raise ValueError("groups must not contain missing values")
     if n_boot < 1:
         raise ValueError("n_boot must be positive")
-    if not 0 < confidence < 1:
-        raise ValueError("confidence must be between zero and one")
 
     _, inverse = np.unique(groups, return_inverse=True)
     group_sums = np.bincount(inverse, weights=values)
@@ -130,6 +144,4 @@ def bootstrap_group_mean_ci(
             / group_counts[sampled_groups].sum()
         )
 
-    alpha = (1.0 - confidence) / 2.0
-    lower, upper = np.quantile(boot_means, [alpha, 1.0 - alpha])
-    return float(lower), float(upper), float(values.mean())
+    return boot_means, float(values.mean())

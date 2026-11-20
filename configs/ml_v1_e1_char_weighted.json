@@ -1,0 +1,28 @@
+{
+  "freeze_id": "ml-v1-e1-char-weighted-20261121",
+  "base_config_sha256": "d40cefb894695e5ae196a33b7860cb2da093da0fe8841b14c4c7ca21ea63f954",
+  "training": {
+    "official_rows": 57477,
+    "official_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+    "external_rows": 107581,
+    "external_sha256": "e8194aaa216bedde3d986e4c861c3d6ff522aa88cd3280799f5434071b635b45"
+  },
+  "character": {
+    "vocabulary_source": "official_training",
+    "vocabulary_sample_rows": 4096,
+    "vocabulary_size": 20000,
+    "ngram_range": [3, 5],
+    "svd_components_per_field": 32,
+    "seed": 42
+  },
+  "feature_count": 176,
+  "source_weight": {"official": 1.0, "external": 0.5, "normalize_mean": 1.0},
+  "feature_workers": 8,
+  "development_evidence": {
+    "source_weight_summary_sha256": "4064eb05c350edf5ce1db004f2a0f4eaf647af90ef013da74261f01602232f96",
+    "validation_rows": 45922,
+    "log_loss": 1.0189130714757408,
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.034444747393595
+  }
+}

@@ -18,7 +18,7 @@ from scripts.build_kaggle_notebook import _code_cell, build_notebook
 
 NOTEBOOK_PATH = ROOT / "notebooks" / "submit_e1_arena140k_char_svd.ipynb"
 
-RUN_SOURCE = '''import hashlib
+INPUT_SOURCE = '''import hashlib
 import os
 from pathlib import Path
 
@@ -36,6 +36,9 @@ data_dir = Path(configured_input) if configured_input else next(
 )
 if data_dir is None:
     raise FileNotFoundError("Attach the LMSYS competition data")
+'''
+
+ATTACHMENT_SOURCE = '''
 configured_features = os.environ.get("LMSYS_CHAR_SVD_FEATURES")
 if configured_features:
     attachment = Path(configured_features)
@@ -44,7 +47,9 @@ else:
     if len(matches) != 1:
         raise FileNotFoundError("Attach exactly one audited character SVD training input")
     attachment = matches[0]
-digest = hashlib.sha256()
+'''
+
+LOAD_SOURCE = '''digest = hashlib.sha256()
 with attachment.open("rb") as stream:
     for block in iter(lambda: stream.read(1024 * 1024), b""):
         digest.update(block)
@@ -65,9 +70,13 @@ if (features.shape != (165058, 176) or features.dtype != np.float32 or not np.is
         or not np.isfinite(idf).all() or not np.isfinite(components).all()):
     raise ValueError("Unexpected character SVD attachment schema")
 
-model = make_model()
+'''
+
+FIT_SOURCE = '''model = make_model()
 model.fit(pd.DataFrame(features, columns=names), labels)
-if not np.array_equal(model.classes_, np.arange(3)):
+'''
+
+PREDICT_SOURCE = '''if not np.array_equal(model.classes_, np.arange(3)):
     raise ValueError("Unexpected model class order")
 del features, labels
 predictions = []
@@ -92,6 +101,15 @@ submission.to_csv(working / "submission.csv", index=False)
 print(f"Training rows: 165,058; prediction rows: {len(submission):,}")
 '''
 
+RUN_SOURCE = INPUT_SOURCE.rstrip("\n") + ATTACHMENT_SOURCE + LOAD_SOURCE + FIT_SOURCE + PREDICT_SOURCE
+
+
+def counter_source() -> str:
+    counter = inspect.getsource(experiment.count_batch)
+    counter = counter.replace("    from arena.text_features import decode_text\n", "")
+    counter = counter.replace("    from lan_runner.run_tfidf_char_ablation import CHAR_OPTIONS\n", "")
+    return f"CHAR_OPTIONS = {CHAR_OPTIONS!r}\n\n{counter}"
+
 
 def build_char_notebook(attachment_sha256: str) -> dict:
     if re.fullmatch(r"[0-9a-f]{64}", attachment_sha256) is None:
@@ -103,10 +121,7 @@ def build_char_notebook(attachment_sha256: str) -> dict:
         "attachment contains training features, labels and training-fitted TF-IDF/SVD parameters. ",
         "Kaggle test text is transformed in batches with those parameters.\n",
     ]
-    counter = inspect.getsource(experiment.count_batch)
-    counter = counter.replace("    from arena.text_features import decode_text\n", "")
-    counter = counter.replace("    from lan_runner.run_tfidf_char_ablation import CHAR_OPTIONS\n", "")
-    notebook["cells"].insert(-1, _code_cell(f"CHAR_OPTIONS = {CHAR_OPTIONS!r}\n\n{counter}", "character"))
+    notebook["cells"].insert(-1, _code_cell(counter_source(), "character"))
     config = f"ATTACHMENT_NAME = 'arena140k-e1-char-svd-v1.npz'\nATTACHMENT_SHA256 = {attachment_sha256!r}\n\n"
     notebook["cells"][-1] = _code_cell(config + RUN_SOURCE, "run")
     return notebook
