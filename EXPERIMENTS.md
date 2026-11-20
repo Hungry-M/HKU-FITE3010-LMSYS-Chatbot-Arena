@@ -3,6 +3,13 @@
 This file is the compact index of meaningful experiments. Large outputs and
 model weights belong in ignored artifact directories, not in Git.
 
+## Prompt-judging study
+
+The [prompt engineering report](reports/prompt_engineering.md) covers GPT V0/V1,
+the offline Gemma 12B, Qwen 9B, and DeepSeek 8B runs, and the fixed ML+PE and
+FT+PE blends. It includes the November 21 readout comparison, aggregate metrics,
+runtime configuration, and a scorer for aligned development predictions.
+
 ## Rules
 
 - Add an entry before interpreting a leaderboard score.
