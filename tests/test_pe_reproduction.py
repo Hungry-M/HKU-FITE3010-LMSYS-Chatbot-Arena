@@ -2,9 +2,11 @@ import importlib.util
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
+from arena.pe_calibration import apply_histogram, fit_histogram
 from arena.pe_input import format_turns, iter_model_inputs
 
 
@@ -43,3 +45,13 @@ def test_fixed_blend_metrics_and_duplicate_id_rejection():
     assert result["paired"]["ml50_pe50 minus ml"]["ci95"] == pytest.approx([-1.08180517] * 2)
     with pytest.raises(ValueError, match="unique"):
         scorer.score(pd.concat([rows, rows]))
+
+
+def test_empirical_calibration_is_symmetric_and_normalized():
+    p = np.array([[0.7, 0.15, 0.15], [0.1, 0.5, 0.4], [0.25, 0.25, 0.5]])
+    table = fit_histogram(p, [0, 1, 2])
+    predicted = apply_histogram(p, table)
+    np.testing.assert_allclose(predicted.sum(axis=1), 1)
+    np.testing.assert_allclose(apply_histogram(p[:, [1, 0, 2]], table), predicted[:, [1, 0, 2]])
+    assert (predicted > 0).all()
+    assert predicted[-1, 0] == predicted[-1, 1]

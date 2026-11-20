@@ -1,0 +1,56 @@
+{
+  "protocol": "Gemma 12B frozen short V1, earlier F0 sample, 1% floor",
+  "calibration_rows_considered": 144,
+  "calibration_rows_used": 141,
+  "prior_count_per_bin": 20,
+  "inverse_temperature": 0.4577193455912219,
+  "tie_logit_offset": 0.5096115350328398,
+  "histogram": {
+    "tie": {
+      "boundaries": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "counts": [
+        83,
+        46,
+        7,
+        5
+      ],
+      "positive": [
+        18.0,
+        12.0,
+        4.0,
+        5.0
+      ],
+      "rates": [
+        0.2290718989748116,
+        0.2665819029455393,
+        0.35534835534835535,
+        0.4237762237762238
+      ]
+    },
+    "winner_given_no_tie": {
+      "boundaries": [
+        0.6,
+        0.8
+      ],
+      "counts": [
+        12,
+        17,
+        50
+      ],
+      "positive": [
+        10.0,
+        11.0,
+        43.0
+      ],
+      "rates": [
+        0.8140432098765432,
+        0.7310643977310644,
+        0.8435626102292768
+      ]
+    }
+  }
+}

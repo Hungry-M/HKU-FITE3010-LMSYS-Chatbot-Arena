@@ -111,6 +111,63 @@ audited across all 288 inputs fell from 389,088 to 379,692 (2.41%). That is a
 reduction in input tokens. Kaggle end-to-end throughput still needs measurement.
 See the [aggregate metrics](prompt_engineering_metrics.json) for full precision.
 
+## Calibration on separate development questions
+
+We fitted two probability corrections using only valid short V1 predictions from
+the earlier 144 F0 questions (141 usable rows). The later 288 questions share no
+normalized prompt groups with the fitting batch. One method fits a temperature
+and a tie offset. The [empirical calibration](../src/arena/pe_calibration.py)
+method uses bins of predicted tie probability and bins of winner confidence
+conditional on a non-tie. It uses observed vote frequencies with 20 prior
+counts per bin so sparse bins shrink toward the calibration-set base rate.
+Invalid judge outputs keep the original uniform fallback. The base model,
+prompt, and inference budget stay fixed.
+
+| Same-question comparison | 288 later F0 groups | F1 primary 144 groups |
+| --- | ---: | ---: |
+| Short reasoning V1 with 1% floor | 1.3466 | 1.3901 |
+| Short V1 + frozen temperature and tie offset | **1.0190** | **1.0127** |
+| Short V1 + frozen empirical bins | 1.0529 | 1.0199 |
+
+On F1, the paired Log Loss changes from uncalibrated short V1 were −0.3774
+[−0.5489, −0.2132] for temperature and tie, and −0.3702 [−0.5773, −0.1793]
+for empirical bins. The difference between the two calibrators was +0.0072
+[−0.0536, +0.0692] for empirical bins minus temperature and tie. The F1 primary
+comparison has 48 new prompt groups per length band and 24 additional tail rows
+reported separately. The earlier F0 fit is frozen for both evaluation cohorts.
+
+On the 288 later F0 groups, the existing uncalibrated 50% ML + 50% PE blend
+scored 0.9771 versus 0.9982 for ML. The paired change was −0.0211 [−0.0735,
++0.0315]. The uncalibrated 75% FT + 25% PE blend scored 0.9420 versus 0.9638
+for FT, a change of −0.0218 [−0.0488, +0.0037]. Both intervals cross zero.
+We keep the same weights for F1 and evaluate standalone calibration separately.
+
+### Fixed ML + PE on F1
+
+On the 144 primary F1 questions, 50% expanded character-SVD ML + 50% short
+V1 PE scored **0.9844** with **53.5%** accuracy. Expanded ML alone scored
+**1.0167** with **48.6%** accuracy. The paired difference was −0.0323
+[−0.1059, +0.0413]. The long-band estimate favored ML. The tail stayed separate
+from the primary comparison because that band was oversampled.
+
+| F1 length band | Rows | Character ML Log Loss / accuracy | Fixed ML+PE Log Loss / accuracy | Paired change (95% CI) |
+| --- | ---: | ---: | ---: | --- |
+| Short | 48 | 1.0365 / 41.7% | 0.9589 / 58.3% | −0.0776 [−0.2232, +0.0675] |
+| Medium | 48 | 0.9935 / 52.1% | 0.9419 / 58.3% | −0.0515 [−0.1645, +0.0672] |
+| Long | 48 | 1.0202 / 52.1% | 1.0523 / 43.8% | +0.0321 [−0.0822, +0.1473] |
+| Tail | 24 | 1.0274 / 45.8% | 0.9017 / 75.0% | −0.1257 [−0.3096, +0.0608] |
+
+The rebuilt expanded ML baseline used 138,158 F1-side rows and reproduced the
+archived whole-F1 score to within 0.00011 (1.0157555 locally, 1.0156508 in the
+archived run). The frozen FT+PE comparison awaits the F1 adapter predictions on
+these same questions.
+
+To apply the [frozen calibrators](../configs/pe_calibration_f0.json), floor valid
+raw short V1 probabilities with `0.97 * p + 0.01`. Pass the floored matrix and
+the saved `histogram` object to `apply_histogram`, or apply a softmax to
+`inverse_temperature * log(p) + [0, 0, tie_logit_offset]`. Emit a uniform row
+for an invalid prediction. No extra model call is needed for either correction.
+
 ## Recompute the fixed blend
 
 With repository dependencies installed, run the scorer on a local, already
