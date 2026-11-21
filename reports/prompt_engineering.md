@@ -159,8 +159,25 @@ from the primary comparison because that band was oversampled.
 
 The rebuilt expanded ML baseline used 138,158 F1-side rows and reproduced the
 archived whole-F1 score to within 0.00011 (1.0157555 locally, 1.0156508 in the
-archived run). The frozen FT+PE comparison awaits the F1 adapter predictions on
-these same questions.
+archived run).
+
+### Fixed FT + PE on F1
+
+The previously frozen 75% E4B QLoRA + 25% short V1 PE blend scored **0.8916**
+versus **0.8983** for E4B alone on the 144 primary F1 questions. The paired
+change was −0.0066 [−0.0419, +0.0268]. Accuracy was 54.9% for the blend and 56.9%
+for E4B alone. The comparison uses the archived 1,024-token, seed-42 F1 adapter
+and averages original and swapped predictions after aligning A and B.
+
+| F1 length band | E4B QLoRA Log Loss / accuracy | Fixed FT+PE Log Loss / accuracy | Paired change (95% CI) |
+| --- | ---: | ---: | --- |
+| Short | 0.8685 / 62.5% | 0.8526 / 58.3% | −0.0160 [−0.0817, +0.0459] |
+| Medium | 0.8340 / 60.4% | 0.8312 / 58.3% | −0.0029 [−0.0614, +0.0515] |
+| Long | 0.9922 / 47.9% | 0.9912 / 47.9% | −0.0011 [−0.0584, +0.0533] |
+| Tail | 0.9976 / 54.2% | 0.8998 / 54.2% | −0.0979 [−0.2117, +0.0068] |
+
+Both fixed blends improved the primary F1 point estimate, with intervals that
+include zero. The separately reported tail result is based on 24 rows.
 
 To apply the [frozen calibrators](../configs/pe_calibration_f0.json), floor valid
 raw short V1 probabilities with `0.97 * p + 0.01`. Pass the floored matrix and
