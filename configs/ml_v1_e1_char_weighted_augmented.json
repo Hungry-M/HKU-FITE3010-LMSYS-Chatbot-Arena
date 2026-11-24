@@ -1,0 +1,13 @@
+{
+  "freeze_id": "ml-v1-e1-char-weighted-augmented-20261121",
+  "training_freeze_sha256": "4dacbd977ba7d84d52d01b48f80df0d48f1cfc0186af0e81d581935d688a7343",
+  "training_method": "half_weight_per_answer_order",
+  "inference": "equal_average_of_both_answer_orders",
+  "development_evidence": {
+    "swap_training_summary_sha256": "89b826d47d40a5dea455a6f47185923ec1dd0058a201167038831e7cf01100ee",
+    "validation_rows": 45922,
+    "log_loss": 1.0158073508535603,
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.032468335762285
+  }
+}

@@ -100,3 +100,101 @@ The signed target-machine check on 2026-11-21 executed all seven code cells in
 843.5 seconds. It fitted 165,058 rows with 176 features and verified the three
 official public test rows against `sample_submission.csv`. Their ID order,
 probability columns and row sums passed. These rows serve as a format check.
+
+### Answer-order averaging
+
+Generate `submit_e1_arena140k_char_svd_weighted_swap.ipynb` with
+`python scripts/build_e1_char_svd_weighted_notebook.py --swap-average`. It uses
+the same weighted training inputs and [a separate inference freeze](../configs/ml_v1_e1_char_weighted_swap.json).
+For each test row, it predicts both answer orders with the same model, maps the
+second set of class probabilities back to the original order, then averages.
+
+The signed target-machine check completed all eight code cells on 2026-11-21
+in 375.8 seconds. The 165,058-row fit used 176 features. For the three public
+test rows, the ID order and probability columns matched `sample_submission.csv`.
+The maximum probability difference after swapping both answers and realigning
+the outputs was `5.6e-17`.
+
+### Both-order training
+
+Generate `submit_e1_arena140k_char_svd_weighted_augmented.ipynb` with
+`python scripts/build_e1_char_svd_weighted_notebook.py --augment-orders`.
+Use the same input files as above. The notebook fits the character projection
+on the 165,058 battles, then fits LightGBM on two orientations per battle.
+Each orientation uses half the original weight. The notebook scores both
+orders and averages after aligning the probability columns. The [freeze](../configs/ml_v1_e1_char_weighted_augmented.json)
+records the development and time-validation evidence.
+
+The signed target-machine check passed on 2026-11-21 in 901.9 seconds. It
+verified all 330,116 training orientations, the weight sum, and all three
+official public sample rows. The maximum answer-exchange error was `5.6e-17`.
+
+## Cross-data E1 probability blend
+
+Generate [the offline notebook](submit_e1_char_cross_data_blend.ipynb) with
+`python scripts/build_e1_char_svd_blend_notebook.py`. Attach the competition
+files, the audited `train-extension.csv`, and the audited
+`arena100k-outside-window.csv`. The [freeze](../configs/ml_v1_e1_char_cross_data_blend.json)
+pins each CSV digest and the E1 model parameters. The 165,058-row and
+259,975-row models share the official vocabulary and fit separate IDF and SVD
+parameters. They each train and predict in both answer orders. The notebook
+averages their aligned probabilities and writes `submission.csv`.
+
+For a run outside Kaggle, set `LMSYS_INPUT_DIR`, `LMSYS_EXTENSION_CSV`,
+`LMSYS_ARENA100K_CSV` and `LMSYS_WORKING_DIR`. The working directory is also
+the default scratch directory. Use `LMSYS_SCRATCH_DIR` to choose a different
+existing directory. The notebook checks for at least 10 GiB of free scratch
+space and checks the actual projected size again before each fit. The
+training CSVs and temporary arrays stay outside Git.
+
+To build the Compute 2.0 validation bundle, pass `--validation-bundle` with
+an output path to the generator. Run its `run_e1_char_svd_blend_notebook_check.py`
+entry against the competition's public format sample. The returned report
+includes parent row counts and normalized weights, the input and notebook
+digests, the maximum probability-sum and answer-exchange errors, and memory
+measurements. The target already stages the audited increment under
+`FITE_DATASET/data-release-v1/arena100k-outside-window.csv`.
+
+The signed target check for the original projection passed on 2026-11-23
+in 711.2 seconds. It fitted
+330,116 and 519,950 answer orientations and verified all three public
+sample IDs and the submission column order. The maximum probability-sum
+error was `1.11e-16`, and the maximum answer-exchange error was zero.
+The training process peaked at 11.94 GiB resident memory. System available
+memory reached a minimum of 181 MiB during the 260k projection.
+
+The current notebook stages the normalized sparse matrix in batches. A
+matched Kaggle Linux F0 run reproduced both parents and the blended Log Loss
+exactly at 1.019812. Main-process peak RSS fell from 16.29 to 9.99 GiB.
+The offline [Kaggle Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-cross-data-blend/versions/1)
+produced late submission `58760096` with Public Log Loss `1.00650` and
+Private Log Loss `1.06130`.
+
+### 90/10 sparse character candidate
+
+Generate [the separate notebook](submit_e1_char_sparse_blend.ipynb) with
+`python scripts/build_e1_char_svd_blend_notebook.py --sparse-character`. The
+[sparse freeze](../configs/ml_v1_e1_char_sparse_blend.json) pins the parent
+configuration digest and the classifier's five passes, 512-row batches,
+regularization, seed, and 10% probability weight. It uses the same three
+training snapshots as the equal blend and keeps character counts on disk.
+The two parent models and the sparse classifier score both answer orders.
+For an offline sample check, set `LMSYS_VERIFY_SWAP=1` and
+`LMSYS_WRITE_REPORT=1` to report the maximum exchange error and peak RSS.
+
+### 45/45/10 sparse character and word candidate
+
+Generate [the candidate notebook](submit_e1_char_word_sparse_blend.ipynb)
+with `python scripts/build_e1_char_svd_blend_notebook.py --sparse-words`.
+It uses the same three inputs and two LightGBM parents. The
+[word freeze](../configs/ml_v1_e1_char_word_sparse_blend.json) pins the
+original sparse freeze and the rules for fitting the word unigram and bigram vocabulary.
+The sparse branch runs offline, fits IDF on its training rows, and applies
+the same vocabulary to both answer orders at inference. Use the same
+environment variables and the `--validation-bundle` option above to reproduce
+the public sample check.
+
+The signed Compute 2.1 check passed on November 24, 2026. It trained on the
+three frozen inputs and verified the IDs and column order of all three public
+sample rows. The largest probability-sum and answer-order errors were both
+zero. The run took 766.3 seconds and peaked at 7.53 GiB in the main process.

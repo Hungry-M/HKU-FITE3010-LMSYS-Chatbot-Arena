@@ -225,6 +225,295 @@ and the full model scored 1.024825. The two small subsets closed at F0. The
 [weighted notebook freeze](configs/ml_v1_e1_char_weighted.json) records the
 data digests and selection evidence for the resulting full-data candidate.
 
+### Answer-order averaging for weighted character SVD
+
+Signed jobs R30–R33 fit one frozen weighted E1 model per split. The same model
+predicts both answer orders. The swapped result is mapped back to the original
+class order and averaged with the original result. The original-order scores
+reproduced the earlier 0.5 references within `1e-6`. Validation reuses fitted
+character projections and remaps the 80 E1 numeric features. The small-sample
+remapping check exactly matched direct extraction from swapped text.
+
+| Validation | Rows | Original Log Loss | Swap average | Difference |
+|---|---:|---:|---:|---:|
+| F0 | 15,439 | 1.024825 | 1.022914 | −0.001911 |
+| F1 | 15,345 | 1.011540 | 1.010286 | −0.001254 |
+| F2 | 15,138 | 1.020357 | 1.018314 | −0.002043 |
+| Three folds, row weighted | 45,922 | 1.018913 | 1.017178 | −0.001735 |
+| 2025 time validation | 19,431 | 1.034445 | 1.033425 | −0.001020 |
+
+The Prompt-group paired 95% interval is [−0.002318, −0.001142] for the
+three-fold row-weighted result and [−0.001823, −0.000208] on time validation.
+Three-fold changes by subset are +0.005042 for A wins, −0.009237 for B wins,
+−0.001086 for ties and +0.000537 for long answers. All four runs completed in
+about 53 minutes on the target.
+
+Signed job R34 ran the [swap-average notebook](notebooks/submit_e1_arena140k_char_svd_weighted_swap.ipynb)
+offline on all 165,058 training rows using the [inference freeze](configs/ml_v1_e1_char_weighted_swap.json).
+The notebook produced the expected submission schema on all three official
+public sample rows in 375.8 seconds. The maximum probability difference under
+answer exchange, after reversing the winner columns, was `5.56e-17`. The earlier
+weighted and scored notebooks reproduced their existing generated content.
+
+### Fixed-data F0 model comparisons
+
+The full weighted training pool, E1 parameters, character SVD and two-order
+inference are shared. Each candidate changes one training or feature choice.
+The F0 control has 15,439 validation rows and reproduces R30 at 1.022914.
+
+| Signed run | Candidate | Log Loss | Difference | Prompt-group paired 95% interval |
+|---|---|---:|---:|---:|
+| R35 | Train on both answer orders | 1.020989 | −0.001926 | [−0.003276, −0.000681] |
+| R36 | Last-turn prompt and answer matching | 1.022322 | −0.000592 | [−0.001386, +0.000142] |
+| R37 | Tie and conditional winner heads | 1.023208 | +0.000294 | [−0.000839, +0.001513] |
+
+R35 represents 138,064 training battles in 276,128 orientations. The two
+orientations each receive half the original battle weight. Log Loss also fell
+in A wins (−0.002188), B wins (−0.002335), ties (−0.001172) and long answers
+(−0.002418). The result qualified the candidate for F1, F2 and time validation.
+
+R36 adds three train-fitted word TF-IDF cosine features. The final prompt and
+answers are aligned by turn position. There were 1,971 usable multi-turn
+validation rows. The long-answer difference was −0.000041, and the overall
+paired interval crossed zero. Further splits were reserved for swap training.
+
+R37 fits the tie head on all 138,064 training rows and the winner head on the
+99,505 decisive rows. The A-win and B-win subsets improved, while Log Loss rose
+by 0.002908 on true ties and 0.001044 on long answers. R37 closed at F0.
+
+### Answer-order training across development folds and time validation
+
+R38–R40 rerun the same ablation against the matching answer-order averaging
+control. Each control reproduces its earlier score within `1e-6`.
+
+| Validation | Rows | Inference-only control | Both-order training | Difference | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---:|---|
+| F0 | 15,439 | 1.022914 | 1.020989 | −0.001926 | [−0.003276, −0.000681] |
+| F1 | 15,345 | 1.010286 | 1.008559 | −0.001727 | [−0.002815, −0.000653] |
+| F2 | 15,138 | 1.018314 | 1.017870 | −0.000444 | [−0.001599, +0.000646] |
+| Three folds, row weighted | 45,922 | 1.017178 | 1.015807 | −0.001371 | [−0.002053, −0.000751] |
+| 2025 time validation | 19,431 | 1.033425 | 1.032468 | −0.000957 | [−0.001671, −0.000199] |
+
+Long-answer Log Loss fell by 0.000961 over the three folds and by 0.000952 on
+time validation. True-tie loss rose by 0.000201 and 0.001459 respectively. The
+candidate's mean tie probability on long answers was 28.88% versus a 27.73%
+observed rate in development, and 25.57% versus 26.73% in time validation.
+The [training and inference freeze](configs/ml_v1_e1_char_weighted_augmented.json)
+retains the uncalibrated probabilities.
+
+Signed job R41 ran the [augmented notebook](notebooks/submit_e1_arena140k_char_svd_weighted_augmented.ipynb)
+offline in 901.9 seconds. All 165,058 battles produced 330,116 orientations
+with the original weight sum preserved. The official public sample passed
+submission validation, and the maximum order-exchange error was `5.6e-17`.
+
+### Compute 2.0 Arena 100k expansion
+
+The 165k swap-augmented model reproduced its F0 Log Loss of 1.020988715505315
+at both 24 and 32 LightGBM threads. The two fits took 14.1 and 16.6 seconds on
+shared features. The expansion runs used 24 LightGBM threads and eight
+single-threaded character workers.
+
+| Training change | Validation | Rows | Control Log Loss | Candidate Log Loss | Difference | Prompt-group paired 95% interval |
+|---|---|---:|---:|---:|---:|---|
+| Add out-of-window votes to 165k | F0 | 15,439 | 1.020989 | 1.021370 | +0.000381 | [−0.001489, +0.002160] |
+| Add out-of-window votes to 165k | 2025 time | 19,431 | 1.032468 | 1.033269 | +0.000801 | [−0.000744, +0.002281] |
+| Add window votes to the outside snapshot | F0 | 15,439 | 1.021370 | 1.022010 | +0.000640 | [−0.000172, +0.001445] |
+| Add window votes to the outside snapshot | 2025 time | 19,431 | 1.033269 | 1.033684 | +0.000415 | [−0.000259, +0.001113] |
+
+Each split keeps its original validation rows. The added training rows are
+prompt-group filtered against validation and the locked holdout. The time split
+also keeps its original training cutoff. Each fit learns IDF and SVD on its
+training rows while using the same official-training vocabulary. The window
+comparison appends selected votes to the outside training order.
+
+The outside expansion lowers true-tie Log Loss by 0.058171 on F0 and by
+0.042955 on time validation, while both winner subsets deteriorate. The
+window-only increment lowers true-tie Log Loss by 0.001696 and 0.002042,
+respectively. With the frozen per-row weight of 0.5, 165k remains the default
+pure-ML candidate. The smallest observed system memory headroom was 76 MiB
+during the expanded SVD. The [Compute 2.0 bundle builder](lan_runner/build_e1_compute2_bundle.py)
+and [runner](lan_runner/run_e1_compute2.py) reproduce the paired protocol.
+
+### Downweighting the out-of-window Arena 100k source
+
+The two 260k fits use the same training rows, projections and labels.
+The official and clean 140k sources keep relative weights 1 and 0.5.
+Only the outside 100k source changes from 0.5 to 0.25 before per-fit
+normalization. Both historical controls reproduced exactly.
+
+| Validation | 165k | 260k at 0.5 | 260k at 0.25 | Difference vs 0.5 | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---:|---|
+| F0 | 1.020989 | 1.021370 | 1.020888 | −0.000481 | [−0.001237, +0.000319] |
+| 2025 time | 1.032468 | 1.033269 | 1.032597 | −0.000672 | [−0.001203, −0.000106] |
+
+The paired changes against 165k are −0.000100 on F0 and +0.000129 on time
+validation. Both intervals cross zero. Time-validation mean tie probability
+moves from 27.80% to 27.43% at the lower weight, with 27.37% observed.
+Winner-subset Log Loss improves relative to the original 260k, and true-tie
+Log Loss stays lower than the 165k control on both splits. The default remains
+165k. This ablation closed at F0 and time validation.
+
+### Fixed equal blend of the 165k and lower-weight 260k models
+
+Both parents fit their own training-side projection and score both answer
+orders. The blend averages their aligned class probabilities at fixed
+weights 0.5 and 0.5. Run the Compute 2.0 comparison with
+`--expand-outside-window --blend-165k-with-260k --model-threads 24`.
+
+| Validation | 165k | Lower-weight 260k | Equal blend | Blend minus 165k |
+|---|---:|---:|---:|---:|
+| F0 | 1.020989 | 1.020888 | 1.019693 | −0.001295 |
+| F1 | 1.008559 | 1.008254 | 1.007294 | −0.001265 |
+| F2 | 1.017870 | 1.017874 | 1.016734 | −0.001136 |
+| Three folds, row weighted | 1.015807 | 1.015673 | 1.014575 | −0.001233 |
+| 2025 time | 1.032468 | 1.032597 | 1.031501 | −0.000968 |
+
+The three-fold prompt-group paired 95% intervals are [−0.001685, −0.000749]
+against 165k and [−0.001583, −0.000649] against lower-weight 260k. The latter
+comparison improves by 0.001099. Time validation improves by 0.000968 and
+0.001097 against the two parents, with both intervals below zero. Relative
+to 165k, the three-fold true-tie and long-answer Log Loss values fall by
+0.020464 and 0.000686. A-win and B-win Log Loss values rise by 0.007577 and
+0.007281. The blend leads offline validation and uses two fitted projections
+and two LightGBM models for inference.
+
+### Two 165k seeds sharing a character projection
+
+Seeds 42 and 43 use the same 165k training design, labels, and weights and
+equal probability weights. Each signed job reproduces the existing cross-data
+blend to compare paired losses on the same rows.
+
+| Validation | 165k seed 42 | 165k two seeds | Cross-data blend | Two seeds minus cross-data | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---:|---|
+| F0 | 1.020989 | 1.021021 | 1.019693 | +0.001327 | [+0.000490, +0.002171] |
+| 2025 time | 1.032468 | 1.032331 | 1.031501 | +0.000830 | [+0.000192, +0.001495] |
+
+Both paired intervals against the 165k single model cross zero. The two-seed
+model scores better on decisive subsets than the cross-data blend and worse
+on true ties. The cross-data blend remains the leading offline candidate.
+The two-seed comparison closed at F0 and time validation.
+
+### Fold-trained Word2Vec matching features
+
+The Word2Vec F0 run keeps the 165k training rows, E1 parameters, source
+weights, character projections, and A/B swap protocol. A 48-dimensional
+CBOW model fits on 20,000 sampled training battles and 15,503,497 tokens.
+The four input columns are the two prompt-to-answer cosines, their signed
+difference, and the answer-pair cosine distance.
+
+The 165k control reproduced at 1.020989. Word2Vec scored 1.021293, a
+paired difference of +0.000305 with a Prompt-group 95% interval of
+[−0.000490, +0.001127]. A-win, B-win, true-tie and long-answer losses
+all increased in the point estimates. Each field had known-vector
+coverage above 99.6%. Embedding training and feature extraction took
+174.2 seconds. The experiment closed at F0.
+
+### Tie-dependent cross-data blend
+
+The 165k model's predicted tie probability shifts the 260k mixing weight
+within [0.25, 0.75]. The pilot chooses one of five slopes on predictions
+from a prompt-group validation subset inside each training split. The F0
+subset contains 6,058 official training battles. The time calibration uses
+17,323 earlier 140k battles. Both parent models then refit on their full
+outer training sets and reproduce the recorded equal-blend reference.
+
+| Validation | Equal mix | Conditional mix | Conditional minus equal | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.019693 | 1.019682 | −0.000011 | [−0.000181, +0.000161] |
+| 2025 time | 1.031501 | 1.031501 | 0 | [0, 0] |
+
+F0 selects a slope of 1. The A-win and B-win losses improve by 0.000333
+and 0.000430. Long-answer loss falls by 0.000362, and true-tie loss rises
+by 0.000820. Time validation selects a zero slope and returns the exact
+equal blend. The pilot closes at these two splits. The offline notebook
+uses fixed equal weights.
+
+### Staged projection and sparse character blend on Kaggle
+
+The matched Kaggle Linux F0 comparison reproduced both parent models and
+the blend at 1.019812. The staged projection lowered main-process peak RSS
+from 16.29 GiB to 9.99 GiB and added 30.9 seconds to the full comparison.
+Kaggle late submission `58760096` scored 1.00650 Public and 1.06130 Private,
+improving on the previous character-SVD submission by 0.00873 and 0.00683.
+
+Next, the fixed 10% sparse character model was mixed with the recorded
+equal blend on the same validation rows. Both parent configurations were
+frozen before the comparison. The sparse model fits batches of character
+TF-IDF features for five passes over the 165k training fold.
+
+| Validation | Equal mix | Plus 10% sparse | Delta | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.019812 | 1.018623 | −0.001189 | [−0.001714, −0.000674] |
+| F1 | 1.006928 | 1.006644 | −0.000284 | [−0.000769, +0.000194] |
+| F2 | 1.016643 | 1.016019 | −0.000624 | [−0.001081, −0.000149] |
+| Three folds, row weighted | 1.014462 | 1.013762 | −0.000700 | [−0.000993, −0.000423] |
+| 2025 time | 1.031591 | 1.030403 | −0.001188 | [−0.001573, −0.000802] |
+
+The three-fold decisive and long-answer losses improve. True-tie loss rises
+by 0.003424 across the three folds and 0.000982 on time validation. The
+three-fold interval combines the independently resampled Prompt groups
+using validation row counts.
+
+### Keep the equal blend's tie probability
+
+The Windows replay uses 16 persistent character workers, 24 LightGBM
+threads, and the staged SVD projection. The comparison takes the 90/10
+blend's conditional A/B odds and restores the equal blend's tie probability
+on each row. Both replays reproduce the historical equal blend.
+
+| Validation | Equal blend | 90/10 | Restored tie probability | Delta vs 90/10 | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---:|---|
+| F0 | 1.019693 | 1.018505 | 1.018912 | +0.000407 | [−0.000029, +0.000854] |
+| 2025 time | 1.031501 | 1.030312 | 1.030747 | +0.000436 | [+0.000149, +0.000724] |
+
+The restored tie probability exactly matches the equal blend on ties.
+Both splits favor the 90/10 blend overall. Character counting takes about
+255 seconds per split and the full replays take 617.6 and 581.9 seconds.
+Minimum system available memory in the 260k projection is 815 and 997 MiB.
+
+### Replace the 165k branch with CatBoost
+
+The fixed 45/45/10 blend replaces its first LightGBM with CatBoost 1.2.10.
+The replacement uses the same 165k training design, 176 numeric features,
+source weights, and answer-order protocol. It trains 500 symmetric trees
+of depth 5 with learning rate 0.03 and 24 threads.
+
+| Validation | 45/45/10 control | CatBoost replacement | Delta | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.018505 | 1.022390 | +0.003885 | [+0.003044, +0.004752] |
+| 2025 time | 1.030312 | 1.033157 | +0.002845 | [+0.002268, +0.003401] |
+
+The replacement fits take 32.4 and 38.2 seconds. The original blend leads in
+both comparisons. The Kaggle offline check of that blend verifies all three
+training digests, the three public sample rows, and zero answer-swap error.
+
+### Prompt literals and sparse word n-grams
+
+Adding 12 prompt coverage features for numbers, units, and code identifiers to
+the 165k LightGBM raised Log Loss by 0.000452 on Windows F0 and 0.000041 on
+Windows time validation. The matched Kaggle Linux deltas were -0.000068 and
+-0.000122, with both intervals crossing zero. The coverage features were excluded
+from the freeze.
+
+The next comparison held the LightGBM parents and their 45/45/10 blend fixed.
+It added word unigrams and bigrams to the 10% sparse classifier. The shared word
+vocabulary comes from up to 4,096 official training rows per split, and IDF
+comes from the 165k branch's training rows. The three text fields occupy
+separate column blocks and retain answer-order symmetry.
+
+| Windows validation | Character control | Character + word | Delta | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.018505 | 1.018368 | -0.000137 | [-0.000231, -0.000051] |
+| F1 | 1.006953 | 1.006829 | -0.000124 | [-0.000239, -0.000021] |
+| F2 | 1.016106 | 1.015898 | -0.000208 | [-0.000319, -0.000102] |
+| Row-weighted development | 1.013854 | 1.013698 | -0.000156 | [-0.000214, -0.000095] |
+| 2025 time | 1.030312 | 1.030251 | -0.000061 | [-0.000160, +0.000038] |
+
+The 45,922 development rows show a long-answer delta of -0.000151 and a tie
+delta of -0.000003. On time validation, long answers improved by 0.000070 and
+ties worsened by 0.000139. The [new freeze](configs/ml_v1_e1_char_word_sparse_blend.json)
+retains the original sparse notebook for comparison.
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not

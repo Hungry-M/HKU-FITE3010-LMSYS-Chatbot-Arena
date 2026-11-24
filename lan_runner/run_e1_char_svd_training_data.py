@@ -24,6 +24,9 @@ else:
 TASK = "E1_CHAR_SVD_TRAINING_DATA"
 SOURCE_WEIGHT_TASK = "E1_CHAR_SVD_SOURCE_WEIGHTS"
 COMPOSITION_TASK = "E1_CHAR_SVD_SAMPLE_COMPOSITION"
+SWAP_TASK = "E1_CHAR_SVD_SWAP_INFERENCE"
+AUGMENTATION_TASK = "E1_CHAR_SVD_SWAP_TRAINING"
+FOLLOWUP_TASKS = {"last_turn_matching": "E1_CHAR_SVD_LAST_TURN_MATCH", "two_stage": "E1_CHAR_SVD_TWO_STAGE"}
 COUNT_SCRATCH_BYTES = 6 * 1024**3
 
 
@@ -48,6 +51,12 @@ def evaluate_on_target(train, records):
             from scripts.compare_e1_char_svd_composition import evaluate_composition_split
 
             options["split_evaluator"] = partial(evaluate_composition_split, baseline=records["composition_reference"])
+        elif "swap_reference" in records:
+            from scripts.compare_e1_char_svd_swap import evaluate_swap_split
+
+            options["split_evaluator"] = partial(evaluate_swap_split, baseline=records["swap_reference"],
+                                                 augmentation_reference=records.get("augmentation_reference"),
+                                                 followup=records.get("followup"))
 
         with TemporaryDirectory(prefix="fite3010-char-data-", dir=scratch) as folder:
             result = evaluate(train, extension, records, Path(folder), workers=8, **options)
@@ -80,6 +89,12 @@ def main():
     metrics = evaluate_on_target(train, records)
     if "composition_reference" in records:
         task = COMPOSITION_TASK
+    elif "augmentation_reference" in records:
+        task = AUGMENTATION_TASK
+    elif "followup" in records:
+        task = FOLLOWUP_TASKS[records["followup"]["method"]]
+    elif "swap_reference" in records:
+        task = SWAP_TASK
     else:
         task = SOURCE_WEIGHT_TASK if "source_weight_reference" in records else TASK
     report = {**probe, "task": task, "elapsed_seconds": perf_counter() - started,

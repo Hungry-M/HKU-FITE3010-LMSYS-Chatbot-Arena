@@ -169,7 +169,7 @@ def evaluate(train_path, extension_path, records, scratch, *, workers, split_eva
             weight_options = {} if source_reference is None else {
                 "source_reference": source_reference[f"f{fold}"], "bootstrap_seed": protocol["seed"] + fold,
             }
-            if "composition_reference" in records:
+            if "composition_reference" in records or "swap_reference" in records:
                 weight_options["bootstrap_seed"] = protocol["seed"] + fold
             result, fold_deltas = split_evaluator(combined, fit, development_ids[mask], groups, expected_e1,
                                                   Path(folder), seed=protocol["seed"], workers=workers, **weight_options)

@@ -76,7 +76,7 @@ FIT_SOURCE = '''model = make_model()
 model.fit(pd.DataFrame(features, columns=names), labels)
 '''
 
-PREDICT_SOURCE = '''if not np.array_equal(model.classes_, np.arange(3)):
+PREDICT_FEATURES_SOURCE = '''if not np.array_equal(model.classes_, np.arange(3)):
     raise ValueError("Unexpected model class order")
 del features, labels
 predictions = []
@@ -91,9 +91,13 @@ for start in range(0, len(test), 256):
         matrix.data += 1
         matrix.data *= idf[matrix.indices]
         projected.append(normalize(matrix, norm="l2", copy=False) @ components.T)
-    values = pd.DataFrame(np.column_stack([numeric.to_numpy(), *projected]), columns=names)
+'''
+
+PREDICT_ORIGINAL_SOURCE = '''    values = pd.DataFrame(np.column_stack([numeric.to_numpy(), *projected]), columns=names)
     predictions.append(model.predict_proba(values))
-submission = pd.DataFrame(np.concatenate(predictions), columns=PROBABILITY_COLUMNS)
+'''
+
+WRITE_SUBMISSION_SOURCE = '''submission = pd.DataFrame(np.concatenate(predictions), columns=PROBABILITY_COLUMNS)
 submission.insert(0, "id", test["id"].to_numpy())
 validate_submission(submission, test["id"])
 working = Path(os.environ.get("LMSYS_WORKING_DIR", "/kaggle/working"))
@@ -101,6 +105,7 @@ submission.to_csv(working / "submission.csv", index=False)
 print(f"Training rows: 165,058; prediction rows: {len(submission):,}")
 '''
 
+PREDICT_SOURCE = PREDICT_FEATURES_SOURCE + PREDICT_ORIGINAL_SOURCE + WRITE_SUBMISSION_SOURCE
 RUN_SOURCE = INPUT_SOURCE.rstrip("\n") + ATTACHMENT_SOURCE + LOAD_SOURCE + FIT_SOURCE + PREDICT_SOURCE
 
 

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import argparse
 from hashlib import sha256
+from inspect import getsource
 import json
 from pathlib import Path
 import sys
@@ -13,13 +15,20 @@ sys.path.insert(0, str(ROOT))
 
 from lan_runner.run_tfidf_char_ablation import CHAR_OPTIONS
 from scripts import compare_e1_char_svd as experiment
-from scripts.build_e1_char_svd_notebook import INPUT_SOURCE, LOAD_SOURCE, PREDICT_SOURCE, counter_source
+from scripts import compare_e1_char_svd_swap as swap
+from scripts.build_e1_char_svd_notebook import (
+    INPUT_SOURCE, LOAD_SOURCE, PREDICT_FEATURES_SOURCE, PREDICT_SOURCE, WRITE_SUBMISSION_SOURCE, counter_source,
+)
 from scripts.build_kaggle_notebook import M4_CONFIG_PATH, _code_cell, build_notebook
 from scripts.prepare_arena_releases import KAGGLE_TRAIN_SHA256
 from scripts.prepare_e1_char_svd_submission import EXTENSION_SHA256
 
 FREEZE_PATH = ROOT / "configs/ml_v1_e1_char_weighted.json"
 NOTEBOOK_PATH = ROOT / "notebooks/submit_e1_arena140k_char_svd_weighted.ipynb"
+SWAP_FREEZE_PATH = ROOT / "configs/ml_v1_e1_char_weighted_swap.json"
+SWAP_NOTEBOOK_PATH = ROOT / "notebooks/submit_e1_arena140k_char_svd_weighted_swap.ipynb"
+AUGMENTED_FREEZE_PATH = ROOT / "configs/ml_v1_e1_char_weighted_augmented.json"
+AUGMENTED_NOTEBOOK_PATH = ROOT / "notebooks/submit_e1_arena140k_char_svd_weighted_augmented.ipynb"
 TRAINING_SOURCES = (
     "src/arena/__init__.py", "src/arena/data.py", "src/arena/development.py", "src/arena/field_tfidf.py",
     "src/arena/parallel_text_features.py", "src/arena/splits.py", "src/arena/text_features.py",
@@ -68,16 +77,22 @@ with TemporaryDirectory(prefix="e1-weighted-", dir=scratch) as directory:
     ATTACHMENT_SHA256 = prepared["sha256"]
 '''
 
-FIT_WEIGHTED_SOURCE = '''source_weight = FREEZE["source_weight"]
+WEIGHT_SOURCE = '''source_weight = FREEZE["source_weight"]
 weights = np.repeat([source_weight["official"], source_weight["external"]],
                     [training["official_rows"], training["external_rows"]])
 weights *= source_weight["normalize_mean"] / weights.mean()
 model = make_model()
-model.fit(pd.DataFrame(features, columns=names), labels, sample_weight=weights)
+'''
+FIT_WEIGHTED_SOURCE = WEIGHT_SOURCE + 'model.fit(pd.DataFrame(features, columns=names), labels, sample_weight=weights)\n'
+FIT_AUGMENTED_SOURCE = WEIGHT_SOURCE + '''fit_design, fit_labels, fit_weights = augment_answer_orders(
+    pd.DataFrame(features[:, :80], columns=names[:80]), np.hsplit(features[:, 80:], 3), labels, weights, names,
+)
+model.fit(fit_design, fit_labels, sample_weight=fit_weights)
+del fit_design
 '''
 
 
-def build_weighted_notebook() -> dict:
+def build_weighted_notebook(*, swap_average: bool = False, augment_orders: bool = False) -> dict:
     freeze = json.loads(FREEZE_PATH.read_bytes())
     character = freeze["character"]
     if (sha256(M4_CONFIG_PATH.read_bytes()).hexdigest() != freeze["base_config_sha256"]
@@ -99,9 +114,40 @@ def build_weighted_notebook() -> dict:
     notebook["cells"].insert(-1, _code_cell(f"FREEZE = {freeze!r}\n\nTRAINING_SOURCES = {sources!r}\n", "weighted-config"))
     notebook["cells"].insert(-1, _code_cell(counter_source(), "character"))
     body = INPUT_SOURCE + "\n" + PREPARE_SOURCE + indent(LOAD_SOURCE, "    ") + "\n"
-    notebook["cells"][-1] = _code_cell(body + FIT_WEIGHTED_SOURCE + PREDICT_SOURCE, "run")
+    fit, prediction = FIT_WEIGHTED_SOURCE, PREDICT_SOURCE
+    if swap_average or augment_orders:
+        freeze_path = AUGMENTED_FREEZE_PATH if augment_orders else SWAP_FREEZE_PATH
+        inference = json.loads(freeze_path.read_bytes())
+        if (inference["inference"] != "equal_average_of_both_answer_orders"
+                or inference["training_freeze_sha256"] != sha256(FREEZE_PATH.read_bytes()).hexdigest()):
+            raise ValueError("The A/B inference freeze differs from the weighted training freeze")
+        notebook["cells"][0]["source"].append("Score both answer orders, align class probabilities, and average.\n")
+        swap_source = (f"INFERENCE_FREEZE = {inference!r}\n"
+                       f"PROMPT_OVERLAP = {swap.PROMPT_OVERLAP!r}\n"
+                       f"SYMMETRIC_FEATURES = {tuple(sorted(swap.SYMMETRIC_FEATURES))!r}\n\n"
+                       + getsource(swap.swap_pair_features) + "\n\n" + getsource(swap.predict_swap_average))
+        if augment_orders:
+            if inference["training_method"] != "half_weight_per_answer_order":
+                raise ValueError("The answer-order training method differs from the freeze")
+            notebook["cells"][0]["source"].append("Train on both answer orders with half the battle weight per order.\n")
+            swap_source += "\n\n" + getsource(swap.augment_answer_orders)
+            fit = FIT_AUGMENTED_SOURCE
+        notebook["cells"].insert(-1, _code_cell(swap_source, "answer-order-average"))
+        prediction = (PREDICT_FEATURES_SOURCE
+                      + "    predictions.append(predict_swap_average(model, numeric, projected, names))\n"
+                      + WRITE_SUBMISSION_SOURCE)
+    notebook["cells"][-1] = _code_cell(body + fit + prediction, "run")
     return notebook
 
 
 if __name__ == "__main__":
-    NOTEBOOK_PATH.write_bytes((json.dumps(build_weighted_notebook(), ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    method = parser.add_mutually_exclusive_group()
+    method.add_argument("--swap-average", action="store_true")
+    method.add_argument("--augment-orders", action="store_true")
+    args = parser.parse_args()
+    path = SWAP_NOTEBOOK_PATH if args.swap_average else NOTEBOOK_PATH
+    if args.augment_orders:
+        path = AUGMENTED_NOTEBOOK_PATH
+    notebook = build_weighted_notebook(swap_average=args.swap_average, augment_orders=args.augment_orders)
+    path.write_bytes((json.dumps(notebook, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))

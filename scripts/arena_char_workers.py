@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from time import perf_counter, process_time, sleep
 
@@ -27,7 +28,7 @@ def write_input_blocks(frame, input_dir: Path, batch_rows: int) -> int:
     return (len(frame) + batch_rows - 1) // batch_rows
 
 
-def extract_blocks(input_dir: Path, output_dir: Path, vocabulary: Path, indexes: list[int]) -> None:
+def extract_blocks(input_dir: Path, output_dir: Path, terms: dict, indexes: list[int], *, prompt_literals=False) -> None:
     import numpy as np
     import pandas as pd
 
@@ -35,11 +36,14 @@ def extract_blocks(input_dir: Path, output_dir: Path, vocabulary: Path, indexes:
     from arena.parallel_text_features import extract_pair_features
     from scripts.compare_e1_char_svd import count_batch
 
-    terms = json.loads(vocabulary.read_bytes())
     for index in indexes:
         rows = json.loads((input_dir / f"{index:05d}.json").read_bytes())
         frame = pd.DataFrame(rows, columns=PROMPT_COLUMNS)
         e1 = extract_pair_features(frame)
+        if prompt_literals:
+            from scripts.prompt_literal_features import extract_prompt_literals
+
+            e1 = pd.concat([e1, extract_prompt_literals(frame)], axis=1)
         fields = tuple(frame[col] for col in PROMPT_COLUMNS)
         arrays = {"e1": e1.to_numpy(), "names": np.asarray(e1.columns, dtype=str)}
         for i, matrix in enumerate(count_batch(fields, terms)):
@@ -84,6 +88,16 @@ def working_set(pid: int | None = None) -> tuple[int, int]:
             kernel.CloseHandle(handle)
 
 
+def wave_metrics(output_dir, count, started, peak):
+    elapsed = perf_counter() - started
+    reports = [json.loads((output_dir / f"worker-{index}.json").read_text()) for index in range(count)]
+    cpu = sum(report["cpu_seconds"] for report in reports)
+    return {"workers": count, "elapsed_seconds": elapsed, "worker_cpu_seconds": cpu,
+            "mean_cpu_cores": cpu / elapsed, "mean_host_cpu_percent": 100 * cpu / (elapsed * (os.cpu_count() or 1)),
+            "sampled_peak_worker_rss_bytes": peak,
+            "sum_worker_peak_rss_bytes": sum(report["peak_rss_bytes"] for report in reports)}
+
+
 def run_shards(input_dir: Path, output_dir: Path, vocabulary: Path, blocks: int, workers: int) -> dict:
     """Launch ordinary subprocesses with file I/O and no multiprocessing pipes."""
     output_dir.mkdir()
@@ -115,16 +129,73 @@ def run_shards(input_dir: Path, output_dir: Path, vocabulary: Path, blocks: int,
                 job.kill()
         for job in processes:
             job.wait()
-    elapsed = perf_counter() - started
-    reports = [json.loads((output_dir / f"worker-{index}.json").read_text()) for index in range(count)]
-    cpu = sum(report["cpu_seconds"] for report in reports)
-    return {"workers": count, "elapsed_seconds": elapsed, "worker_cpu_seconds": cpu,
-            "mean_cpu_cores": cpu / elapsed, "mean_host_cpu_percent": 100 * cpu / (elapsed * (os.cpu_count() or 1)),
-            "sampled_peak_worker_rss_bytes": peak,
-            "sum_worker_peak_rss_bytes": sum(report["peak_rss_bytes"] for report in reports)}
+    return wave_metrics(output_dir, count, started, peak)
 
 
-def extract_independent(frame, vocabulary: dict, scratch: Path, workers: int, batch_rows: int):
+@contextmanager
+def persistent_shards(vocabulary, workers, *, prompt_literals=False):
+    """Reuse Python imports across waves, with the file format shared by both modes."""
+    env = {**os.environ, "OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+    processes = []
+
+    def dispatch(input_dir, output_dir, _vocabulary, blocks, _workers):
+        output_dir.mkdir()
+        started = perf_counter()
+        count = min(blocks, workers)
+        pending = {index for index in range(count)}
+        peak = 0
+        command = (json.dumps([str(input_dir), str(output_dir), count, blocks]) + "\n").encode("ascii")
+        for job in processes[:count]:
+            job.stdin.write(command)
+            job.stdin.flush()
+        while pending:
+            if any(job.poll() is not None for job in processes):
+                raise RuntimeError("persistent feature worker exited before the wave completed")
+            pending = {index for index in pending if not (output_dir / f"worker-{index}.json").is_file()}
+            if sys.platform == "win32":
+                peak = max(peak, sum(working_set(job.pid)[0] for job in processes))
+            if pending:
+                sleep(0.15)
+        return wave_metrics(output_dir, count, started, peak)
+
+    try:
+        for shard in range(workers):
+            command = [sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--persistent", str(vocabulary), str(shard)]
+            if prompt_literals:
+                command.append("--prompt-literals")
+            processes.append(subprocess.Popen(
+                command,
+                env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            ))
+        yield dispatch
+    finally:
+        for job in processes:
+            try:
+                job.stdin.close()
+            except BrokenPipeError:
+                pass
+        for job in processes:
+            try:
+                job.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                job.kill()
+                job.wait()
+
+
+def run_worker(src, dst, terms, worker, stride, total, *, prompt_literals=False):
+    start_cpu = process_time()
+    extract_blocks(src, dst, terms, list(range(worker, total, stride)), prompt_literals=prompt_literals)
+    stats = {"cpu_seconds": process_time() - start_cpu,
+             "peak_rss_bytes": working_set()[1] if sys.platform == "win32" else 0}
+    report = dst / f"worker-{worker}.json"
+    temporary = report.with_suffix(".tmp")
+    temporary.write_text(json.dumps(stats), encoding="ascii")
+    temporary.replace(report)
+
+
+def extract_independent(frame, vocabulary: dict, scratch: Path, workers: int, batch_rows: int, *,
+                        persistent=False, prompt_literals=False):
     """Bound temporary shard files and reassemble the original row order."""
     from tempfile import TemporaryDirectory
 
@@ -138,36 +209,47 @@ def extract_independent(frame, vocabulary: dict, scratch: Path, workers: int, ba
     offsets = [[0] for _ in destination]
     # Cap each worker wave at 4,096 rows, including serialized text and sparse outputs.
     wave_rows = 4_096
-    features = np.empty((len(frame), 80), dtype=np.float32)
+    feature_count = 80
+    if prompt_literals:
+        from scripts.prompt_literal_features import LITERAL_COLUMNS
+
+        if not persistent:
+            raise ValueError("Prompt literals require the persistent extractor")
+        feature_count += len(LITERAL_COLUMNS)
+    features = np.empty((len(frame), feature_count), dtype=np.float32)
     names = None
     stages = []
     with TemporaryDirectory(prefix="shards-", dir=scratch) as temporary:
         root = Path(temporary)
         terms = root / "vocabulary.json"
         terms.write_text(json.dumps(vocabulary), encoding="ascii")
-        for start in range(0, len(frame), wave_rows):
-            with TemporaryDirectory(dir=root) as wave:
-                src, dst = Path(wave) / "input", Path(wave) / "output"
-                blocks = write_input_blocks(frame.iloc[start:start + wave_rows], src, batch_rows)
-                stages.append(run_shards(src, dst, terms, blocks, workers))
-                row = start
-                for index in range(blocks):
-                    with np.load(dst / f"{index:05d}.npz", allow_pickle=False) as arrays:
-                        e1 = arrays["e1"]
-                        schema = arrays["names"].tolist()
-                        if names is None:
-                            names = schema
-                        if schema != names or e1.shape[1] != 80:
-                            raise ValueError("unexpected E1 shard feature schema")
-                        features[row:row + len(e1)] = e1
-                        row += len(e1)
-                        for i, ((values, indices), pointer) in enumerate(zip(destination, offsets, strict=True)):
-                            with values.open("ab") as data_file, indices.open("ab") as index_file:
-                                arrays[f"data{i}"].tofile(data_file)
-                                arrays[f"indices{i}"].tofile(index_file)
-                            pointer.extend(arrays[f"indptr{i}"][1:].astype(np.int64) + pointer[-1])
-                if row != min(start + wave_rows, len(frame)):
-                    raise ValueError("independent shards changed the row count")
+        wave_runner = persistent_shards(terms, workers, prompt_literals=prompt_literals) if persistent else nullcontext(run_shards)
+        with wave_runner as run_wave:
+            for start in range(0, len(frame), wave_rows):
+                with TemporaryDirectory(dir=root) as wave:
+                    src, dst = Path(wave) / "input", Path(wave) / "output"
+                    blocks = write_input_blocks(frame.iloc[start:start + wave_rows], src, batch_rows)
+                    stages.append(run_wave(src, dst, terms, blocks, workers))
+                    row = start
+                    for index in range(blocks):
+                        with np.load(dst / f"{index:05d}.npz", allow_pickle=False) as arrays:
+                            e1 = arrays["e1"]
+                            schema = arrays["names"].tolist()
+                            if names is None:
+                                names = schema
+                            if schema != names or e1.shape[1] != feature_count:
+                                raise ValueError("unexpected E1 shard feature schema")
+                            features[row:row + len(e1)] = e1
+                            row += len(e1)
+                            for i, ((values, indices), pointer) in enumerate(zip(destination, offsets, strict=True)):
+                                with values.open("ab") as data_file, indices.open("ab") as index_file:
+                                    arrays[f"data{i}"].tofile(data_file)
+                                    arrays[f"indices{i}"].tofile(index_file)
+                                pointer.extend(arrays[f"indptr{i}"][1:].astype(np.int64) + pointer[-1])
+                    if row != min(start + wave_rows, len(frame)):
+                        raise ValueError("independent shards changed the row count")
+                if persistent and (len(stages) % 8 == 0 or row == len(frame)):
+                    print(f"Character counts: {row:,}/{len(frame):,}", flush=True)
     counts = tuple(csr_matrix(
         (np.memmap(values, mode="r", dtype=np.float32), np.memmap(indices, mode="r", dtype=np.int32),
          np.asarray(pointer, dtype=np.int32)), shape=(len(frame), len(vocabulary)), copy=False,
@@ -177,14 +259,20 @@ def extract_independent(frame, vocabulary: dict, scratch: Path, workers: int, ba
     metrics = {"workers": workers, "waves": len(stages), "worker_elapsed_seconds": wall,
                "mean_host_cpu_percent": 100 * cpu / (wall * (os.cpu_count() or 1)),
                "max_sum_worker_peak_rss_bytes": max(stage["sum_worker_peak_rss_bytes"] for stage in stages)}
+    if persistent:
+        metrics["worker_reuse"] = True
+        metrics["mean_worker_cpu_cores"] = cpu / wall
     return pd.DataFrame(features, columns=names), counts, metrics
 
 
 if __name__ == "__main__":
-    src, dst, vocab = map(Path, sys.argv[1:4])
-    worker, stride, total = map(int, sys.argv[4:])
-    start_cpu = process_time()
-    extract_blocks(src, dst, vocab, list(range(worker, total, stride)))
-    stats = {"cpu_seconds": process_time() - start_cpu,
-             "peak_rss_bytes": working_set()[1] if sys.platform == "win32" else 0}
-    (dst / f"worker-{worker}.json").write_text(json.dumps(stats), encoding="ascii")
+    if sys.argv[1] == "--persistent":
+        terms = json.loads(Path(sys.argv[2]).read_bytes())
+        worker = int(sys.argv[3])
+        for command in sys.stdin.buffer:
+            src, dst, stride, total = json.loads(command)
+            run_worker(Path(src), Path(dst), terms, worker, stride, total, prompt_literals="--prompt-literals" in sys.argv[4:])
+    else:
+        src, dst, vocab = map(Path, sys.argv[1:4])
+        worker, stride, total = map(int, sys.argv[4:])
+        run_worker(src, dst, json.loads(vocab.read_bytes()), worker, stride, total)

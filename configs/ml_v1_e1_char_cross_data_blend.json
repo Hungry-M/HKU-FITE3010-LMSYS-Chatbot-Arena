@@ -1,0 +1,42 @@
+{
+  "freeze_id": "ml-v1-e1-char-cross-data-blend-staged-20261123",
+  "training_snapshots": [
+    {"source": "official", "rows": 57477, "sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2"},
+    {"source": "clean_Arena140k", "rows": 107581, "sha256": "e8194aaa216bedde3d986e4c861c3d6ff522aa88cd3280799f5434071b635b45"},
+    {"source": "out_of_window_Arena100k", "rows": 94917, "sha256": "cd642d63a61d912272f549ab49422f8832dc5892707d1a2196531f64c35b496c"}
+  ],
+  "parents": [
+    {"name": "165k", "relative_source_weights": [1.0, 0.5]},
+    {"name": "260k", "relative_source_weights": [1.0, 0.5, 0.25]}
+  ],
+  "probability_weights": [0.5, 0.5],
+  "training_method": "half_weight_per_answer_order",
+  "inference": "equal_average_of_both_answer_orders",
+  "projection": "staged_sparse",
+  "model": {
+    "objective": "multiclass",
+    "num_class": 3,
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "random_state": 42,
+    "verbosity": -1
+  },
+  "vocabulary_size": 20000,
+  "feature_count": 176,
+  "feature_workers": 8,
+  "model_threads": 24,
+  "scratch_minimum_gib": 10,
+  "development_evidence": {
+    "equal_blend_summary_sha256": "c6bee778e7cc8d68ba901d80c19c7b1be0444a8bf6c28ac5fe73f1394c17796e",
+    "development_rows": 45922,
+    "development_log_loss": 1.014574571386043,
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.0315005653039973
+  }
+}

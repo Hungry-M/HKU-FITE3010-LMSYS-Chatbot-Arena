@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lan_runner.ml_task_receiver import check_manifest
-from lan_runner.run_e1_char_svd_training_data import COMPOSITION_TASK, SOURCE_WEIGHT_TASK, TASK
+from lan_runner.run_e1_char_svd_training_data import (
+    AUGMENTATION_TASK, COMPOSITION_TASK, FOLLOWUP_TASKS, SOURCE_WEIGHT_TASK, SWAP_TASK, TASK,
+)
 
 ENTRYPOINT = "run_e1_char_svd_training_data.py"
 PREVIOUS_TASK = "E1_CHAR_SVD_DEVELOPMENT_SUBSETS"
@@ -57,7 +59,8 @@ def audited_character_reference(receipt_path, split, refs, *, task=TASK, variant
 
 
 def build(previous_bundle, previous_manifest, prepared, output, manifest_path, revision, split, base_manifest,
-          source_weight_receipt=None, composition_receipt=None):
+          source_weight_receipt=None, composition_receipt=None, swap_receipt=None, augmentation_receipt=None,
+          followup_receipt=None, followup_method=None):
     previous = json.loads(previous_manifest.read_bytes())
     manifest = json.loads(base_manifest.read_bytes()) if base_manifest else previous
     check_manifest(previous)
@@ -93,6 +96,27 @@ def build(previous_bundle, previous_manifest, prepared, output, manifest_path, r
         name = "scripts/compare_e1_char_svd_composition.py"
         runtime[name] = (ROOT / name).read_bytes()
         task = COMPOSITION_TASK
+    comparison_receipt = augmentation_receipt or followup_receipt
+    if swap_receipt is not None or comparison_receipt is not None:
+        if comparison_receipt is not None:
+            refs["swap_reference"] = audited_character_reference(comparison_receipt, split, refs,
+                                                                 task=SWAP_TASK, variant="original")
+            reference = audited_character_reference(comparison_receipt, split, refs,
+                                                    task=SWAP_TASK, variant="swap_average")
+            if followup_method is None:
+                refs["augmentation_reference"] = reference
+                task = AUGMENTATION_TASK
+            else:
+                refs["followup"] = {"method": followup_method, "reference": reference}
+                name = "scripts/compare_e1_char_svd_followups.py"
+                runtime[name] = (ROOT / name).read_bytes()
+                task = FOLLOWUP_TASKS[followup_method]
+        else:
+            refs["swap_reference"] = audited_character_reference(swap_receipt, split, refs,
+                                                                 task=SOURCE_WEIGHT_TASK, variant="weight_0.5")
+            task = SWAP_TASK
+        name = "scripts/compare_e1_char_svd_swap.py"
+        runtime[name] = (ROOT / name).read_bytes()
     runtime[key] = json.dumps(refs).encode("ascii")
     for name in ("scripts/compare_e1_char_svd.py", "scripts/compare_e1_char_svd_training_data.py",
                  "scripts/run_ml_development.py", "src/arena/metrics.py"):
@@ -128,13 +152,22 @@ def main():
     study = parser.add_mutually_exclusive_group()
     study.add_argument("--source-weight-receipt", type=Path, help="Weight the expanded character model against this receipt")
     study.add_argument("--composition-receipt", type=Path, help="Compare external samples against the full 0.5 weight receipt")
+    study.add_argument("--swap-receipt", type=Path, help="Compare answer-order averaging against the full 0.5 weight receipt")
+    study.add_argument("--augmentation-receipt", type=Path, help="Compare swap training against audited swap inference")
+    study.add_argument("--matching-receipt", type=Path, help="Compare last-turn matching against audited swap inference")
+    study.add_argument("--two-stage-receipt", type=Path, help="Compare two prediction heads against audited swap inference")
     args = parser.parse_args()
     if args.output.exists() or args.manifest.exists():
         parser.error("choose new output paths")
-    if (args.source_weight_receipt or args.composition_receipt) and args.split not in ("f0", "f1", "f2", "time"):
-        parser.error("use a single validation split for source weights or composition")
+    followup_receipt = args.matching_receipt or args.two_stage_receipt
+    followup_method = ("last_turn_matching" if args.matching_receipt else "two_stage") if followup_receipt else None
+    single_split = (args.source_weight_receipt or args.composition_receipt or args.swap_receipt
+                    or args.augmentation_receipt or followup_receipt)
+    if single_split and args.split not in ("f0", "f1", "f2", "time"):
+        parser.error("use a single validation split for the requested ablation")
     build(args.previous_bundle, args.previous_manifest, args.prepared, args.output, args.manifest, args.revision,
-          args.split, args.base_manifest, args.source_weight_receipt, args.composition_receipt)
+          args.split, args.base_manifest, args.source_weight_receipt, args.composition_receipt, args.swap_receipt,
+          args.augmentation_receipt, followup_receipt, followup_method)
 
 
 if __name__ == "__main__":
