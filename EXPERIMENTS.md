@@ -514,6 +514,13 @@ delta of -0.000003. On time validation, long answers improved by 0.000070 and
 ties worsened by 0.000139. The [new freeze](configs/ml_v1_e1_char_word_sparse_blend.json)
 retains the original sparse notebook for comparison.
 
+Kaggle late submission `58830231` scored **1.00527 Public** and **1.05999
+Private**. Compared with the two-parent equal blend `58760096`, the deltas
+were -0.00123 and -0.00131. The Kaggle comparison measures the addition of
+the complete sparse branch. The fixed 45/45/10 offline comparison above
+measures the added word features within that branch. Both Kaggle versions
+used the same frozen training snapshots. [Scored Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-character-and-word-sparse-blend/versions/1)
+
 ## Ablation matrix
 
 The following rows record the controlled synthetic prototype; they are not

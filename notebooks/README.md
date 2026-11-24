@@ -198,3 +198,7 @@ The signed Compute 2.1 check passed on November 24, 2026. It trained on the
 three frozen inputs and verified the IDs and column order of all three public
 sample rows. The largest probability-sum and answer-order errors were both
 zero. The run took 766.3 seconds and peaked at 7.53 GiB in the main process.
+
+Kaggle late submission `58830231` scored **1.00527 Public** and **1.05999
+Private**. Both scores improved over `58760096` by 0.00123 and 0.00131,
+respectively. [Scored Kaggle Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-character-and-word-sparse-blend/versions/1)
