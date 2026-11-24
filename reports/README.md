@@ -3,6 +3,8 @@
 This directory stores the two-page report source, final PDF, figures, and
 leaderboard evidence.
 
+The [fusion evaluation plan](fusion.md) defines the ML + PE, dual QLoRA, and four-way comparisons.
+
 The final report must cover:
 
 - problem and data;
