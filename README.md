@@ -5,6 +5,8 @@ prompt and two anonymous chatbot responses, the task is to estimate the
 probabilities that response A wins, response B wins, or the comparison is a tie.
 The primary competition metric is multi-class log loss.
 
+The `route/fusion` branch contains the [ML + PE delivery and four-way fusion reports](reports/README.md). The `route/qlora` branch owns the Gemma + Qwen R dual-QLoRA delivery and inference optimization.
+
 > Status: Real-data baselines complete. The calibrated pairwise-feature LightGBM
 > has an exploratory 1.024502 OOF log loss: calibration was fitted and scored
 > on the same OOF predictions.
