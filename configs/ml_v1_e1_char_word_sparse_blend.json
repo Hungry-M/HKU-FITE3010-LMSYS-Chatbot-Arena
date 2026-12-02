@@ -1,0 +1,32 @@
+{
+  "freeze_id": "ml-v1-e1-char-word-sparse-90-10-20261124",
+  "base_sparse_freeze_sha256": "c5cd513d558b8cffb1a530e15aaa05ec6cabfb43c88939070f7cb1478ec6fcc7",
+  "sparse_words": {
+    "official_vocabulary_rows": 4096,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 30000,
+    "min_df": 3,
+    "max_df": 0.95
+  },
+  "word_development_evidence": {
+    "platform": "Compute 2.1 Windows",
+    "summary_sha256": "9bd83d5a92b249c35a091c78473e87e05d9a867be72e4849184dd151776106cf",
+    "development_rows": 45922,
+    "development_log_loss": 1.0136978977476536,
+    "development_delta": -0.0001558928079594591,
+    "development_prompt_group_bootstrap_95_ci": [
+      -0.00021408489744240234,
+      -9.501618416445278e-05
+    ],
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.0302509326982532,
+    "time_validation_delta": -6.084606665568913e-05,
+    "time_validation_prompt_group_bootstrap_95_ci": [
+      -0.00016012226569201527,
+      3.8186626127726025e-05
+    ]
+  }
+}

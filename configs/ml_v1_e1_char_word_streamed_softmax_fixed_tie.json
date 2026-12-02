@@ -1,0 +1,13 @@
+{
+  "freeze_id": "ml-v1-e1-char-word-streamed-softmax-fixed-tie-20261127",
+  "base_blocked_svd_freeze_sha256": "15754fe51e58b204c549aab8a2671dbf831fcafe5c655d1c7e84adde39f34cf9",
+  "decisive_sparse_weight": 0.2403706302434881,
+  "decisive_time_evidence": {
+    "report_sha256": "c5cb281ca6e25922ff3c973fe2afeb1d3c9b3b208848bf6c2942a59281b507fc",
+    "calibration_request_id": "5713d6d88d864ab795909ba329cff200",
+    "validation_request_id": "0de115ff2f274e2da5910c873d566231",
+    "calibration_rows": 17323,
+    "validation_rows": 19431,
+    "log_loss_delta": -0.0006510456367797357
+  }
+}

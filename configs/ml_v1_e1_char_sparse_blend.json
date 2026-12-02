@@ -1,0 +1,20 @@
+{
+  "freeze_id": "ml-v1-e1-char-sparse-90-10-20261123",
+  "base_freeze_sha256": "dcfa339d62af723695e23ab1c55621aa1fc957e27628c58476b749c39d72871b",
+  "feature_workers": 16,
+  "sparse_character": {
+    "alpha": 0.00001,
+    "batch_rows": 512,
+    "epochs": 5,
+    "weight": 0.10,
+    "seed": 42
+  },
+  "development_evidence": {
+    "platform": "Kaggle Linux",
+    "sparse_character_summary_sha256": "81b978ed7482c84fee3dfca4d1e9648a10642561aa4bf607148eed5653a55c0b",
+    "development_rows": 45922,
+    "development_log_loss": 1.0137616791787145,
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.030402885962267
+  }
+}

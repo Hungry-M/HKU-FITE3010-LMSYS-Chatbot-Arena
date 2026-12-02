@@ -368,7 +368,9 @@ def submit(token: str, task: str, bundle: Path, job_id: str) -> dict:
     )
 
 
-def collect(token: str, job_id: str, task: str, bundle_sha256: str, output: Path) -> dict:
+def collect(
+    token: str, job_id: str, task: str, bundle_sha256: str, output: Path, *, wait: bool = True,
+) -> dict:
     if not api.JOB_ID.fullmatch(job_id) or not api.MACHINE_ID.fullmatch(bundle_sha256):
         raise api.RunnerError("invalid_job_id_or_digest")
     if output.suffix.lower() != ".json" or output.exists():
@@ -392,6 +394,8 @@ def collect(token: str, job_id: str, task: str, bundle_sha256: str, output: Path
             return {"job_id": job_id, "status": "succeeded", "saved": str(output)}
         if job["status"] != "running":
             raise api.RunnerError(job.get("error", "unexpected_job_status"))
+        if not wait:
+            return job
         time.sleep(3)
     raise api.RunnerError("polling_deadline_exceeded")
 

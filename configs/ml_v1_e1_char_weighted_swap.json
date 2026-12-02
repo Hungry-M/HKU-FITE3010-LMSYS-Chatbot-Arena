@@ -1,0 +1,12 @@
+{
+  "freeze_id": "ml-v1-e1-char-weighted-swap-20261121",
+  "training_freeze_sha256": "4dacbd977ba7d84d52d01b48f80df0d48f1cfc0186af0e81d581935d688a7343",
+  "inference": "equal_average_of_both_answer_orders",
+  "development_evidence": {
+    "swap_summary_sha256": "ff99839e14abf7f5f1715d3f92deaeecc719c53d79582852678041560ab67a07",
+    "validation_rows": 45922,
+    "log_loss": 1.0171782061693766,
+    "time_validation_rows": 19431,
+    "time_validation_log_loss": 1.0334251678429012
+  }
+}

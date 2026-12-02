@@ -46,10 +46,12 @@ def score(labels: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
 
 
 def fit_and_score(
-    model, fit_x, fit_y, validation_x, validation_y, *, subsets=None,
+    model, fit_x, fit_y, validation_x, validation_y, *, subsets=None, return_probabilities=False,
+    sample_weight=None,
 ) -> dict[str, object]:
     started = perf_counter()
-    model.fit(fit_x, fit_y)
+    fit_options = {} if sample_weight is None else {"sample_weight": sample_weight}
+    model.fit(fit_x, fit_y, **fit_options)
     fit_seconds = perf_counter() - started
     if not np.array_equal(model.classes_, np.arange(len(LABEL_COLUMNS))):
         raise ValueError("classifier probability columns do not match the locked label order")
@@ -71,6 +73,8 @@ def fit_and_score(
             }
             for name, mask in subsets.items()
         }
+    if return_probabilities:
+        return result, probabilities
     return result
 
 
