@@ -11,4 +11,6 @@
 | 学生双 T4 1,536／1,280 | 开发 1,024 道，1,280 Log Loss 0.996725，基础外推 8:35:26，加余量 9:51:57。[Notebook](notebooks/student-context-t4.ipynb) · [计时](receipts/context-t4.json) |
 | Farm 1,280／1,152／1,024 | 同题对照，1,024 相对 1,280 分词加前向缩短 11.44%，Log Loss +0.000027。条件外推 8:44:53，加 15% 稳态余量。[同题对照](receipts/context-farm.json) |
 | 学生完整双序 1,024 | 已完成 9 小时配置，`59197842` 为 0.87827／0.97083。[评分 Notebook](notebooks/student-1024-late.ipynb) · [计分](receipts/1024-scores.json) |
-| 学生完整双序 1,280 | 同一 `144698`，`59256044` 首次状态 PENDING。[评分 Notebook](notebooks/student-1280-late.ipynb) · [提交](receipts/1280-submission.json) |
+| 学生完整双序 1,280 | 同一 `144698`，`59256044` 已在 9 小时配置下完成，Public／Private **0.87631／0.96876**。[评分 Notebook](notebooks/student-1280-late.ipynb) · [计分](receipts/1280-scores.json) |
+
+两份学生提交只改上下文上限。1,280 比 1,024 的 Public／Private Log Loss 分别低 **0.00196／0.00207**。学生的双序是在同一个模型上平均两次推理结果；配平单序融合是两模型各跑一次后分别校正和加权。1,280 学生的 Public 低于配平融合，Private 则高 **0.00267**。[推理分工与三版正式提交](../../fusion-25-75/README.md#kaggle-正式提交对照)

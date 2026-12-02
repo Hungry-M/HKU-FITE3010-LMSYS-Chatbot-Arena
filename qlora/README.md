@@ -9,7 +9,7 @@
 | 25% Gemma＋75% Qwen R | [完整双序、部分补序、配平单序](fusion-25-75/README.md) | 配平单序 `59081277`，**0.87737／0.96609** |
 | 早期四位 Qwen3.8-27B | [冻结底模的提示裁判和双 T4 计时](qwen-27b-pe/README.md)；提示路线另见 [route/prompt-engineering](https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/tree/route/prompt-engineering) | F0 抽样小测 |
 | 后期 Ternary Bonsai 2 27B | [教师专用 LoRA、动态解包、原生 CUDA](bonsai2-27b/README.md) | 教师用官方 F0 与外部开发集评估 |
-| 蒸馏与同预算对照 | [监督定义与两套教师／学生](distillation/README.md) | 25:75 学生 `59197842`，**0.87827／0.97083**；Bonsai 先导混合软标签 `59105763`，**0.87561／0.96343**；先导硬标签对照 `59080797`，**0.87666／0.96308** |
+| 蒸馏与同预算对照 | [监督定义与两套教师／学生](distillation/README.md) | 25:75 学生 1,280-token 双序 `59256044`，**0.87631／0.96876**；1,024-token `59197842`，**0.87827／0.97083**；Bonsai 先导混合软标签 `59105763`，**0.87561／0.96343**；先导硬标签对照 `59080797`，**0.87666／0.96308** |
 
 ## 数据与评分口径
 
