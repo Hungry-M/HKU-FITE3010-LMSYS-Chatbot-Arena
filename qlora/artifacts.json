@@ -280,9 +280,9 @@
     "sha256": "7ece78e047ab484b1d3e6f848df0077df0313de5f76455ce3bb27c66c7c98e0d"
   },
   "qlora/distillation/fusion-25-75/receipts/1280-scores.json": {
-    "bytes": 92,
+    "bytes": 107,
     "kind": "receipt",
-    "sha256": "627a3bba2e3dcb6edae328b7d1517630c526538fa99db936c7ccc8edfa05e216"
+    "sha256": "35ff88d55a650a76a933262599e9dd2321575a96c006ca13162cc92391ee6384"
   },
   "qlora/distillation/fusion-25-75/receipts/1280-submission.json": {
     "bytes": 267,
