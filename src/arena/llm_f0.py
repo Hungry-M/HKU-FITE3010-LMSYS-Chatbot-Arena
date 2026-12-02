@@ -15,12 +15,23 @@ from arena.development import make_development_split
 from arena.metrics import multiclass_log_loss
 
 F0_COUNTS = (30_483, 15_439)
+F1_COUNTS = (30_577, 15_345)
 F0_CSV_SHA256 = "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2"
 
 
 def load_f0(train_csv: Path, split_config: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Use the locked development masks in development-row coordinates."""
+    return _load_development_fold(train_csv, split_config, F0_COUNTS)
+
+
+def load_f1(train_csv: Path, split_config: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Load the locked F1 fit and validation rows, excluding the final holdout."""
+    return _load_development_fold(train_csv, split_config, F1_COUNTS, fold=1)
+
+
+def _load_development_fold(train_csv, split_config, counts, *, fold=None):
     config = json.loads(split_config.read_text(encoding="utf-8"))
+    fold = config["screening_fold"] if fold is None else fold
     frame = pd.read_csv(train_csv, usecols=[ID_COLUMN, *PROMPT_COLUMNS, *LABEL_COLUMNS])
     if frame[ID_COLUMN].isna().any() or frame[ID_COLUMN].duplicated().any():
         raise ValueError("Competition training IDs must be unique and present")
@@ -30,13 +41,13 @@ def load_f0(train_csv: Path, split_config: Path) -> tuple[pd.DataFrame, pd.DataF
     })
     development = frame.loc[~split.holdout, [ID_COLUMN, *PROMPT_COLUMNS]].copy()
     development["label"] = split.labels
-    validation_mask = split.folds == config["screening_fold"]
+    validation_mask = split.folds == fold
     training, validation = development.loc[~validation_mask], development.loc[validation_mask]
-    if (len(training), len(validation)) != F0_COUNTS:
-        raise ValueError(f"Unexpected F0 row counts: {len(training)}, {len(validation)}")
+    if (len(training), len(validation)) != counts:
+        raise ValueError(f"Unexpected F{fold} row counts: {len(training)}, {len(validation)}")
     development_groups = split.groups[~split.holdout]
     if set(development_groups[~validation_mask]) & set(development_groups[validation_mask]):
-        raise ValueError("F0 train and validation Prompt groups overlap")
+        raise ValueError(f"F{fold} train and validation Prompt groups overlap")
     return training.reset_index(drop=True), validation.reset_index(drop=True)
 
 
