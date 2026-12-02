@@ -1,0 +1,13 @@
+{
+  "notebook_sha256": "7a45754bd2156c36a6da3b981aec6ef720544cf236d45cb2c667b46e54f75166",
+  "source_sha256": "f3afdc66f3a3d62c428cd6ff800763f6322651e959f207f6faee05b068934fd1",
+  "source_t4_notebook_sha256": "7eb4893bb2cca699bdde56a08ca0a0d4154f04f49a3bfdfabff2b83cc5793a84",
+  "adapter_sha256": {
+    "adapter_config.json": "8692cb6b86b9643e07328e83882922dc4a467a69684b528120276bc2ebfd0c90",
+    "adapter_model.safetensors": "9c35b8fa21f845e08cab8b6edd21bd09c280e2e10f91dcba8311578fcdb69a4e"
+  },
+  "adapter_job": "144698",
+  "cap": 1280,
+  "orders_per_row": 2,
+  "batch_budget": 12288
+}

@@ -1,0 +1,31 @@
+{
+  "source_job": 142661,
+  "pilot_job": 142950,
+  "worktree_revision": "54fec6f",
+  "selection": "Every archived F1 validation row outside all canonical pilot prompt groups, in archived F1 order.",
+  "source_train_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "validation_sha256": "efc18ef088b09b6e62a61bd31fd4dea64030f8d7ef4437bd320c203734b6862d",
+  "validation_ids_sha256": "2342206c35cfe9aea7447073132c46894c738b561612a4f0ebcdd826db9b2795",
+  "validation_rows": 15345,
+  "validation_groups": 13643,
+  "pilot_predictions_sha256": "0c0db58460766cd08d11287b6085c295b0d8b052c1c04d74d98ac67bd5d03f0b",
+  "pilot_ids_sha256": "04329983a74f1f30fa5f26900394c590ff568a026919633c9f68bf862fea1442",
+  "pilot_rows": 384,
+  "excluded_groups": 384,
+  "excluded_rows": 404,
+  "other_rows_in_excluded_groups": 20,
+  "excluded_ids_sha256": "78ee505ceab034a5dcce8cf05ae0438ce4d58ba47b7f8275a6070ed3b8aef05e",
+  "rows": 14941,
+  "groups": 13259,
+  "panel_ids_sha256": "af259955f6f90e0423778f7cc9ba14c3a7ebd595ae9edcf1a3161976230c1266",
+  "true_tie_rows": 4671,
+  "decisive_rows": 10270,
+  "long_answer_rows": 3439,
+  "long_answer_threshold": {
+    "minimum": 3609,
+    "units": "characters across the two serialized answers"
+  },
+  "trigger": "Original 2048-token PreferenceEncoder.truncated, checked with both tokenizers and both answer orders.",
+  "blind_sha256": "7fdeb8fa08501404974f7e93ac36287f36e12c7f9b647aae2789f943b7110b70",
+  "panel_sha256": "b31cea7155af9408f375e7b17be1b4b7b37ec09294164f11730c4a82541efaa3"
+}

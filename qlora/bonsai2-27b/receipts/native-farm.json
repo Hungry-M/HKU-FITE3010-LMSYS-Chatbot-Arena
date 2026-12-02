@@ -1,0 +1,79 @@
+{
+  "rows": 192,
+  "wall_seconds": 643.8311412441544,
+  "backend": "hku-farm-dual-3090",
+  "variants": {
+    "ptq1-512": {
+      "peak_mib_by_gpu": {
+        "0": 8488,
+        "1": 8446
+      },
+      "splits": {
+        "official_eval": {
+          "max_abs_probability_delta": 0.0,
+          "argmax_changes": 0,
+          "log_loss": 0.8066044535516296,
+          "delta_vs_reference_log_loss": 0.0,
+          "native_rows_per_second": 2.855052816188121,
+          "projected_25000_seconds": 10275.39575173755
+        },
+        "external_eval": {
+          "max_abs_probability_delta": 0.0,
+          "argmax_changes": 0,
+          "log_loss": 1.004433003409564,
+          "delta_vs_reference_log_loss": 0.0,
+          "native_rows_per_second": 2.1027589970397256,
+          "projected_25000_seconds": 13408.132169369492
+        }
+      }
+    },
+    "pq2-512": {
+      "peak_mib_by_gpu": {
+        "0": 9632,
+        "1": 9590
+      },
+      "splits": {
+        "official_eval": {
+          "max_abs_probability_delta": 0.014156805968999986,
+          "argmax_changes": 1,
+          "log_loss": 0.8057390016671695,
+          "delta_vs_reference_log_loss": -0.0008654518844601128,
+          "native_rows_per_second": 2.9007829952385182,
+          "projected_25000_seconds": 10132.702525057919
+        },
+        "external_eval": {
+          "max_abs_probability_delta": 0.008606120775999981,
+          "argmax_changes": 2,
+          "log_loss": 1.0036256933405767,
+          "delta_vs_reference_log_loss": -0.0008073100689876843,
+          "native_rows_per_second": 2.0751677157661907,
+          "projected_25000_seconds": 13561.55884568143
+        }
+      }
+    },
+    "pq2-1024": {
+      "peak_mib_by_gpu": {
+        "0": 10298,
+        "1": 10254
+      },
+      "splits": {
+        "official_eval": {
+          "max_abs_probability_delta": 0.014156805968999986,
+          "argmax_changes": 1,
+          "log_loss": 0.8058141456220286,
+          "delta_vs_reference_log_loss": -0.000790307929600996,
+          "native_rows_per_second": 2.9171411296892114,
+          "projected_25000_seconds": 10089.475572872787
+        },
+        "external_eval": {
+          "max_abs_probability_delta": 0.011345899738000043,
+          "argmax_changes": 1,
+          "log_loss": 1.0037610058874296,
+          "delta_vs_reference_log_loss": -0.0006719975221347123,
+          "native_rows_per_second": 2.097709151304761,
+          "projected_25000_seconds": 13437.203872715327
+        }
+      }
+    }
+  }
+}

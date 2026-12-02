@@ -1,0 +1,272 @@
+{
+  "fold": "F0",
+  "method": "Fixed probabilities; 2048 paired bootstrap resamples of canonical prompt groups.",
+  "inputs": {
+    "archive_sha256": "0e43f8e371cc24a7f60c03802345bc5c8b25f37a2afc9e9acbff6815719c89b5",
+    "qwen_probability_sha256": "af4b055f2d756c28463a6c2ecbb722905c6c4fd76d5c4deb80fc4f5eade09acd",
+    "gemma_probability_sha256": "a756dbc667944bee6217aeb1a82d1b26214de10e41edf6f60ebda91c32a82629",
+    "gemma_calibration_sha256": "53558bb1e4dc9cbe4abe301640b235d1244e36160a19a0be477911012614d5d0"
+  },
+  "qwen_training_stages": {
+    "official_initial": {
+      "rows": 30483,
+      "groups": 27156,
+      "overlap_groups": 0
+    },
+    "arena100k": {
+      "rows": 16384,
+      "groups": 16384,
+      "overlap_groups": 0
+    },
+    "official_finishing": {
+      "rows": 4096,
+      "groups": 3977,
+      "overlap_groups": 0
+    }
+  },
+  "qwen_score_check": {
+    "published_log_loss": 0.8908002266535753,
+    "normalized_log_loss": 0.8908002268888636,
+    "max_row_sum_deviation_before_normalization": 1.2852251529693604e-07
+  },
+  "validation_ids_sha256": "fcaf4595f521ac99be1526076c3a945d973f45d5e00f761442f939723b3ef18b",
+  "long_answer_min_serialized_chars": 3630.0,
+  "results": {
+    "all": {
+      "rows": 15439,
+      "groups": 13707,
+      "log_loss": {
+        "gemma": 0.9058794158396302,
+        "qwen_r": 0.8908002268888636,
+        "gemma75_qwen25": 0.891805144964896,
+        "gemma50_qwen50": 0.8844121433055353,
+        "gemma25_qwen75": 0.8835116532846611,
+        "gemma_calibrated_f0_descriptive": 0.9048252047659097
+      },
+      "qwen_minus_gemma": {
+        "reference": 0.9058794158396302,
+        "candidate": 0.8908002268888636,
+        "delta": -0.015079188950766534,
+        "delta_ci95": [
+          -0.020473644954908065,
+          -0.009613204610066064
+        ]
+      },
+      "blends_minus_qwen": {
+        "gemma75_qwen25": {
+          "reference": 0.8908002268888636,
+          "candidate": 0.891805144964896,
+          "delta": 0.0010049180760323333,
+          "delta_ci95": [
+            -0.003203231900830012,
+            0.0051358870878408375
+          ]
+        },
+        "gemma50_qwen50": {
+          "reference": 0.8908002268888636,
+          "candidate": 0.8844121433055353,
+          "delta": -0.0063880835833283476,
+          "delta_ci95": [
+            -0.009406741762330797,
+            -0.0034366039323011693
+          ]
+        },
+        "gemma25_qwen75": {
+          "reference": 0.8908002268888636,
+          "candidate": 0.8835116532846611,
+          "delta": -0.007288573604202489,
+          "delta_ci95": [
+            -0.008996269967342596,
+            -0.005686758434763126
+          ]
+        }
+      },
+      "blend25_75_minus_blend50_50": {
+        "reference": 0.8844121433055353,
+        "candidate": 0.8835116532846611,
+        "delta": -0.0009004900208741427,
+        "delta_ci95": [
+          -0.0022272416876537725,
+          0.00045674133236723257
+        ]
+      }
+    },
+    "true_tie": {
+      "rows": 4763,
+      "groups": 4298,
+      "log_loss": {
+        "gemma": 1.0774555694416512,
+        "qwen_r": 1.0255665046891005,
+        "gemma75_qwen25": 1.0560120960649164,
+        "gemma50_qwen50": 1.040505480946469,
+        "gemma25_qwen75": 1.0302373860852596,
+        "gemma_calibrated_f0_descriptive": 1.0422478084401574
+      },
+      "qwen_minus_gemma": {
+        "reference": 1.0774555694416512,
+        "candidate": 1.0255665046891005,
+        "delta": -0.05188906475255038,
+        "delta_ci95": [
+          -0.06186412689605325,
+          -0.04240190579159462
+        ]
+      },
+      "blends_minus_qwen": {
+        "gemma75_qwen25": {
+          "reference": 1.0255665046891005,
+          "candidate": 1.0560120960649164,
+          "delta": 0.030445591375815914,
+          "delta_ci95": [
+            0.023406943140319846,
+            0.03779455360810889
+          ]
+        },
+        "gemma50_qwen50": {
+          "reference": 1.0255665046891005,
+          "candidate": 1.040505480946469,
+          "delta": 0.014938976257368362,
+          "delta_ci95": [
+            0.01019184969736552,
+            0.019874648824174983
+          ]
+        },
+        "gemma25_qwen75": {
+          "reference": 1.0255665046891005,
+          "candidate": 1.0302373860852596,
+          "delta": 0.004670881396159045,
+          "delta_ci95": [
+            0.0021661561064672936,
+            0.007226964261392962
+          ]
+        }
+      },
+      "blend25_75_minus_blend50_50": {
+        "reference": 1.040505480946469,
+        "candidate": 1.0302373860852596,
+        "delta": -0.010268094861209316,
+        "delta_ci95": [
+          -0.01268197750107046,
+          -0.007970418699761788
+        ]
+      }
+    },
+    "decisive": {
+      "rows": 10676,
+      "groups": 9805,
+      "log_loss": {
+        "gemma": 0.8293322802451729,
+        "qwen_r": 0.8306754815570417,
+        "gemma75_qwen25": 0.8185457118355031,
+        "gemma50_qwen50": 0.814772524798251,
+        "gemma25_qwen75": 0.8180513062137309,
+        "gemma_calibrated_f0_descriptive": 0.8435153638797687
+      },
+      "qwen_minus_gemma": {
+        "reference": 0.8293322802451729,
+        "candidate": 0.8306754815570417,
+        "delta": 0.001343201311868951,
+        "delta_ci95": [
+          -0.0059052905076368975,
+          0.008918187043523396
+        ]
+      },
+      "blends_minus_qwen": {
+        "gemma75_qwen25": {
+          "reference": 0.8306754815570417,
+          "candidate": 0.8185457118355031,
+          "delta": -0.012129769721538779,
+          "delta_ci95": [
+            -0.017807487401773427,
+            -0.006601685305109556
+          ]
+        },
+        "gemma50_qwen50": {
+          "reference": 0.8306754815570417,
+          "candidate": 0.814772524798251,
+          "delta": -0.015902956758790922,
+          "delta_ci95": [
+            -0.019838310808433787,
+            -0.011960632518827393
+          ]
+        },
+        "gemma25_qwen75": {
+          "reference": 0.8306754815570417,
+          "candidate": 0.8180513062137309,
+          "delta": -0.012624175343310956,
+          "delta_ci95": [
+            -0.014773866092650084,
+            -0.01049029035577351
+          ]
+        }
+      },
+      "blend25_75_minus_blend50_50": {
+        "reference": 0.814772524798251,
+        "candidate": 0.8180513062137309,
+        "delta": 0.003278781415479964,
+        "delta_ci95": [
+          0.0014780269181397933,
+          0.005112995934611066
+        ]
+      }
+    },
+    "long_answer": {
+      "rows": 3861,
+      "groups": 3714,
+      "log_loss": {
+        "gemma": 0.9624549086652017,
+        "qwen_r": 0.9610145294857001,
+        "gemma75_qwen25": 0.9550638369760798,
+        "gemma50_qwen50": 0.952159105373556,
+        "gemma25_qwen75": 0.9538250062016855,
+        "gemma_calibrated_f0_descriptive": 0.9626431999846103
+      },
+      "qwen_minus_gemma": {
+        "reference": 0.9624549086652017,
+        "candidate": 0.9610145294857001,
+        "delta": -0.0014403791795015771,
+        "delta_ci95": [
+          -0.010264328156592,
+          0.007517480753031997
+        ]
+      },
+      "blends_minus_qwen": {
+        "gemma75_qwen25": {
+          "reference": 0.9610145294857001,
+          "candidate": 0.9550638369760798,
+          "delta": -0.0059506925096203325,
+          "delta_ci95": [
+            -0.012779593477704276,
+            0.0007839989526939926
+          ]
+        },
+        "gemma50_qwen50": {
+          "reference": 0.9610145294857001,
+          "candidate": 0.952159105373556,
+          "delta": -0.008855424112144168,
+          "delta_ci95": [
+            -0.013532834069871685,
+            -0.0041103902437168525
+          ]
+        },
+        "gemma25_qwen75": {
+          "reference": 0.9610145294857001,
+          "candidate": 0.9538250062016855,
+          "delta": -0.007189523284014512,
+          "delta_ci95": [
+            -0.009677807322806029,
+            -0.004627586410099596
+          ]
+        }
+      },
+      "blend25_75_minus_blend50_50": {
+        "reference": 0.952159105373556,
+        "candidate": 0.9538250062016855,
+        "delta": 0.001665900828129656,
+        "delta_ci95": [
+          -0.0005390300327223149,
+          0.0038836649947290485
+        ]
+      }
+    }
+  }
+}

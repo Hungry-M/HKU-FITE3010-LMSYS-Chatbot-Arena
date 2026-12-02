@@ -1,0 +1,12 @@
+{
+  "job": "141796",
+  "mode": "full",
+  "submitted_at": "2026-11-19T22:00:58.008812+08:00",
+  "wall_seconds": 124200,
+  "forecast_seconds": 101291.92862738375,
+  "cpus": 16,
+  "gpus": 2,
+  "gpu_minutes_available_at_submission": 6000,
+  "cpu_minutes_available_at_submission": 48851,
+  "test_only": "sbatch: Job 141795 to start at 2026-11-19T22:00:26 using 16 processors on nodes gpu-3090-205 in partition q-3090-batch"
+}

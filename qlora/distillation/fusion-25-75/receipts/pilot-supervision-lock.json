@@ -1,0 +1,23 @@
+{
+  "rows": 4096,
+  "groups": 4096,
+  "external_overlap": 0,
+  "excluded_f0_rows_with_external_groups": 0,
+  "label_counts": {
+    "1": 1430,
+    "0": 1424,
+    "2": 1242
+  },
+  "seed": 20261127,
+  "sources": {
+    "rows": 1024,
+    "rows_per_length_stratum": 256,
+    "official_train_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+    "source_panel_sha256": "14b6080a82423999e742c0770df7b553a4e67bed1d49ff47f9d082427bf7ec96",
+    "gemma_f0_predictions_sha256": "a756dbc667944bee6217aeb1a82d1b26214de10e41edf6f60ebda91c32a82629",
+    "qwen_r_f0_predictions_sha256": "af4b055f2d756c28463a6c2ecbb722905c6c4fd76d5c4deb80fc4f5eade09acd",
+    "input_sha256": "b0d9fa49b37bd9b279e041905645bb6ae2682f503f010fdde55224cf5b4df45b",
+    "reference_sha256": "ad5410c77b1e099e8599be5d51d6c2c49ee91c72fe834605639bfff31ac44bea"
+  },
+  "supervision_sha256": "4f413a93da04de852fb284cb1c5eef51e4c16be9fb58edfbc2cc2df2a5f1d55e"
+}

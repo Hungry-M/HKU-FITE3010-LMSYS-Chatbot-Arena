@@ -1,0 +1,112 @@
+{
+  "rows": 1024,
+  "setup_seconds": 268.683680177,
+  "wall_seconds": 4291.63177372,
+  "weights_cached_locally": true,
+  "modes": {
+    "exact4096": {
+      "rows_per_second": 0.9347692038880075,
+      "projected_25000_seconds_at_v3_overhead": 46948.305502153475,
+      "peak_reserved_gib": 7.71484375,
+      "oom_retries": 0,
+      "batches": 876,
+      "blend_minus_archived": {
+        "reference": 0.8828534106423314,
+        "candidate": 0.8828330056754152,
+        "delta": -2.0404966916158837e-05,
+        "delta_ci95": [
+          -6.0702640504435455e-05,
+          1.7493949748366368e-05
+        ]
+      },
+      "blend_minus_exact4096": {
+        "reference": 0.8828330056754152,
+        "candidate": 0.8828330056754152,
+        "delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "max_qwen_probability_delta_vs_archive": 0.0034747204454442793
+    },
+    "near4096": {
+      "rows_per_second": 1.0467016271661398,
+      "projected_25000_seconds_at_v3_overhead": 44088.28847039078,
+      "peak_reserved_gib": 7.712890625,
+      "oom_retries": 0,
+      "batches": 405,
+      "blend_minus_archived": {
+        "reference": 0.8828534106423314,
+        "candidate": 0.8828411226781028,
+        "delta": -1.2287964228615625e-05,
+        "delta_ci95": [
+          -5.2472704369992625e-05,
+          2.6870937707201555e-05
+        ]
+      },
+      "blend_minus_exact4096": {
+        "reference": 0.8828330056754152,
+        "candidate": 0.8828411226781028,
+        "delta": 8.117002687543212e-06,
+        "delta_ci95": [
+          -2.9209417602066e-05,
+          4.545042106855409e-05
+        ]
+      },
+      "max_qwen_probability_delta_vs_archive": 0.003700484972104068
+    },
+    "near6144": {
+      "rows_per_second": 1.070736188966064,
+      "projected_25000_seconds_at_v3_overhead": 43552.15757295425,
+      "peak_reserved_gib": 8.794921875,
+      "oom_retries": 0,
+      "batches": 302,
+      "blend_minus_archived": {
+        "reference": 0.8828534106423314,
+        "candidate": 0.8828496050691587,
+        "delta": -3.805573172748733e-06,
+        "delta_ci95": [
+          -4.390190947537575e-05,
+          3.747732141354412e-05
+        ]
+      },
+      "blend_minus_exact4096": {
+        "reference": 0.8828330056754152,
+        "candidate": 0.8828496050691587,
+        "delta": 1.6599393743410104e-05,
+        "delta_ci95": [
+          -1.921542148666861e-05,
+          5.245178739720708e-05
+        ]
+      },
+      "max_qwen_probability_delta_vs_archive": 0.003700484972104068
+    },
+    "near8192": {
+      "rows_per_second": 1.0887086462838862,
+      "projected_25000_seconds_at_v3_overhead": 43166.72064939469,
+      "peak_reserved_gib": 10.107421875,
+      "oom_retries": 0,
+      "batches": 273,
+      "blend_minus_archived": {
+        "reference": 0.8828534106423314,
+        "candidate": 0.8828501860017655,
+        "delta": -3.224640565864337e-06,
+        "delta_ci95": [
+          -4.453143995962049e-05,
+          3.73894335122274e-05
+        ]
+      },
+      "blend_minus_exact4096": {
+        "reference": 0.8828330056754152,
+        "candidate": 0.8828501860017655,
+        "delta": 1.71803263502945e-05,
+        "delta_ci95": [
+          -1.978104189808095e-05,
+          5.4316265076413015e-05
+        ]
+      },
+      "max_qwen_probability_delta_vs_archive": 0.003700484972104068
+    }
+  }
+}

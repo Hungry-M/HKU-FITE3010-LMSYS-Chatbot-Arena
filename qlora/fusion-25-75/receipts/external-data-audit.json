@@ -1,0 +1,42 @@
+{
+  "gemma_weight": 0.25,
+  "qwen_r_weight": 0.75,
+  "candidate_rows": 4096,
+  "candidate_groups": 4096,
+  "overlap_rows": {
+    "gemma_official_training": 0,
+    "gemma_arena140k_training": 11,
+    "qwen_official_initial_training": 0,
+    "qwen_arena100k_training": 0,
+    "qwen_official_finishing_training": 0,
+    "f0_weight_selection": 0
+  },
+  "overlap_groups": {
+    "gemma_official_training": 0,
+    "gemma_arena140k_training": 11,
+    "qwen_official_initial_training": 0,
+    "qwen_arena100k_training": 0,
+    "qwen_official_finishing_training": 0,
+    "f0_weight_selection": 0
+  },
+  "excluded_rows": 11,
+  "locked_rows": 4085,
+  "locked_groups": 4085,
+  "locked_label_counts_a_b_tie": [
+    1359,
+    1330,
+    1396
+  ],
+  "locked_gemma_f0_archive_id_coverage": 0,
+  "qwen_r_candidate_log_loss": 0.9789109362341009,
+  "qwen_r_locked_log_loss": 0.9790263193103343,
+  "sha256": {
+    "archive": "0e43f8e371cc24a7f60c03802345bc5c8b25f37a2afc9e9acbff6815719c89b5",
+    "official_csv": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+    "gemma_extension": "e8194aaa216bedde3d986e4c861c3d6ff522aa88cd3280799f5434071b635b45",
+    "external_eval_jsonl": "a7a30ce26cc3bcac4d101fd9accaa85384e77489639b052507255536981168e7",
+    "external_eval_qwen_r": "bddcfceada4b2714c736ce99664864e68607a2f1aa552ad50ad4135436f51818",
+    "audit": "df046abf44a00c0264484fe4ad4e2ada8d922e34e34c4634bdc15551cbacd6be",
+    "lock": "94f62a15f8f73ebcf20a8864ad98aa293d7aefb5acc2ebf2d0089d353bfb323a"
+  }
+}

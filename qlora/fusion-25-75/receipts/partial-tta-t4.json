@@ -1,0 +1,132 @@
+{
+  "rows": 1024,
+  "wall_seconds": 4204.560632782,
+  "results": {
+    "40": {
+      "vs_baseline_schedule": {
+        "reference": 0.9783805418520368,
+        "candidate": 0.9784590476514239,
+        "delta": 7.850579938702452e-05,
+        "delta_ci95": [
+          -9.09921655907987e-05,
+          0.0003369503938744844
+        ]
+      },
+      "max_abs_probability_change": 0.029392953545568257,
+      "saved_projected_seconds": -136.94391931827704,
+      "baseline": {
+        "rerun_rows": 393,
+        "token_share": 0.39993473268779084,
+        "vs_full_teacher": {
+          "reference": 0.9747183940725284,
+          "candidate": 0.9783805418520368,
+          "delta": 0.003662147779508553,
+          "delta_ci95": [
+            -0.0015808301148191252,
+            0.008638012681668824
+          ]
+        },
+        "vs_qwen": {
+          "reference": 0.9796893682803409,
+          "candidate": 0.9783805418520368,
+          "delta": -0.001308826428304054,
+          "delta_ci95": [
+            -0.00883981288275182,
+            0.005905909849369979
+          ]
+        },
+        "measured_panel_seconds": 1960.1331764279998,
+        "projected_25000_seconds": 35617.94417232023,
+        "projected_25000_seconds_with_15pct_steady_margin": 40882.24143769377
+      },
+      "long_batch": {
+        "rerun_rows": 392,
+        "token_share": 0.399906355595526,
+        "vs_full_teacher": {
+          "reference": 0.9747183940725284,
+          "candidate": 0.9784590476514239,
+          "delta": 0.0037406535788955786,
+          "delta_ci95": [
+            -0.0014835259213228135,
+            0.00874860056599525
+          ]
+        },
+        "vs_qwen": {
+          "reference": 0.9796893682803409,
+          "candidate": 0.9784590476514239,
+          "delta": -0.0012303206289170292,
+          "delta_ci95": [
+            -0.00868873454968185,
+            0.0060454486666475325
+          ]
+        },
+        "measured_panel_seconds": 1967.0471650480004,
+        "projected_25000_seconds": 35754.88809163851,
+        "projected_25000_seconds_with_15pct_steady_margin": 41039.522871197834
+      }
+    },
+    "45": {
+      "vs_baseline_schedule": {
+        "reference": 0.976950775991875,
+        "candidate": 0.9767616897365865,
+        "delta": -0.00018908625528846153,
+        "delta_ci95": [
+          -0.0009662438694024994,
+          0.0005169388964174327
+        ]
+      },
+      "max_abs_probability_change": 0.09808875111119542,
+      "saved_projected_seconds": -220.05455552434432,
+      "baseline": {
+        "rerun_rows": 439,
+        "token_share": 0.44996682063058263,
+        "vs_full_teacher": {
+          "reference": 0.9747183940725284,
+          "candidate": 0.976950775991875,
+          "delta": 0.0022323819193467284,
+          "delta_ci95": [
+            -0.0028294494069804584,
+            0.007116797310674358
+          ]
+        },
+        "vs_qwen": {
+          "reference": 0.9796893682803409,
+          "candidate": 0.976950775991875,
+          "delta": -0.0027385922884658794,
+          "delta_ci95": [
+            -0.010200001313305637,
+            0.004248984576740648
+          ]
+        },
+        "measured_panel_seconds": 1993.6649018179996,
+        "projected_25000_seconds": 36436.58981172452,
+        "projected_25000_seconds_with_15pct_steady_margin": 41823.6839230087
+      },
+      "long_batch": {
+        "rerun_rows": 441,
+        "token_share": 0.44993516925844107,
+        "vs_full_teacher": {
+          "reference": 0.9747183940725284,
+          "candidate": 0.9767616897365865,
+          "delta": 0.0020432956640582664,
+          "delta_ci95": [
+            -0.002973797682736877,
+            0.006966257790604446
+          ]
+        },
+        "vs_qwen": {
+          "reference": 0.9796893682803409,
+          "candidate": 0.9767616897365865,
+          "delta": -0.0029276785437543406,
+          "delta_ci95": [
+            -0.01025144880099469,
+            0.004056144666902114
+          ]
+        },
+        "measured_panel_seconds": 2003.9831020970005,
+        "projected_25000_seconds": 36656.64436724887,
+        "projected_25000_seconds_with_15pct_steady_margin": 42076.54258814974
+      }
+    }
+  }
+}

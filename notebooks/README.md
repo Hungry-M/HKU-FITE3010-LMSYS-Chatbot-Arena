@@ -92,8 +92,120 @@ Regenerate after changing the embedded sources with
 `python scripts/build_gemma4_smoke_notebook.py`. Confirm the Qwen tokenizer
 revision and share the input encoder before comparing scores.
 
-## LMSYS baseline submission candidate
+### Full Gemma F0
 
+The full run uses the same pinned Gemma model, shared text encoder, NF4 setup,
+and A/B/tie classifier as the smoke notebook. The command trains one epoch on
+all 30,483 training rows and scores all 15,439 validation rows in their
+original answer order. Each worker processes one example at a time. The
+effective batch is 16 and the final update uses the remaining three examples.
+The final holdout stays outside both stages.
+
+From the repository checkout, run the CPU audit with the original CSV. The
+audit reads and verifies the data, prints the epoch plan, and exits before
+importing Torch or loading a model.
+
+```bash
+export PYTHONPATH=src
+export LMSYS_TRAIN_CSV=/path/to/original/train.csv
+python -m arena.gemma4_f0_cli --gpus 2
+```
+
+For a CUDA run, use the Python and package versions in the smoke notebook.
+Use `--gpus 1` with Python for one GPU, or use the following command inside a
+single allocation with two visible GPUs. The default dtype is FP16. Choose
+`--dtype bf16` only for a new run on a BF16-capable allocation. On Kaggle, run
+these commands from a checkout, point `LMSYS_TRAIN_CSV` at the mounted
+competition CSV, and put the run directory under `/kaggle/working`.
+
+```bash
+python -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=2 --max-restarts=0 \
+  --module arena.gemma4_f0_cli --train --gpus 2 --output checkpoints/gemma4-f0
+```
+
+Set `--max-updates-this-run` to end a segment after that many successful
+updates. Each segment ends with a checkpoint. The default checkpoint interval
+is 25 updates and can be changed with `--checkpoint-every`. Resume with the same
+output directory, GPU count, and dtype by adding `--resume`. Use the same code,
+model revisions, split, dependency versions, and tokenizer files. The schedule
+is reconstructed from the saved update number and the original epoch plan.
+The snapshot environment variables from the smoke notebook can point to local
+copies of those pinned revisions.
+`latest.pt` stores LoRA, the classification head, AdamW, the AMP scaler, and CPU
+and CUDA RNG state per rank. Keep the output directory on persistent storage.
+For Kaggle segments, copy the previous successful version's `latest.pt` into the
+new writable run directory before resuming.
+
+After the epoch, `result/receipt.json` records the full F0 validation Log Loss,
+the update and row counts, and the configuration. The export in
+`result/adapter` contains the LoRA weights and classification head. Per-row
+predictions are scored in memory. If interrupted during final evaluation,
+resume from the last checkpoint to evaluate again without more updates.
+
+### F0 adapter inference and E1 comparison
+
+Run inference with the saved adapter from the full F0 experiment and the pinned
+Gemma environment. Each row is predicted once in A/B order and once in B/A order
+on the same locked validation set. Store probabilities outside the repository.
+
+For each order (`ab` and `ba`), run the following from an allocation with two GPUs.
+Set `ORDER`, `LMSYS_TRAIN_CSV`, `ADAPTER`, and `OUTPUT` before running.
+
+```bash
+export PYTHONPATH=src
+mkdir -p "$OUTPUT"
+python -m torch.distributed.run --standalone --nproc-per-node=2 --max-restarts=0 \
+  --module arena.gemma4_f0_inference predict --train-csv "$LMSYS_TRAIN_CSV" \
+  --adapter "$ADAPTER" --order "$ORDER" --work-dir "$OUTPUT/shards"
+python -m arena.gemma4_f0_inference collect --train-csv "$LMSYS_TRAIN_CSV" \
+  --order "$ORDER" --work-dir "$OUTPUT/shards" --output "$OUTPUT/gemma_$ORDER.csv"
+```
+
+The B/A export keeps the swapped answer positions. The CPU comparison reverses
+those two columns, leaves tie in place, and aligns all rows by ID. It picks
+the better Gemma inference variant on F0 and tests five E1 weights
+(`0, 0.25, 0.50, 0.75, 1`). The chosen result is a development score.
+
+```bash
+python scripts/evaluate_f0_gemma.py e1 --train-csv "$LMSYS_TRAIN_CSV" --output "$OUTPUT"
+python scripts/evaluate_f0_gemma.py compare --train-csv "$LMSYS_TRAIN_CSV" --output "$OUTPUT"
+```
+
+The comparison writes `f0-inference-result.json` with aggregate scores. The
+original-order Gemma score and the frozen E1 score must reproduce their F0
+references within tolerance.
+
+### F1 Gemma confirmation
+
+`arena.gemma4_f1_cli` uses the locked development split, selecting fold 1 for
+validation and the other development folds for fitting. It retains the F0
+model, QLoRA settings, seed, precision and effective batch size. From a fresh
+output directory, training initializes the adapters and classifier on the
+pinned base. One epoch covers 30,577 training rows in 1,912 updates. The
+worker without a real row in the final update contributes a zero-weight
+backward pass so both ranks synchronize.
+
+Run the CPU audit with `python -m arena.gemma4_f1_cli --train-csv "$LMSYS_TRAIN_CSV"`.
+For training use the same torchrun command and setup as full F0, substituting
+`arena.gemma4_f1_cli` and a fresh persistent F1 output directory. Use
+`--max-updates-this-run` and `--resume` for segments. A resume requires a
+checkpoint from this F1 run.
+
+The final `result/receipt.json` reports `f1_validation_log_loss` over 15,345
+rows. For each validation row, average the original A/B probabilities with
+the B/A probabilities after swapping the two winner columns back. The final
+holdout remains outside training and evaluation.
+
+### Qwen3.8-9B-Distill comparison
+
+Use the [portable Qwen F0 notebook](train_qwen_9b_distill_f0.ipynb) for the
+locked audit, the one-update QLoRA check, and the resumable full F0 run.
+It includes the same input budget, data split, effective batch, optimizer
+schedule, and original A/B scoring used for Gemma. Follow the run order and
+record the Qwen attention targets and kernel path from the receipt.
+Regenerate with `python scripts/build_qwen_f0_notebook.py`.
+
+## LMSYS baseline submission candidate
 `submit_lgbm_baseline.ipynb` is generated by
 `python scripts/build_kaggle_notebook.py`. The generator embeds the repository's
 data validation, pairwise feature, and submission validation functions so the

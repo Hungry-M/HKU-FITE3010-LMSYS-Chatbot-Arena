@@ -1,0 +1,14 @@
+{
+  "notebook": "https://www.kaggle.com/code/hungrym/fite3010-qwen-r-distill-144344-exact-late",
+  "version": 1,
+  "rows": 3,
+  "sha256": "727934793dbc93a8bb55cecf56efa4ba22b0ea3185faa7173264e5c5edb67ab6",
+  "notebook_sha256": "0fbb4f7f4e04c31e4adedc89aca065fb1cb874b3c6f1c077f61587756a2a074d",
+  "adapter_sha256": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d",
+  "ref": 59105763,
+  "state": "COMPLETE",
+  "public_score": "0.87561",
+  "private_score": "0.96343",
+  "error": null,
+  "verified_at": "2026-11-30T13:02:51.153305+08:00"
+}

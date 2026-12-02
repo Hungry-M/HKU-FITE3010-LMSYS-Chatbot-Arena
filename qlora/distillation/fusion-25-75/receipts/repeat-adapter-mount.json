@@ -1,0 +1,9 @@
+{
+  "ref": "hungrym/fite3010-2575-student-144698-adapter",
+  "sha256": {
+    "adapter_config.json": "8692cb6b86b9643e07328e83882922dc4a467a69684b528120276bc2ebfd0c90",
+    "adapter_model.safetensors": "9c35b8fa21f845e08cab8b6edd21bd09c280e2e10f91dcba8311578fcdb69a4e"
+  },
+  "job": "144698",
+  "private": true
+}

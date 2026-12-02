@@ -1,0 +1,746 @@
+{
+  "job": 144791,
+  "teacher": {
+    "farm_job": 143800,
+    "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+    "tokens": 1536,
+    "orders": "ab_ba_mean"
+  },
+  "student": {
+    "model": "empero-ai/Qwen3.8-9B-Distill",
+    "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "initial_adapter": {
+      "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+      "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+    },
+    "quantization": "NF4",
+    "compute_dtype": "fp16",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "training_tokens": 1024,
+    "acceptance": {
+      "tokens": 1536,
+      "orders": "ab_ba_mean",
+      "reference": "baseline",
+      "schedule": "near8192"
+    },
+    "microbatch_per_card": 1,
+    "effective_batch": 16,
+    "epochs": 1,
+    "steps_per_arm": 512,
+    "seed": 42,
+    "arms": {
+      "hard": {
+        "teacher_weight": 0.0
+      },
+      "kd25": {
+        "teacher_weight": 0.25,
+        "temperature": 1.0
+      },
+      "kd50": {
+        "teacher_weight": 0.5,
+        "temperature": 1.0
+      }
+    }
+  },
+  "validation_sha256": "7abc2464bfab2077a7826a553616f64652a1d06f523e8191b6a97d9343d0b7dd",
+  "dev": {
+    "external_eval": {
+      "rows": 2048,
+      "log_loss": {
+        "baseline": 0.9738355433083303,
+        "hard": 0.9665300494838501,
+        "kd25": 0.9660099221734646,
+        "kd50": 0.9661931136873234
+      },
+      "hard_minus_baseline": {
+        "delta": -0.007305493824480011,
+        "ci95": [
+          -0.011713837117810946,
+          -0.0029676862633430533
+        ]
+      },
+      "kd25_minus_baseline": {
+        "delta": -0.007825621134865582,
+        "ci95": [
+          -0.011966140710015822,
+          -0.003791753913349583
+        ]
+      },
+      "kd25_minus_hard": {
+        "delta": -0.0005201273103855696,
+        "ci95": [
+          -0.0013764175774024854,
+          0.0003020006317832917
+        ]
+      },
+      "kd50_minus_baseline": {
+        "delta": -0.007642429621006828,
+        "ci95": [
+          -0.011497383636135169,
+          -0.0037809652561133747
+        ]
+      },
+      "kd50_minus_hard": {
+        "delta": -0.00033693579652681674,
+        "ci95": [
+          -0.0018032527330107094,
+          0.0011092690060805353
+        ]
+      }
+    },
+    "official_eval": {
+      "rows": 2048,
+      "log_loss": {
+        "baseline": 0.8865987979953134,
+        "hard": 0.8846339562315004,
+        "kd25": 0.8834571837937898,
+        "kd50": 0.8833748972702871
+      },
+      "hard_minus_baseline": {
+        "delta": -0.0019648417638131743,
+        "ci95": [
+          -0.004957205680345052,
+          0.0007146108468204622
+        ]
+      },
+      "kd25_minus_baseline": {
+        "delta": -0.0031416142015238033,
+        "ci95": [
+          -0.0063636418379495385,
+          -0.0002571069441209885
+        ]
+      },
+      "kd25_minus_hard": {
+        "delta": -0.001176772437710629,
+        "ci95": [
+          -0.0020511412703320716,
+          -0.0003462713127425889
+        ]
+      },
+      "kd50_minus_baseline": {
+        "delta": -0.0032239007250265492,
+        "ci95": [
+          -0.006693910418466918,
+          -0.00015272851640522092
+        ]
+      },
+      "kd50_minus_hard": {
+        "delta": -0.0012590589612133745,
+        "ci95": [
+          -0.002695846558365512,
+          0.0001297826193479178
+        ]
+      }
+    }
+  },
+  "arms": {
+    "baseline": [
+      {
+        "arm": "baseline",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 570,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 70.26753381197341,
+          "forward_seconds": 1317.7504094589967
+        },
+        "end_to_end_seconds": 1400.2628273200244
+      },
+      {
+        "arm": "baseline",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 573,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 75.06699245492928,
+          "forward_seconds": 1402.8642734200694
+        },
+        "end_to_end_seconds": 1490.252061740961
+      }
+    ],
+    "hard": [
+      {
+        "arm": "hard",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9631.669054619037,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 570,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10926161920,
+          "encode_seconds": 94.75606143078767,
+          "forward_seconds": 1321.6045103240758
+        },
+        "end_to_end_seconds": 11060.603097118903
+      },
+      {
+        "arm": "hard",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9631.679205000866,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 573,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10307502080,
+          "encode_seconds": 102.83011834416538,
+          "forward_seconds": 1395.6429543879349
+        },
+        "end_to_end_seconds": 11142.19953600713
+      }
+    ],
+    "kd25": [
+      {
+        "arm": "kd25",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9976.330290625105,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 570,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10238296064,
+          "encode_seconds": 96.67577516217716,
+          "forward_seconds": 1325.5582414930686
+        },
+        "end_to_end_seconds": 11410.476127688074
+      },
+      {
+        "arm": "kd25",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9976.24511555722,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 573,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10368319488,
+          "encode_seconds": 100.3417918109335,
+          "forward_seconds": 1419.0817056640517
+        },
+        "end_to_end_seconds": 11507.002119974932
+      }
+    ],
+    "kd50": [
+      {
+        "arm": "kd50",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 10105.875015252968,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 570,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10926161920,
+          "encode_seconds": 96.04840249405243,
+          "forward_seconds": 1322.9062179662287
+        },
+        "end_to_end_seconds": 11536.711504637962
+      },
+      {
+        "arm": "kd50",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "baseline",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          }
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 10105.938050688943,
+        "evaluation": {
+          "rows": 2048,
+          "schedule": "near8192",
+          "batches": 573,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10307502080,
+          "encode_seconds": 102.34352227509953,
+          "forward_seconds": 1407.4389455171768
+        },
+        "end_to_end_seconds": 11626.804358161986
+      }
+    ]
+  },
+  "wall_seconds": 35927.93046532688,
+  "files": {
+    "completed-teacher.json": "ad6722e173c64bbd85bd0797a376fb57d0659010f4cf8d90e00a8dcc71572eb2",
+    "completed-arms.json": "273cfd622afa1d6d52030be2f213be53affaee3ed6970993288f030b6a904162",
+    "kd25/predictions-1536-0.csv": "40a896098fcc910824f59a3f26cd3ed3ead3ee7b1679e9e16e48cb66c412c540",
+    "kd25/predictions-1536-1.csv": "cdae866a5ed52b0d269a09a653c41e522c391f52cbcd078e610e34cc0c5f2f86",
+    "kd25/rank-1-receipt.json": "0ea3c4accdc17bb6b85949df5484bad3a19331b6e88d3e3bd6bad4550c5884aa",
+    "kd25/rank-0-receipt.json": "aeeca423257928cd3dfb11b53ac98ef9afc6559e02b433c0be8d737deccc4463",
+    "kd50/rank-1-receipt.json": "899ccef997a4ca81a1ad6ab41afa29348bde6203fb8dbdebd5a64429f68cbedb",
+    "kd50/rank-0-receipt.json": "66973a7254e3ae8a5425445cdb254ebb0faed5957dbad8931ef00c9a36606704",
+    "kd50/predictions-1536-1.csv": "f7882ce6d9c869632fc1b9aefe1d0cd4f47914f53905350d9cdfdf3cdeda8f6b",
+    "kd50/predictions-1536-0.csv": "6cc508586864149270e502f07e62e32a9484fc031a0a4f442a17b975b78432eb",
+    "baseline/rank-0-receipt.json": "38fe0eb274062668e2f549d6a37e16b2b9323a04111b1335a63339a23740dc06",
+    "baseline/rank-1-receipt.json": "60aed29642a91f17b1a88fb6fc1da950cecb4d77363cd28672bea4e4a5b14f16",
+    "baseline/predictions-1536-0.csv": "c255bd56ea83d55efbe7fbbeda582375eaf079fc103383ac43c95a70abe60dfe",
+    "baseline/predictions-1536-1.csv": "3ab76cdc5e9ea5562128ebcb9508a519f056ffaa9d875d216103deed62a50ff3",
+    "hard/predictions-1536-0.csv": "e4bf19182e8b59bc9764c673f5d79587ecad28f157d014be13443cd99c609729",
+    "hard/rank-1-receipt.json": "f1c15180bbe98543e839a199ba3aa1d2656c49a43bde396c7baf075c0530a4ec",
+    "hard/rank-0-receipt.json": "9068a8f68a9dc3eac21de6044d4302ab7c8c730f435a39ceda874f8fc6433d3f",
+    "hard/predictions-1536-1.csv": "7af216f8c6301b2d9f51274562b60232b3dc8eb64cb428fc209bb0cadce574c9",
+    "kd25/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "kd25/adapter/adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+    "kd25/adapter/adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86",
+    "kd50/adapter/adapter_config.json": "d510bc4da3524d239a4531cf12d6f0c34df2521271c99b0ce02675327eaf121c",
+    "kd50/adapter/adapter_model.safetensors": "49aeb10674b6072d070f5405a9734591e1fbd1ea48b3661b26f9f610dd07c790",
+    "kd50/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "hard/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "hard/adapter/adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+    "hard/adapter/adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+  }
+}

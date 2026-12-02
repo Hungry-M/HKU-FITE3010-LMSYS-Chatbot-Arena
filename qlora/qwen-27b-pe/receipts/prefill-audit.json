@@ -1,0 +1,37 @@
+{
+  "bands": {
+    "long": {
+      "median_tokens": 1597.0,
+      "mean_tokens": 1755.75,
+      "wall_sec": 41.414955723999924,
+      "rate": 0.19316693354241612
+    },
+    "tail": {
+      "median_tokens": 4203.0,
+      "mean_tokens": 3881.5,
+      "wall_sec": 75.65710609199994,
+      "rate": 0.10574023265272538
+    },
+    "short": {
+      "median_tokens": 505.5,
+      "mean_tokens": 518.25,
+      "wall_sec": 15.296953495999901,
+      "rate": 0.5229799516676292
+    },
+    "medium": {
+      "median_tokens": 887.0,
+      "mean_tokens": 918.625,
+      "wall_sec": 24.255344685999944,
+      "rate": 0.32982421415011093
+    }
+  },
+  "submitted_single_token": 32,
+  "duplicate_forward_passes": 0,
+  "server_span_s": 156.57602299999996,
+  "wall_s": 156.62867245899997,
+  "weighted_seconds_per_question": 3.1349937971324637,
+  "weighted_questions_per_second": 0.3189798974768902,
+  "optimistic_prefix_tokens": 387,
+  "optimistic_linear_prefix_only_projected_hours": 12.892343064582498,
+  "all_short_at_measured_rate_hours": 13.27860546527769
+}

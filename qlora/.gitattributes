@@ -1,0 +1,4 @@
+# The artifact manifest hashes the original bytes, including line endings.
+*.ipynb -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+llama.cpp-MIT.md -text whitespace=cr-at-eol

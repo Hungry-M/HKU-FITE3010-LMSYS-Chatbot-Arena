@@ -1,0 +1,27 @@
+{
+  "rows_reencoded": 413,
+  "archived_input_token_counts_match": true,
+  "same_retained_turns": {
+    "rows": 401,
+    "reference": 1.0374354617245103,
+    "candidate": 1.0465858283961027,
+    "delta": 0.009150366671592353,
+    "delta_ci95": [
+      -0.002403281319073641,
+      0.020100268421719712
+    ]
+  },
+  "more_turns_at_1152": {
+    "rows": 12,
+    "reference": 0.9783936518860744,
+    "candidate": 0.8613989525020873,
+    "delta": -0.11699469938398725,
+    "delta_ci95": [
+      -0.19104568359833948,
+      -0.053317502758914136
+    ]
+  },
+  "fewer_turns_at_1152": {
+    "rows": 0
+  }
+}

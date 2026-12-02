@@ -1,0 +1,47 @@
+{
+  "adapter_sha256": "86e09b9b716c1b7d4a1dafe92ee88ca533245196288de648fbc878ccfd8200a6",
+  "panel_sha256": "4e079ca8f57bf603fa667967350e7ea55fda15beeb9540b034743a3a7a599db2",
+  "infer_py_sha256": "84cbeded65a254fbdf0d5e62b1c74035bde2bb9a4c3b4ca9b705520a2b996243",
+  "predictions_sha256": "5520ef72e757f82f15a067bb4ca68c0286e6c8558116166efa11824f208c5637",
+  "rows": 1536,
+  "workers_seconds": 1938.119298428,
+  "wall_seconds": 2207.391494089,
+  "copy_seconds": 106.84274052299997,
+  "ranks": [
+    {
+      "rank": 0,
+      "rows": 768,
+      "load_seconds": 69.36973778599997,
+      "encode_seconds": 62.055405199999996,
+      "forward_and_write_seconds": 1741.9167328520002,
+      "peak_reserved_bytes": 11999903744,
+      "successful_batches": 192,
+      "oom_splits": 0
+    },
+    {
+      "rank": 1,
+      "rows": 768,
+      "load_seconds": 69.3788211110001,
+      "encode_seconds": 68.49343159699993,
+      "forward_and_write_seconds": 1755.507576565,
+      "peak_reserved_bytes": 11999903744,
+      "successful_batches": 192,
+      "oom_splits": 0
+    }
+  ],
+  "worker_sha256": "86db77ebc672ba8ed68cb30313e02b997da28d184928f1826b1f2865bc5cdfd2",
+  "schedule": "near12288",
+  "tokens": 1280,
+  "notebook": "https://www.kaggle.com/code/hungrym/fite3010-qwen-r-distill-145309-wide-1280-t4",
+  "version": 1,
+  "fixed_seconds": 383.3904859270001,
+  "scalable_panel_seconds": 1824.0010081619998,
+  "projected_25000_seconds": 30190.906894813717,
+  "passes_nine_hours": true,
+  "panel_log_loss": 0.9721538967694315,
+  "farm_same_panel_log_loss": 0.9740898002034726,
+  "max_abs_probability_delta": 0.43755682930350304,
+  "delta_log_loss_vs_exact1536": -0.0019203057783307997,
+  "max_abs_probability_delta_vs_exact1536": 0.43737631663680077,
+  "throughput_gain_vs_exact1536": 0.20180542904464627
+}

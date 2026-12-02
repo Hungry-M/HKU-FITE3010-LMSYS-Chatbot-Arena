@@ -1,0 +1,468 @@
+{
+  "max_tokens": 2048,
+  "rows": 256,
+  "short_max_tokens": 768,
+  "bootstrap_seconds": 267.395769787,
+  "probe_sha256": "38539f507810a4dcaa44225a21d46ecf2f26b7a9092793335687128bc39e7a84",
+  "predictions_sha256": "5ddd53aa1e4c1c981ab812bb5d7072014b9f37147f3179dd45e9fda2c3106dd1",
+  "modes": {
+    "original": {
+      "rows_per_second": 1.4789923434614325,
+      "timed_seconds": 173.09082168799995,
+      "length_buckets": [
+        {
+          "rows": 64,
+          "seconds": 17.180641676999983,
+          "rows_per_second": 3.7251227982757995
+        },
+        {
+          "rows": 64,
+          "seconds": 27.397203743999967,
+          "rows_per_second": 2.336004819981532
+        },
+        {
+          "rows": 64,
+          "seconds": 48.02367745599997,
+          "rows_per_second": 1.332675950496248
+        },
+        {
+          "rows": 64,
+          "seconds": 80.48929881100003,
+          "rows_per_second": 0.7951367566299816
+        }
+      ],
+      "estimated_25000_plus_15pct_seconds": 19706.306408576056,
+      "max_abs_probability_drift": 0.0,
+      "p95_per_row_max_probability_drift": 0.0,
+      "argmax_changes": 0,
+      "rows_with_drift_over_0_001": 0,
+      "peak_allocated_bytes": 9766473728,
+      "peak_reserved_bytes": 10609491968
+    },
+    "shared": {
+      "rows_per_second": 1.4533808856199784,
+      "timed_seconds": 176.14102575100014,
+      "length_buckets": [
+        {
+          "rows": 64,
+          "seconds": 17.865258261999998,
+          "rows_per_second": 3.5823719456734717
+        },
+        {
+          "rows": 64,
+          "seconds": 30.69381123100004,
+          "rows_per_second": 2.0851108882614575
+        },
+        {
+          "rows": 64,
+          "seconds": 47.87398625100002,
+          "rows_per_second": 1.3368429289437567
+        },
+        {
+          "rows": 64,
+          "seconds": 79.70797000700009,
+          "rows_per_second": 0.8029309991758593
+        }
+      ],
+      "estimated_25000_plus_15pct_seconds": 20048.85862268252,
+      "max_abs_probability_drift": 0.0,
+      "p95_per_row_max_probability_drift": 0.0,
+      "argmax_changes": 0,
+      "rows_with_drift_over_0_001": 0,
+      "peak_allocated_bytes": 9766473728,
+      "peak_reserved_bytes": 10609491968
+    },
+    "shared_batch2": {
+      "rows_per_second": 1.5426922811219441,
+      "timed_seconds": 165.9436578069999,
+      "length_buckets": [
+        {
+          "rows": 64,
+          "seconds": 13.321444063999934,
+          "rows_per_second": 4.804283956943868
+        },
+        {
+          "rows": 64,
+          "seconds": 27.281262201999994,
+          "rows_per_second": 2.3459325131704554
+        },
+        {
+          "rows": 64,
+          "seconds": 45.47311572700005,
+          "rows_per_second": 1.4074250021535133
+        },
+        {
+          "rows": 64,
+          "seconds": 79.86783581399993,
+          "rows_per_second": 0.801323828894604
+        }
+      ],
+      "estimated_25000_plus_15pct_seconds": 18903.646402409056,
+      "max_abs_probability_drift": 0.0008941711104700767,
+      "p95_per_row_max_probability_drift": 0.0005044795064191171,
+      "argmax_changes": 0,
+      "rows_with_drift_over_0_001": 0,
+      "peak_allocated_bytes": 9765687296,
+      "peak_reserved_bytes": 10873733120
+    },
+    "shared_batch4": {
+      "rows_per_second": 1.5676798128076115,
+      "timed_seconds": 163.29865187300004,
+      "length_buckets": [
+        {
+          "rows": 64,
+          "seconds": 12.361328540000045,
+          "rows_per_second": 5.177437020050255
+        },
+        {
+          "rows": 64,
+          "seconds": 26.294054150999955,
+          "rows_per_second": 2.43401035201588
+        },
+        {
+          "rows": 64,
+          "seconds": 44.96655890300008,
+          "rows_per_second": 1.423279912035476
+        },
+        {
+          "rows": 64,
+          "seconds": 79.67671027899996,
+          "rows_per_second": 0.8032460147500367
+        }
+      ],
+      "estimated_25000_plus_15pct_seconds": 18606.599837555554,
+      "max_abs_probability_drift": 0.0009539627984090915,
+      "p95_per_row_max_probability_drift": 0.0004872714028406888,
+      "argmax_changes": 0,
+      "rows_with_drift_over_0_001": 0,
+      "peak_allocated_bytes": 9766473728,
+      "peak_reserved_bytes": 11574181888
+    }
+  },
+  "ranks": [
+    {
+      "rank": 0,
+      "gpu": "Tesla T4",
+      "model_ready_at": 453.069880135,
+      "modes": {
+        "original": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.14362318000002006,
+              "inference_seconds": 17.037018496999963,
+              "seconds": 17.180641676999983,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.3514397380000105,
+              "inference_seconds": 26.011799531000065,
+              "seconds": 26.363239269000076,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.5816185749999931,
+              "inference_seconds": 47.44205888099998,
+              "seconds": 48.02367745599997,
+              "short_rows": 21
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 1.306538741000054,
+              "inference_seconds": 74.49294473700002,
+              "seconds": 75.79948347800007,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9728150016,
+          "peak_reserved_bytes": 10462691328
+        },
+        "shared": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.08836212999995041,
+              "inference_seconds": 17.767375727000058,
+              "seconds": 17.85573785700001,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.22610848500005432,
+              "inference_seconds": 28.94094672999995,
+              "seconds": 29.167055215000005,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.34037301500006834,
+              "inference_seconds": 47.53361323599995,
+              "seconds": 47.87398625100002,
+              "short_rows": 21
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 0.7079461490000085,
+              "inference_seconds": 73.73707067399994,
+              "seconds": 74.44501682299995,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9728150016,
+          "peak_reserved_bytes": 10462691328
+        },
+        "shared_batch2": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.08992060100001709,
+              "inference_seconds": 11.995567179999966,
+              "seconds": 12.085487780999983,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.20470730299996376,
+              "inference_seconds": 25.37045995400001,
+              "seconds": 25.575167256999976,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.3406598069999518,
+              "inference_seconds": 44.86171532100002,
+              "seconds": 45.20237512799997,
+              "short_rows": 21
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 0.7179712950000976,
+              "inference_seconds": 73.46723345999999,
+              "seconds": 74.18520475500009,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9727691776,
+          "peak_reserved_bytes": 10452205568
+        },
+        "shared_batch4": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.09263022600009663,
+              "inference_seconds": 11.029964762999953,
+              "seconds": 11.12259498900005,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.2255222329999924,
+              "inference_seconds": 24.340616393000005,
+              "seconds": 24.566138625999997,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.3971770179999794,
+              "inference_seconds": 44.15960656700008,
+              "seconds": 44.55678358500006,
+              "short_rows": 21
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 0.7188500419999855,
+              "inference_seconds": 73.28531579599985,
+              "seconds": 74.00416583799984,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9726965248,
+          "peak_reserved_bytes": 11035213824
+        }
+      }
+    },
+    {
+      "rank": 1,
+      "gpu": "Tesla T4",
+      "model_ready_at": 453.069892848,
+      "modes": {
+        "original": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.16651529699998946,
+              "inference_seconds": 16.443093379999993,
+              "seconds": 16.609608676999983,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.34241914599999745,
+              "inference_seconds": 27.05478459799997,
+              "seconds": 27.397203743999967,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.6248495119999689,
+              "inference_seconds": 46.60999972600007,
+              "seconds": 47.23484923800004,
+              "short_rows": 18
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 1.8647493769999528,
+              "inference_seconds": 78.62454943400007,
+              "seconds": 80.48929881100003,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9766473728,
+          "peak_reserved_bytes": 10609491968
+        },
+        "shared": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.11449578600002042,
+              "inference_seconds": 17.750762475999977,
+              "seconds": 17.865258261999998,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.20516840400000547,
+              "inference_seconds": 30.488642827000035,
+              "seconds": 30.69381123100004,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.3443470869999601,
+              "inference_seconds": 47.409227784999985,
+              "seconds": 47.753574871999945,
+              "short_rows": 18
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 1.0656015530000786,
+              "inference_seconds": 78.642368454,
+              "seconds": 79.70797000700009,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9766473728,
+          "peak_reserved_bytes": 10609491968
+        },
+        "shared_batch2": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.11004572499996357,
+              "inference_seconds": 13.21139833899997,
+              "seconds": 13.321444063999934,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.2110370039999907,
+              "inference_seconds": 27.070225198000003,
+              "seconds": 27.281262201999994,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.3470915780000041,
+              "inference_seconds": 45.126024149000045,
+              "seconds": 45.47311572700005,
+              "short_rows": 18
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 1.066833124000027,
+              "inference_seconds": 78.8010026899999,
+              "seconds": 79.86783581399993,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9765687296,
+          "peak_reserved_bytes": 10873733120
+        },
+        "shared_batch4": {
+          "buckets": [
+            {
+              "bucket": 0,
+              "rows": 32,
+              "encoding_seconds": 0.10510667100004412,
+              "inference_seconds": 12.256221869,
+              "seconds": 12.361328540000045,
+              "short_rows": 32
+            },
+            {
+              "bucket": 1,
+              "rows": 32,
+              "encoding_seconds": 0.20436337600006027,
+              "inference_seconds": 26.089690774999895,
+              "seconds": 26.294054150999955,
+              "short_rows": 32
+            },
+            {
+              "bucket": 2,
+              "rows": 32,
+              "encoding_seconds": 0.36137766299998475,
+              "inference_seconds": 44.60518124000009,
+              "seconds": 44.96655890300008,
+              "short_rows": 18
+            },
+            {
+              "bucket": 3,
+              "rows": 32,
+              "encoding_seconds": 1.0455964989998847,
+              "inference_seconds": 78.63111378000008,
+              "seconds": 79.67671027899996,
+              "short_rows": 1
+            }
+          ],
+          "peak_allocated_bytes": 9766473728,
+          "peak_reserved_bytes": 11574181888
+        }
+      }
+    }
+  ],
+  "source_sha256": "e48deca99c6e8d8088ac323c3e1cebf28987acb4cd5360d8c857b76fcc32755b",
+  "adapter_sha256": {
+    "adapter_config.json": "9813ef79146467bf15e628714b60c14f5f9832728b819e91a5fed3933e9aabc4",
+    "adapter_model.safetensors": "fdad2861a42d531975a6ad8b72abaf9b48a241117655134dea3bfce5a3da257b"
+  },
+  "total_wall_seconds": 965.4904980659999
+}

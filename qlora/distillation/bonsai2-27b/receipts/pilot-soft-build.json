@@ -1,0 +1,10 @@
+{
+  "notebook_sha256": "0fbb4f7f4e04c31e4adedc89aca065fb1cb874b3c6f1c077f61587756a2a074d",
+  "original_sha256": "ab2907ba829b3a5653080ea868ad0990c6aed2564e2aa09964cc91f2fd25bac8",
+  "infer_py_sha256": "84cbeded65a254fbdf0d5e62b1c74035bde2bb9a4c3b4ca9b705520a2b996243",
+  "adapter_dataset": "hungrym/fite3010-qwen-r-distill-144344-sample-inputs",
+  "adapter_files": {
+    "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+    "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+  }
+}

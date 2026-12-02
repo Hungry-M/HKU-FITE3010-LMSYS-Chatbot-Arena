@@ -1,0 +1,147 @@
+{
+  "teacher": {
+    "farm_job": 143800,
+    "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+    "tokens": 1536,
+    "orders": "ab_ba_mean"
+  },
+  "student": {
+    "model": "empero-ai/Qwen3.8-9B-Distill",
+    "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "initial_adapter": {
+      "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+      "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+    },
+    "quantization": "NF4",
+    "compute_dtype": "fp16",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "training_tokens": 1024,
+    "acceptance": {
+      "tokens": 1536,
+      "orders": "ab_ba_mean",
+      "reference": {
+        "hard1536": "round2_hard",
+        "kd25_conditional": "round2_kd25"
+      },
+      "schedule": "near8192"
+    },
+    "microbatch_per_card": 1,
+    "effective_batch": 16,
+    "epochs": 1,
+    "steps_per_arm": 512,
+    "seed": 42,
+    "arms": {
+      "hard1536": {
+        "teacher_weight": 0.0,
+        "training_tokens": 1536
+      },
+      "kd25_conditional": {
+        "teacher_weight": 0.25,
+        "target": "conditional_winner",
+        "temperature": 1.0
+      }
+    },
+    "evaluation_adapters": {
+      "pilot_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+        "files": {
+          "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+          "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+        }
+      },
+      "pilot_kd50": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+        "files": {
+          "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+          "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+        }
+      },
+      "round2_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+        "files": {
+          "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+          "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+        }
+      },
+      "round2_kd25": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+        "files": {
+          "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+          "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+        }
+      }
+    },
+    "report_outcome_strata": true,
+    "paired_comparisons": [
+      [
+        "hard1536",
+        "round2_hard"
+      ],
+      [
+        "hard1536",
+        "pilot_hard"
+      ],
+      [
+        "kd25_conditional",
+        "round2_kd25"
+      ],
+      [
+        "kd25_conditional",
+        "round2_hard"
+      ],
+      [
+        "kd25_conditional",
+        "pilot_kd50"
+      ],
+      [
+        "kd25_conditional",
+        "pilot_hard"
+      ],
+      [
+        "kd25_conditional",
+        "hard1536"
+      ]
+    ]
+  },
+  "train_rows": 8192,
+  "train_sources": {
+    "official_f0_train": 4096,
+    "arena100k_train": 4096
+  },
+  "validation_rows": 2304,
+  "validation_sources": {
+    "official_eval": 1536,
+    "external_eval": 768
+  },
+  "sample_seed": 27143801,
+  "additional_teacher": {
+    "rows": 4096,
+    "input_sha256": "fd34a2a442828d13fba5d09694a0ea009c2e0266322a0e7a06c810a0ba8fe1ea",
+    "reused_job": 144343,
+    "reused_files": [
+      "reused-teacher/teacher-rank0.csv",
+      "reused-teacher/teacher-rank1.csv"
+    ]
+  },
+  "primary_comparison": {
+    "hard1536": "round2_hard",
+    "kd25_conditional": "round2_kd25"
+  },
+  "files": {
+    "teacher-input.csv": "da6055c2f72756143e8918a25620360e00cce7c3509beca48c96e6423a101acd",
+    "train-labels.csv": "11791afa9043ff32f5ba8e698e35a31b16ca5f8f44e840368574ac39fb8d21cc",
+    "reused-teacher/teacher-rank0.csv": "b8f40e59d8fe4873b76f8b95f28a4f12fdd49ddb502b157006e9eb22f0a72dad",
+    "reused-teacher/teacher-rank1.csv": "95682f705188a4aab9dd29c4e90d287e288c8fbf1efd001247d6e4c49d86796a",
+    "validation.csv": "c557b32662b39acce46e4c15f37651712577f2bdb88c160b8839db31e94f08d9"
+  }
+}

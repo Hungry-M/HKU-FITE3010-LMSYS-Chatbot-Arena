@@ -1,0 +1,199 @@
+{
+  "submission": {
+    "ref": "59081277",
+    "description": "FITE3010 Gemma 25 Qwen R 75 single-order balanced calibrated v1",
+    "notebook": "https://www.kaggle.com/code/hungrym/fite3010-gemma-qwen-r-25-75-balanced-late",
+    "version": 1,
+    "recorded_at": "2026-11-29T10:53:09.828328+08:00"
+  },
+  "build": {
+    "source_sha256": "343bd87a4bbcaa60efee80fafbaf1c2590c18291b9361ef354839748c5ee7724",
+    "notebook_sha256": "d5c415136371b37cd17ecfcffc867a0b29757d561f59ba241e2d1a2930323938",
+    "source_preflight_sha256": "8ee27f38e442f808e3775b5d2ce7598073d1f8bfe28eaa72ec521bb6e2b2446d",
+    "calibration_sha256": "50a3b01d7744068fc13617839fd90e7a0782e1ebc9bea6023f083041a12b5cc4",
+    "validation_rows": 1024,
+    "validation_log_loss": 0.9575605281200443,
+    "answer_orders_per_model": 1
+  },
+  "frozen_calibration": {
+    "ridge": 5.0,
+    "coefficients": {
+      "gemma": [
+        [
+          -0.010432268322908595,
+          -0.026318061860215552
+        ],
+        [
+          -0.04618795327419069,
+          0.005370049975069707
+        ],
+        [
+          -0.024636189798650763,
+          -0.031215044733742616
+        ]
+      ],
+      "qwen": [
+        [
+          0.02462581311670453,
+          -0.02978656077865208
+        ],
+        [
+          -0.050528614897359415,
+          0.018586921247281216
+        ],
+        [
+          -0.045308577278054936,
+          -0.04232877101164626
+        ]
+      ]
+    },
+    "fit_rows": 1024,
+    "fit_prompt_groups": 1024,
+    "reference_sha256": "ad5410c77b1e099e8599be5d51d6c2c49ee91c72fe834605639bfff31ac44bea",
+    "full_external_rows": 1024,
+    "full_external_log_loss": 0.9575605281200443,
+    "external_overlap_prompt_groups": 0,
+    "external_overlap_rows": 0
+  },
+  "replay": {
+    "fit_rows": 512,
+    "fit_prompt_groups": 512,
+    "fit_ties": 173,
+    "confirm_rows": 512,
+    "confirm_prompt_groups": 512,
+    "fit_confirmation_overlap_prompt_groups": 0,
+    "frozen_f0_overlap_prompt_groups": 0,
+    "salt": "fite3010:25-75:probability-audit:v1:",
+    "slope_bounds": [
+      0.05,
+      5.0
+    ],
+    "ridge": 5.0,
+    "bootstrap": {
+      "seed": 6127,
+      "replicates": 2048,
+      "unit": "normalized Prompt"
+    },
+    "manifest_sha256": "12fd4ca26a1242084ea816006421307829d5cecadd76fbcb93710a56746b64b4",
+    "script_sha256": "42475ffb692f47e88a0240afc81f356ef227e0812567f0c0406a6b377346262a",
+    "parameters": {
+      "tie_only": {
+        "rows": 512,
+        "bias": 0.11754163098486597,
+        "slope": 0.9612600600185114
+      },
+      "conditional_ab_only": {
+        "rows": 339,
+        "bias": -0.057578834818086726,
+        "slope": 1.082919859578692
+      }
+    },
+    "confirmation": {
+      "current": {
+        "all": {
+          "rows": 512,
+          "prompt_groups": 512,
+          "reference": 0.9584910957023165,
+          "candidate": 0.9584910957023165,
+          "delta": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "true_tie": {
+          "rows": 179,
+          "prompt_groups": 179,
+          "reference": 1.056370625957039,
+          "candidate": 1.056370625957039,
+          "delta": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "true_winner": {
+          "rows": 333,
+          "prompt_groups": 333,
+          "reference": 0.9058771740338619,
+          "candidate": 0.9058771740338619,
+          "delta": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "tie_only": {
+        "all": {
+          "rows": 512,
+          "prompt_groups": 512,
+          "reference": 0.9584910957023165,
+          "candidate": 0.955603871877198,
+          "delta": -0.00288722382511863,
+          "delta_ci95": [
+            -0.008916070827260718,
+            0.002542168357082393
+          ]
+        },
+        "true_tie": {
+          "rows": 179,
+          "prompt_groups": 179,
+          "reference": 1.056370625957039,
+          "candidate": 0.9678066718954376,
+          "delta": -0.08856395406160142,
+          "delta_ci95": [
+            -0.09359130152923359,
+            -0.08333901884207637
+          ]
+        },
+        "true_winner": {
+          "rows": 333,
+          "prompt_groups": 333,
+          "reference": 0.9058771740338619,
+          "candidate": 0.9490444088043304,
+          "delta": 0.04316723477046823,
+          "delta_ci95": [
+            0.04207690604171455,
+            0.04425261478475166
+          ]
+        }
+      },
+      "conditional_ab_only": {
+        "all": {
+          "rows": 512,
+          "prompt_groups": 512,
+          "reference": 0.9584910957023165,
+          "candidate": 0.9610574928246998,
+          "delta": 0.002566397122383229,
+          "delta_ci95": [
+            -0.0006226937300300515,
+            0.005781467957082949
+          ]
+        },
+        "true_tie": {
+          "rows": 179,
+          "prompt_groups": 179,
+          "reference": 1.056370625957039,
+          "candidate": 1.056370625957039,
+          "delta": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "true_winner": {
+          "rows": 333,
+          "prompt_groups": 333,
+          "reference": 0.9058771740338619,
+          "candidate": 0.9098231059457546,
+          "delta": 0.003945931911892532,
+          "delta_ci95": [
+            -0.0011490667460787893,
+            0.009315178666634071
+          ]
+        }
+      }
+    }
+  }
+}

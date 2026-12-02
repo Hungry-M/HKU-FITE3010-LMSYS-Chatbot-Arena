@@ -1,0 +1,29 @@
+{
+  "adapter_sha256": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90",
+  "setup_seconds": 222.63895820100004,
+  "worker_load_seconds": 65.454694276,
+  "fixed_seconds": 314.5130049039999,
+  "schedule": "near12288",
+  "extra_reserve_seconds": 120,
+  "results": {
+    "official_eval": {
+      "log_loss": 0.9019178298146188,
+      "delta_vs_farm_hard": 1.9915269634518395e-05,
+      "max_abs_probability_delta_vs_farm": 0.0028370072602523777,
+      "panel_seconds": 927.746000087,
+      "projected_25000_seconds": 23084.56183515302,
+      "peak_reserved_gib": 12.21484375,
+      "oom_retries": 0
+    },
+    "external_eval": {
+      "log_loss": 0.9713208538421466,
+      "delta_vs_farm_hard": 1.4927988271851156e-05,
+      "max_abs_probability_delta_vs_farm": 0.0024292045716129973,
+      "panel_seconds": 1344.574999896,
+      "projected_25000_seconds": 33261.05108830244,
+      "peak_reserved_gib": 12.21484375,
+      "oom_retries": 0
+    }
+  },
+  "passes_nine_hours": false
+}

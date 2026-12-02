@@ -1,0 +1,30 @@
+{
+  "notebook_filename": "fite3010-qwen-r-4acfef26af-late-1536-tta.ipynb",
+  "notebook_sha256": "ab2907ba829b3a5653080ea868ad0990c6aed2564e2aa09964cc91f2fd25bac8",
+  "infer_py_sha256": "84cbeded65a254fbdf0d5e62b1c74035bde2bb9a4c3b4ca9b705520a2b996243",
+  "base_revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+  "adapter_sha256": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+  "accelerator": "nvidiaTeslaT4",
+  "internet_enabled": false,
+  "attachment_data_sources": [
+    {
+      "sourceType": "competition",
+      "sourceId": 66631
+    },
+    {
+      "sourceType": "datasetVersion",
+      "sourceId": 22793593
+    },
+    {
+      "sourceType": "kernelVersion",
+      "sourceId": 371357050
+    },
+    {
+      "sourceType": "kernelVersion",
+      "sourceId": 371357068
+    }
+  ],
+  "exported_sample_rows": 3,
+  "exported_scoring_cell_wall_seconds": 2283.40892,
+  "embedded_source_sha256": "ac2af34755301c5b955af6547fbfb67d8d2c5e2d3f7444ccbc09430c2cb0770f"
+}

@@ -1,0 +1,66 @@
+{
+  "teacher": {
+    "farm_job": 143800,
+    "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+    "tokens": 1536,
+    "orders": "ab_ba_mean"
+  },
+  "student": {
+    "model": "empero-ai/Qwen3.8-9B-Distill",
+    "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "initial_adapter": {
+      "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+      "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+    },
+    "quantization": "NF4",
+    "compute_dtype": "fp16",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "training_tokens": 1024,
+    "acceptance": {
+      "tokens": 1536,
+      "orders": "ab_ba_mean",
+      "reference": "baseline",
+      "schedule": "near8192"
+    },
+    "microbatch_per_card": 1,
+    "effective_batch": 16,
+    "epochs": 1,
+    "steps_per_arm": 256,
+    "seed": 42,
+    "arms": {
+      "hard": {
+        "teacher_weight": 0.0
+      },
+      "kd": {
+        "teacher_weight": 0.5,
+        "temperature": 1.0
+      }
+    }
+  },
+  "train_rows": 4096,
+  "train_sources": {
+    "official_f0_train": 2048,
+    "arena100k_train": 2048
+  },
+  "validation_rows": 2048,
+  "validation_sources": {
+    "official_eval": 1024,
+    "external_eval": 1024
+  },
+  "sample_seed": 143800,
+  "files": {
+    "teacher-input.csv": "16dfa31000067a7feba0f6add7e7b7f7219e99760ee48ad5bebb85a50c1ec30c",
+    "train-labels.csv": "5172fe70d62c29a909612609f2adbf71c5c042a61965153e4b56858a5af52ea5",
+    "validation.csv": "772d6f645541f40a1a71bb2f0112ca253a08b93a2e7b07e22a89c9d44f9aa1c1"
+  }
+}

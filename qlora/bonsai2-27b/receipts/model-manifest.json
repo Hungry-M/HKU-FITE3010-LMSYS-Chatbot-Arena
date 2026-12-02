@@ -1,0 +1,21 @@
+{
+  "farm_job": 143800,
+  "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+  "adapter_parameters": 100154371,
+  "train_max_tokens": 1024,
+  "eval_max_tokens": 1536,
+  "rank": 16,
+  "alpha": 32,
+  "class_order": [
+    "A",
+    "B",
+    "tie"
+  ],
+  "base": {
+    "model": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+    "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+    "file": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+    "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
+    "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/839bd57023c1558945afea70a74fa83c054f35f9/Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+  }
+}

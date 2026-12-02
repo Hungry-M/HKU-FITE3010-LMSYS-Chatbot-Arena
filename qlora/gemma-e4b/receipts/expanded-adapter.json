@@ -1,0 +1,16 @@
+{
+  "max_tokens": 2048,
+  "probe_rows": 256,
+  "length_cutoffs_chars": [
+    1243.0,
+    2431.0,
+    3957.5
+  ],
+  "probe_sha256": "38539f507810a4dcaa44225a21d46ecf2f26b7a9092793335687128bc39e7a84",
+  "source_ids_sha256": "0a88b1b4a076e859394dfe21670754c65c7e17016fd7aafa8f4c838c51bfdadb",
+  "adapter_hashes": {
+    "adapter_config.json": "9813ef79146467bf15e628714b60c14f5f9832728b819e91a5fed3933e9aabc4",
+    "adapter_model.safetensors": "fdad2861a42d531975a6ad8b72abaf9b48a241117655134dea3bfce5a3da257b"
+  },
+  "dataset": "hungrym/fite3010-gemma4-expanded2048-inputs"
+}
