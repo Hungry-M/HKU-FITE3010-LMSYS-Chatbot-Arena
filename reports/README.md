@@ -3,6 +3,9 @@
 This directory stores the two-page report source, final PDF, figures, and
 leaderboard evidence.
 
+The [PE reproducibility index](pe_reproducibility.md) records the scored
+Notebook, prompts, data splits, pinned model IDs and related training runs.
+
 The `route/fusion` branch delivers ML + PE and evaluates the four-way blend. The `route/qlora` branch owns the Gemma + Qwen R 25:75 dual-QLoRA delivery, inference optimization, and distillation. Fusion uses the frozen dual probabilities as the four-way reference.
 
 - [ML＋PE 交付与总结](ml-pe-delivery.md)

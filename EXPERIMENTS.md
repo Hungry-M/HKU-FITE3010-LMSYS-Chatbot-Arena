@@ -3,6 +3,28 @@
 This file is the compact index of meaningful experiments. Large outputs and
 model weights belong in ignored artifact directories, not in Git.
 
+## Prompt-judging study
+
+The scored PE configuration and its exact prompts are indexed in
+[PE reproducibility](reports/pe_reproducibility.md). Submission `58939834` is
+the zero-shot Gemma 12B direct-readout Notebook with supervised calibration
+and scored 1.01479 Public / 1.08421 Private. The index also records the
+separate Qwen R, Bonsai and distillation training runs.
+
+The [prompt engineering report](reports/prompt_engineering.md) covers GPT V0/V1,
+the offline Gemma 12B, Qwen 9B, and DeepSeek 8B runs, and the fixed ML+PE and
+FT+PE blends. It includes the November 21 readout comparison, aggregate metrics,
+runtime configuration, and a scorer for aligned development predictions.
+
+On 2026-11-25 the PE route confirmed tie-only calibration on 512 grouped F2
+development questions sampled from the locked LMSYS split (source SHA-256
+`0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2`). The
+private offline Kaggle Notebook used Gemma 12B V1 and seed 42. One T4 took
+2:09:23. On identical predictions the frozen original and tie-only calibrators
+scored 1.02507 and 1.00386 weighted development Log Loss. The paired difference
+was −0.02121 [−0.03025, −0.01235]. The latter is the earlier research baseline.
+See the [F2 report and reproduction command](reports/prompt_engineering.md#independent-f2-confirmation-of-tie-only-calibration).
+
 ## Rules
 
 - Add an entry before interpreting a leaderboard score.

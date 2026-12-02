@@ -1,0 +1,86 @@
+{
+  "competition": "lmsys-chatbot-arena",
+  "slug": "fite3010-gemma-12b-direct-pe-late-submission",
+  "notebook_version": 1,
+  "source_sha256": "64f3fc02856fcd663faeec0bbd8395dc6b80bcde74a45904e30f3ed9b930c78f",
+  "calibration": {
+    "floor": 0.01,
+    "inverse_temperature": 0.4181242626833224,
+    "tie_slope": 0.34625776721337814,
+    "tie_intercept": -0.7027744693731431
+  },
+  "runtime_seconds_limit": 32400,
+  "qualified_notebook_sha256": "fd7aee3b028987b256d241f8d6323801169cdf36b26c97e388726792d3cfdd51",
+  "quality_replay_sha256": "4234ab048e9b777c75d6c512d0533d83ca00f45b9076469719062d985bce0550",
+  "notebook_file": "notebooks/submit_gemma12_direct_pe.ipynb",
+  "notebook_sha256": "eb7851a8868a82ea52dbdd2e427aa978f19bc98b115357016d1efd2981007195",
+  "prompt_file": "prompts/gemma12b-direct-v1.txt",
+  "prompt_sha256": "291705ffd7992e327650311f0cf7d3f806f56a8a0696ad48a63d26c025504d00",
+  "assets": [
+    {
+      "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+      "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+      "file": "gemma-4-12b-it-qat-q4_0.gguf",
+      "bytes": 6975879296,
+      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+      "name": "gemma-4-12b-it-qat-q4_0.gguf",
+      "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf"
+    },
+    {
+      "name": "llama-b12375-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12375/llama-b12375-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "bytes": 199478619,
+      "sha256": "36ad425cb846ec831ec48b7789b032e43e6df931f95eed7fcbd7fabdbd521225"
+    },
+    {
+      "name": "cudart-llama-b12375-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12375/cudart-llama-b12375-bin-ubuntu-cuda-12.8-x64.tar.gz",
+      "bytes": 594371089,
+      "sha256": "85e106462d96a5506383a3833c607607196669e65c736964dcb4c76e84e6db67"
+    }
+  ],
+  "seed": 42,
+  "slots_per_t4": 4,
+  "context_per_slot": 16384,
+  "fallback": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "order": "original_ab",
+  "scores": {
+    "ref": "58939834",
+    "status": "COMPLETE",
+    "public_score": "1.01479",
+    "private_score": "1.08421",
+    "verified_at": "2026-11-27T00:06:23.865170+08:00"
+  },
+  "offline_validation": {
+    "source_sha256": "64f3fc02856fcd663faeec0bbd8395dc6b80bcde74a45904e30f3ed9b930c78f",
+    "submission_sha256": "05d818e5cb9f37845ea746cdfc988b7f3df951d14edb811b4cb084b8298c972d",
+    "rows": 3,
+    "test_sha256": "4d6a47208951532a0b6bf862a75531806270f4782afc342125fd399682d09957",
+    "controls_passed": 6,
+    "valid": 3,
+    "gpu_names": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "device_rows": [
+      2,
+      1
+    ],
+    "fallbacks": {},
+    "calibration": {
+      "floor": 0.01,
+      "inverse_temperature": 0.4181242626833224,
+      "tie_slope": 0.34625776721337814,
+      "tie_intercept": -0.7027744693731431
+    },
+    "peak_gpu_mib": [
+      9877,
+      9877
+    ],
+    "runtime_seconds": 194.98385969400002
+  }
+}
