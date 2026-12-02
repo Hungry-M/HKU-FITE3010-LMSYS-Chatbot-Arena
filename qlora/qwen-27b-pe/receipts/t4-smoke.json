@@ -1,0 +1,60 @@
+{
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "cold_start_s": 76.966156829,
+  "passed_controls": {
+    "native_json": false,
+    "direct_logits": true
+  },
+  "bins": {
+    "long": {
+      "n": 8,
+      "seconds": 41.414955723999924,
+      "valid": 8,
+      "reasoning_visible": 0,
+      "failure_counts": {},
+      "judge_per_second": 0.19316693354241612,
+      "median_request_s": 17.92502168349995
+    },
+    "tail": {
+      "n": 8,
+      "seconds": 75.65710609199994,
+      "valid": 8,
+      "reasoning_visible": 0,
+      "failure_counts": {},
+      "judge_per_second": 0.10574023265272538,
+      "median_request_s": 29.21056782550005
+    },
+    "short": {
+      "n": 8,
+      "seconds": 15.296953495999901,
+      "valid": 8,
+      "reasoning_visible": 0,
+      "failure_counts": {},
+      "judge_per_second": 0.5229799516676292,
+      "median_request_s": 7.526299559999984
+    },
+    "medium": {
+      "n": 8,
+      "seconds": 24.255344685999944,
+      "valid": 8,
+      "reasoning_visible": 0,
+      "failure_counts": {},
+      "judge_per_second": 0.32982421415011093,
+      "median_request_s": 12.125787845499985
+    }
+  },
+  "chosen_route": "direct_logits",
+  "input_layout": "full text with turn markers",
+  "eval_s": 156.62867245899997,
+  "total_s_including_asset_checks": 539.566940747,
+  "smoke_csv_write_s": 0.00046073600003637694,
+  "peak_gpu_mib": [
+    11343,
+    11995
+  ],
+  "min_host_available_mib": 20812,
+  "projected_25k_h_under_f0_length_mix": 21.877161999055446
+}

@@ -1,0 +1,235 @@
+{
+  "notebook_sha256": "835cc48e06c6c8c3c025a41d5ae17782ecfcb2d14e622dd4dca8960f21832563",
+  "source_sha256": "9936dfa14721c6c8d58f45060d4afc22f1053a3580f1537fab0ab6b8bfb778a0",
+  "panel_sha256": "94ce230e55ab62bcbee035a05601877142835119e6fea9f4eef9c513958319bc",
+  "external_sha256": "4bbe17358715eff68ff5a77385d8448ee45009f07bb22afb8f385ff99e60287d",
+  "evaluation_rows": 2048,
+  "train_rows": 8192,
+  "epochs": 1,
+  "expected_updates": 512,
+  "single_only": true,
+  "train_target_sha256": "3030f3c75d5445571cd530632b7b8e248daed2a9a599c2567d9798dcb4de8ae5",
+  "arm_weights": {
+    "soft": 0.5
+  },
+  "eval_input_sha256": "d4250b82d38420fc02123008632329bc9c627fc7f04c9cd7f520a55e6ee37bbe",
+  "farm_supervision_sha256": "0450349dccdb79c37d4fc708d4f313c14793ee80b717907863d6eeef6ce0ef97",
+  "files": {
+    "soft/adapter/adapter_config.json": "1ab27d4ab769d2104fc47e18396ee1846a4d94fe16bc1449f7b0ab7f91752256",
+    "soft/adapter/adapter_model.safetensors": "7a5115e15838e6be20337d1c9708ffc78b72becabbbe9c43ea1334e22f4581de",
+    "soft/primary-rank0.csv": "dbd0ff53a26503c8fee2235324ed1927449f2e03f34d5d7b20e0cd8cebe5e503",
+    "soft/primary-rank1.csv": "7ceed748c5e48fc7d50e198ca95eaa8bb01b8271880b2bc2b02026fd3a3853c1"
+  },
+  "arms": {
+    "soft": [
+      {
+        "arm": "soft",
+        "rank": 0,
+        "soft_weight": 0.5,
+        "rows": 8192,
+        "epochs": 1,
+        "training_examples": 8192,
+        "batch_size": 16,
+        "updates": 512,
+        "load_seconds": 13.020833631046116,
+        "training_seconds": 10295.676348736044,
+        "evaluation_rows": 1024,
+        "training_peak_reserved_bytes": 7667187712,
+        "mean_local_loss": 0.8993070324067958,
+        "settings": {
+          "learning_rate": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "initial_loss_scale": 1.0
+        },
+        "seeds": {
+          "torch": 42,
+          "order": 42,
+          "swap": 43
+        },
+        "trainable": {
+          "head": 12291,
+          "lora": 36962304
+        },
+        "evaluation": {
+          "primary": {
+            "rows": 1024,
+            "sequences": 1024,
+            "finished_sequences": 1024,
+            "cut_short": false,
+            "forward_wall_seconds": 384.6141141199041,
+            "peak_reserved_bytes": 9833545728,
+            "padded_tokens": 906133,
+            "oom_retries": 0,
+            "batches": 150,
+            "batch_count_and_seconds_by_shape": {
+              "1536x5": [
+                39,
+                118.64788238028996
+              ],
+              "1408x5": [
+                4,
+                11.684674347285181
+              ],
+              "1408x6": [
+                7,
+                23.12052762811072
+              ],
+              "1280x6": [
+                10,
+                30.93816511402838
+              ],
+              "1280x7": [
+                2,
+                6.712460193783045
+              ],
+              "1152x7": [
+                11,
+                34.84830403374508
+              ],
+              "1024x8": [
+                11,
+                35.317587692989036
+              ],
+              "896x8": [
+                13,
+                36.65777140669525
+              ],
+              "768x8": [
+                10,
+                24.35940427519381
+              ],
+              "640x8": [
+                9,
+                18.580899400869384
+              ],
+              "512x8": [
+                13,
+                21.666271219030023
+              ],
+              "384x8": [
+                10,
+                12.946385777089745
+              ],
+              "256x8": [
+                8,
+                7.212402026401833
+              ],
+              "128x8": [
+                3,
+                1.9134871689602733
+              ]
+            }
+          }
+        }
+      },
+      {
+        "arm": "soft",
+        "rank": 1,
+        "soft_weight": 0.5,
+        "rows": 8192,
+        "epochs": 1,
+        "training_examples": 8192,
+        "batch_size": 16,
+        "updates": 512,
+        "load_seconds": 13.018306221114472,
+        "training_seconds": 10295.73249792005,
+        "evaluation_rows": 1024,
+        "training_peak_reserved_bytes": 7698644992,
+        "mean_local_loss": 0.9004908396163955,
+        "settings": {
+          "learning_rate": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "initial_loss_scale": 1.0
+        },
+        "seeds": {
+          "torch": 42,
+          "order": 42,
+          "swap": 43
+        },
+        "trainable": {
+          "head": 12291,
+          "lora": 36962304
+        },
+        "evaluation": {
+          "primary": {
+            "rows": 1024,
+            "sequences": 1024,
+            "finished_sequences": 1024,
+            "cut_short": false,
+            "forward_wall_seconds": 391.7842940760311,
+            "peak_reserved_bytes": 10322182144,
+            "padded_tokens": 920879,
+            "oom_retries": 0,
+            "batches": 151,
+            "batch_count_and_seconds_by_shape": {
+              "1536x5": [
+                37,
+                112.45363950706087
+              ],
+              "1408x5": [
+                6,
+                17.60334677877836
+              ],
+              "1408x6": [
+                7,
+                23.24981844588183
+              ],
+              "1280x6": [
+                10,
+                31.01325103570707
+              ],
+              "1280x7": [
+                3,
+                10.106466606026515
+              ],
+              "1152x7": [
+                13,
+                41.36519678798504
+              ],
+              "1024x8": [
+                11,
+                35.55395662295632
+              ],
+              "896x8": [
+                11,
+                31.325454456033185
+              ],
+              "768x8": [
+                12,
+                29.628135095117614
+              ],
+              "640x8": [
+                11,
+                22.565108777955174
+              ],
+              "512x8": [
+                9,
+                15.040882942499593
+              ],
+              "384x8": [
+                10,
+                12.868509599007666
+              ],
+              "256x8": [
+                8,
+                7.313820542534813
+              ],
+              "128x8": [
+                2,
+                1.252366001950577
+              ],
+              "128x3": [
+                1,
+                0.43628073297441006
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "backend": "hku-farm-dual-3090",
+  "wall_seconds": 10912.259105286794
+}

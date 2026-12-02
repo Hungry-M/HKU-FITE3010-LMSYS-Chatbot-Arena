@@ -1,0 +1,687 @@
+{
+  "qlora/bonsai2-27b/notebooks/fite3010-bonsai-2-27b-dynamic-ptq-preflight.ipynb": {
+    "bytes": 67185,
+    "kind": "notebook",
+    "sha256": "d0c55c2aecf1143cdb0b34e335f4fb53d0118f721039f44032c4e17b37625a28"
+  },
+  "qlora/bonsai2-27b/notebooks/fite3010-bonsai-2-27b-prism-pq2-t4.ipynb": {
+    "bytes": 295813,
+    "kind": "benchmark_template",
+    "sha256": "6053c69e5ea500c8de7e0140c60bfafd4ee2fbf251ee201fb2aee8707aae63df"
+  },
+  "qlora/bonsai2-27b/notebooks/fite3010-bonsai-2-27b-prism-single-t4.ipynb": {
+    "bytes": 292572,
+    "kind": "benchmark_template",
+    "sha256": "1cf7cbbe87e941090272471a4da0a11149675992449e87ff597a28ff80800596"
+  },
+  "qlora/bonsai2-27b/notebooks/fite3010-bonsai2-27b-pinned-base.ipynb": {
+    "bytes": 3167,
+    "kind": "notebook",
+    "sha256": "8ff25e6f2f88aafb43a2f00bbfaca74a76b483ae53118a0e5c18599e0e264b02"
+  },
+  "qlora/bonsai2-27b/notebooks/llama.cpp-MIT.md": {
+    "bytes": 1099,
+    "kind": "upstream_license",
+    "sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285"
+  },
+  "qlora/bonsai2-27b/receipts/dynamic-t4.json": {
+    "bytes": 3609,
+    "kind": "receipt",
+    "sha256": "ad94cd07acd092acb1bae31eaee121b4801f632254fe6dd09f49c18822e01b23"
+  },
+  "qlora/bonsai2-27b/receipts/model-manifest.json": {
+    "bytes": 695,
+    "kind": "receipt",
+    "sha256": "4ae33356d4fc4a902f030486e4604defe4e61255efab7408d552291dc5e96259"
+  },
+  "qlora/bonsai2-27b/receipts/native-farm.json": {
+    "bytes": 2575,
+    "kind": "receipt",
+    "sha256": "495713d0fa95eaf3598addd9c9fec12911abbe7bb904d6b3ce69872e80d2838b"
+  },
+  "qlora/bonsai2-27b/receipts/native-t4.json": {
+    "bytes": 1651,
+    "kind": "receipt",
+    "sha256": "db224ad8c8705dba478bf665ca906f4acfda139bdb30f58d156c421af33442b9"
+  },
+  "qlora/bonsai2-27b/receipts/teacher-release.json": {
+    "bytes": 922,
+    "kind": "receipt",
+    "sha256": "a600b36a5e1edc055f96ff70153de708678353b560373a700c0c10ea37218960"
+  },
+  "qlora/bonsai2-27b/receipts/teacher-stage-A.json": {
+    "bytes": 1550,
+    "kind": "receipt",
+    "sha256": "c1bdb917a131da36032d3f2b96e692b6d0287932bf594812822d7d2a9bad2c99"
+  },
+  "qlora/bonsai2-27b/receipts/teacher-stage-B.json": {
+    "bytes": 1614,
+    "kind": "receipt",
+    "sha256": "e4457741f87b965a7670bc92ee66a68e40582ee07880a54f894e9c31788a7702"
+  },
+  "qlora/bonsai2-27b/receipts/teacher-stage-C.json": {
+    "bytes": 1609,
+    "kind": "receipt",
+    "sha256": "9dfa4484128d620460be305344a88da5535f5a352a8f99bafc0be1d9d68fee06"
+  },
+  "qlora/bonsai2-27b/receipts/teacher-training-and-evaluation.json": {
+    "bytes": 8495,
+    "kind": "receipt",
+    "sha256": "759b0b294602fb88ca9b59b400ff1d054a4b6042a79be271aca77a1db31d9c4b"
+  },
+  "qlora/bonsai2-27b/source/competition_worker.py": {
+    "bytes": 3073,
+    "kind": "source",
+    "sha256": "f8014ab1ed363d904f5e7ccec921f82817eadac7bf1a73935786f0b3182e154f"
+  },
+  "qlora/bonsai2-27b/source/formal_train.py": {
+    "bytes": 17260,
+    "kind": "source",
+    "sha256": "39dc3c296a01eb738c6a35ab73a2942258afa72955ab6441296c05896455ad2d"
+  },
+  "qlora/bonsai2-27b/source/native_classifier.cpp": {
+    "bytes": 7644,
+    "kind": "source",
+    "sha256": "8415e0a7d6f4bdf28d76a3ff079757479f491aab33d704ee35bdbe37115f2dde"
+  },
+  "qlora/bonsai2-27b/source/native_export.py": {
+    "bytes": 5023,
+    "kind": "source",
+    "sha256": "0adfa9ac0fbb302649e702f9fb583b8473040d532dd7a853fe1a02b1518d6831"
+  },
+  "qlora/bonsai2-27b/source/native_worker.py": {
+    "bytes": 7288,
+    "kind": "source",
+    "sha256": "c53380f064c23e2e3cf0a4cf41b2d9211df33adbf0d01faa1cd2ed74ee2c965d"
+  },
+  "qlora/bonsai2-27b/source/packed_model.py": {
+    "bytes": 14685,
+    "kind": "source",
+    "sha256": "839273a88998ae8fbfa36fac6e14d81fc46c72a878510518fa3fa9ffc7ace741"
+  },
+  "qlora/bonsai2-27b/source/probe_ptq.py": {
+    "bytes": 6576,
+    "kind": "source",
+    "sha256": "3d3fe5cda0df3e05dc878fcb172249520e38fe087a0880a41efce1deca81004e"
+  },
+  "qlora/bonsai2-27b/source/probe_worker.py": {
+    "bytes": 12807,
+    "kind": "source",
+    "sha256": "3267c87d2faa19638d15c1eae91297065641526c68f22bf9d9a0f1839e7eee04"
+  },
+  "qlora/distillation/bonsai2-27b/notebooks/fite3010-qwen-r-distill-144344-exact-late.ipynb": {
+    "bytes": 96801,
+    "kind": "notebook",
+    "sha256": "0fbb4f7f4e04c31e4adedc89aca065fb1cb874b3c6f1c077f61587756a2a074d"
+  },
+  "qlora/distillation/bonsai2-27b/notebooks/fite3010-qwen-r-distill-145309-wide-1280-late.ipynb": {
+    "bytes": 103320,
+    "kind": "notebook",
+    "sha256": "ff9dd5706a80ec960f8ff04f27d0003a795ff5d9a35436b0c07533c726c92e03"
+  },
+  "qlora/distillation/bonsai2-27b/notebooks/fite3010-qwen-r-distill-145309-wide-1280-t4.ipynb": {
+    "bytes": 109982,
+    "kind": "notebook",
+    "sha256": "b6dccc42cfdd145830ea9e2a94b90d9533524e3a4c82d5f7c8b7793999c12b83"
+  },
+  "qlora/distillation/bonsai2-27b/notebooks/fite3010-qwen-r-hard-144344-wide-scoring.ipynb": {
+    "bytes": 119805,
+    "kind": "notebook",
+    "sha256": "b9695bce0842c0bd67927dc98ff5e9a3966a706c0df395441bf364d57e492624"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-hard-submission.json": {
+    "bytes": 514,
+    "kind": "receipt",
+    "sha256": "639decb8b0013c953b8d5b9dd0f7d575e2bb51aee6e7d5958e68dbd975a57961"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-hard-wide-t4.json": {
+    "bytes": 1023,
+    "kind": "receipt",
+    "sha256": "45e8e8d965a478a6ec48740da9475cf45f99b82fbc702ba7387f3d1f5ff6006a"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-lock.json": {
+    "bytes": 1831,
+    "kind": "receipt",
+    "sha256": "454414d9fc09df9afc00a46ec2712b460df8eb6c120e7130a74f0b13c4480631"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-soft-build.json": {
+    "bytes": 578,
+    "kind": "receipt",
+    "sha256": "b85afbed902877725f582ba3326e7392785be65b11f8b993bd3a6c34e78f60bf"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-soft-submission.json": {
+    "bytes": 569,
+    "kind": "receipt",
+    "sha256": "46ab137c9e932994afda827ca188fb92bd9bf10fec9f2ef4cc7787c51fd3611d"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/pilot-train.json": {
+    "bytes": 17661,
+    "kind": "receipt",
+    "sha256": "da3570b5c955757798c0272e63ded3c3d628e5d9f589c1dd87f3e374c3e772c5"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-2-lock.json": {
+    "bytes": 2572,
+    "kind": "receipt",
+    "sha256": "1dacf350b21058a590d9c8ec27a84ff68a04f92ec9a2cf6c1ced344affa3c921"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-2-scores.json": {
+    "bytes": 3795,
+    "kind": "receipt",
+    "sha256": "2ed8fe24fc7a356343a2e88929202a0e1d3801b0c31f14178d13fb088e8ede73"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-2-train.json": {
+    "bytes": 24468,
+    "kind": "receipt",
+    "sha256": "b29492c69021b5779c14b835484bc7cc71aece8f730eaa71aab089b231f3df0e"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-3-lock.json": {
+    "bytes": 4828,
+    "kind": "receipt",
+    "sha256": "7c3d76401bc85f95596ec1dbaddf304e3424824f7b57bc240a1303f28f72680d"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-3-scores.json": {
+    "bytes": 12722,
+    "kind": "receipt",
+    "sha256": "934abb8346314324b3d303a6d20f34fbed8b06350250388f9deebc1433c56a86"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-3-train.json": {
+    "bytes": 75270,
+    "kind": "receipt",
+    "sha256": "46ca5bdaeaa15f2384db80188a5cb7b5836f86dea3e5106e5e0112ac2e9ef558"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-lock.json": {
+    "bytes": 4383,
+    "kind": "receipt",
+    "sha256": "41f719cf51aae805987ee8cdbf0daae3e96108c10f6dc0f887c6f909c79d4f29"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-scores.json": {
+    "bytes": 12961,
+    "kind": "receipt",
+    "sha256": "a0858120d8f2e6e1434befb30dd8e7cfc3207eb79e03294141811030481bc76f"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-train.json": {
+    "bytes": 58229,
+    "kind": "receipt",
+    "sha256": "04214102bb5a02099a9f315e151b900e1dba39cc903c96c377cdc9f2c89fd534"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-wide-1280-preview.json": {
+    "bytes": 239,
+    "kind": "receipt",
+    "sha256": "f5e0be31032208bb804f9f42c67526b208fbd8654868c113c6003b89870b5f9e"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-wide-1280-t4.json": {
+    "bytes": 1841,
+    "kind": "receipt",
+    "sha256": "2f380dee014e0fe16a54b15c6aa1bc253bba407efd967f321685dd0a360124e6"
+  },
+  "qlora/distillation/bonsai2-27b/source/distill_bonsai.py": {
+    "bytes": 11029,
+    "kind": "source",
+    "sha256": "59ed26b1a66b242674dbddbdea5c2de46e4dcb290c4971eb38632d22592f6d79"
+  },
+  "qlora/distillation/bonsai2-27b/source/distill_student.py": {
+    "bytes": 12497,
+    "kind": "source",
+    "sha256": "66a22cd0e3f1f4651c550a6898f40f5ff09eb57d13f0ade816693861ed5221c2"
+  },
+  "qlora/distillation/bonsai2-27b/source/distill_student_run.py": {
+    "bytes": 9095,
+    "kind": "source",
+    "sha256": "b580b7fc5e1ef81b07c777759b0af73d43d592fe420eb846cdc782ec3cef5eb1"
+  },
+  "qlora/distillation/bonsai2-27b/source/distill_teacher_worker.py": {
+    "bytes": 4379,
+    "kind": "source",
+    "sha256": "afd66d91a4649e02b6f63084aeb174099ac43504b922fdf253e68df30955dbb4"
+  },
+  "qlora/distillation/fusion-25-75/notebooks/student-1024-late.ipynb": {
+    "bytes": 119273,
+    "kind": "notebook",
+    "sha256": "8cc6e39a5ccb443cafb865154b7d100f732f5806cd066d1b60b095ad32a9f76c"
+  },
+  "qlora/distillation/fusion-25-75/notebooks/student-1280-late.ipynb": {
+    "bytes": 119273,
+    "kind": "notebook",
+    "sha256": "7a45754bd2156c36a6da3b981aec6ef720544cf236d45cb2c667b46e54f75166"
+  },
+  "qlora/distillation/fusion-25-75/notebooks/student-context-t4.ipynb": {
+    "bytes": 153798,
+    "kind": "notebook",
+    "sha256": "7eb4893bb2cca699bdde56a08ca0a0d4154f04f49a3bfdfabff2b83cc5793a84"
+  },
+  "qlora/distillation/fusion-25-75/notebooks/train-expand-template.ipynb": {
+    "bytes": 198566,
+    "kind": "training_template",
+    "sha256": "b7e17566145184b7d49380b9f8928faee49befc7f1983cf32cd28fce8f869c4d"
+  },
+  "qlora/distillation/fusion-25-75/notebooks/train-repeat-template.ipynb": {
+    "bytes": 198566,
+    "kind": "training_template",
+    "sha256": "2d86418c5e565aef5b47306116ba2c39477fac3627913ea0da0fb6097b9c66a6"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1024-build.json": {
+    "bytes": 590,
+    "kind": "receipt",
+    "sha256": "1fdbbd8079eb939704ec86c302720fe070e8e3587b5aae919deddf5f2a2e349f"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1024-scores.json": {
+    "bytes": 107,
+    "kind": "receipt",
+    "sha256": "482e522cdc4aeb928ab7e56ffc6877152469894a3380c34a9bc69d7d2d4a9c35"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1024-submission.json": {
+    "bytes": 267,
+    "kind": "receipt",
+    "sha256": "ea52738c701478977fe4ac429ce78264c61fc379078845b58ab677c44e002136"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1280-build.json": {
+    "bytes": 590,
+    "kind": "receipt",
+    "sha256": "7ece78e047ab484b1d3e6f848df0077df0313de5f76455ce3bb27c66c7c98e0d"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1280-scores.json": {
+    "bytes": 92,
+    "kind": "receipt",
+    "sha256": "627a3bba2e3dcb6edae328b7d1517630c526538fa99db936c7ccc8edfa05e216"
+  },
+  "qlora/distillation/fusion-25-75/receipts/1280-submission.json": {
+    "bytes": 267,
+    "kind": "receipt",
+    "sha256": "34c71bf1a88c0973aae61902de185c184e8d97f3219e246d2d23488a3b9065f8"
+  },
+  "qlora/distillation/fusion-25-75/receipts/512-comparison-lock.json": {
+    "bytes": 679,
+    "kind": "receipt",
+    "sha256": "2389da2e22168388c9c4d781854d154710d0670462728d7288e45e6399334826"
+  },
+  "qlora/distillation/fusion-25-75/receipts/512-double-order-scores.json": {
+    "bytes": 5868,
+    "kind": "receipt",
+    "sha256": "cbf6ecedbbb405ed73f9508b8fbc10a972bf1e3ff150cfe49545ddeb06a2cc2d"
+  },
+  "qlora/distillation/fusion-25-75/receipts/512-scores.json": {
+    "bytes": 6560,
+    "kind": "receipt",
+    "sha256": "bec20985f5385a9b751c6aa072699553214b009eb05ce53bce768ef435d4c41b"
+  },
+  "qlora/distillation/fusion-25-75/receipts/512-supervision-lock.json": {
+    "bytes": 941,
+    "kind": "receipt",
+    "sha256": "96c276ea2c1d0a023dd8d6e2a2786988c1f05d12fa9ba7a45939eede77ae4fa2"
+  },
+  "qlora/distillation/fusion-25-75/receipts/cap-retained-turns.json": {
+    "bytes": 597,
+    "kind": "receipt",
+    "sha256": "83b397e4931e9953e4b82c41cc9fb2f5ca86ce5afdf2da7424aa1e507996291f"
+  },
+  "qlora/distillation/fusion-25-75/receipts/context-farm.json": {
+    "bytes": 4768,
+    "kind": "receipt",
+    "sha256": "be01381636878dd6bca08ae368b2d45877dafef80c3380fddcb81dbd8cba3c5a"
+  },
+  "qlora/distillation/fusion-25-75/receipts/context-t4.json": {
+    "bytes": 2932,
+    "kind": "receipt",
+    "sha256": "3f223b6e4e04d83655787b80aaacf09f3bb0c9ab68bb69d5bd2094bd601b089c"
+  },
+  "qlora/distillation/fusion-25-75/receipts/expand-job.json": {
+    "bytes": 1040,
+    "kind": "receipt",
+    "sha256": "4ffea50c98da007a7a6fcb8e0a0a8a9beabb12c51da9d413a4aefbdb3acf7342"
+  },
+  "qlora/distillation/fusion-25-75/receipts/expand-train.json": {
+    "bytes": 6634,
+    "kind": "receipt",
+    "sha256": "f3d3ba2b4d7032c3a002bac96f684da096709d4d23a570098f03b98c3deb5a61"
+  },
+  "qlora/distillation/fusion-25-75/receipts/pilot-supervision-lock.json": {
+    "bytes": 941,
+    "kind": "receipt",
+    "sha256": "f56368970290c0978637c1f8dfe2a07bd49a0cbda4a79357cc4e73470b23869e"
+  },
+  "qlora/distillation/fusion-25-75/receipts/pilot.json": {
+    "bytes": 3714,
+    "kind": "receipt",
+    "sha256": "a0bf54ef43c57d1389df79f2de4bbbd050d67f1d0964c098b6e53597a22872e8"
+  },
+  "qlora/distillation/fusion-25-75/receipts/repeat-adapter-mount.json": {
+    "bytes": 312,
+    "kind": "receipt",
+    "sha256": "3d96024c5ff706eaf96b55d028f426679911661b7bd5dbd608e28bb432396249"
+  },
+  "qlora/distillation/fusion-25-75/receipts/repeat-job.json": {
+    "bytes": 1044,
+    "kind": "receipt",
+    "sha256": "6e8dd4b5e351b760ea4e423eddb2f0c906c9495516fdce9367cc22f5e50170f4"
+  },
+  "qlora/distillation/fusion-25-75/receipts/repeat-train.json": {
+    "bytes": 6637,
+    "kind": "receipt",
+    "sha256": "2e56a0c7660488a440209b717e89882329e93e3f9e29132913e850d41b719144"
+  },
+  "qlora/distillation/fusion-25-75/source/distill_farm_run.py": {
+    "bytes": 6697,
+    "kind": "source",
+    "sha256": "d2f081e39488d02bff209863d9add2572c074c42f0c7ade05b8e555e0b22b71f"
+  },
+  "qlora/distillation/fusion-25-75/source/qwen_distill_worker.py": {
+    "bytes": 8948,
+    "kind": "source",
+    "sha256": "6fda467ec2906ed1a7fd9f843d469398360ae35776835ceae692878f369762dd"
+  },
+  "qlora/distillation/fusion-25-75/source/student_caps_worker.py": {
+    "bytes": 4512,
+    "kind": "source",
+    "sha256": "8e0db1ddc075ebc39f2e0b2d85f052ecfd976f5863b8b5d205f0883d5a80a582"
+  },
+  "qlora/distillation/shared/qwen_batch_schedule.py": {
+    "bytes": 828,
+    "kind": "source",
+    "sha256": "7ba36c778a165ca5fa2b40bb06a76e41ad85d36185705313e3eeddee2ff39d20"
+  },
+  "qlora/distillation/shared/qwen_batch_worker.py": {
+    "bytes": 10806,
+    "kind": "source",
+    "sha256": "c73a4b0904e2fa4f01757e428df58357e5a8d8327d580201ca0c7328e72e9ed8"
+  },
+  "qlora/distillation/shared/qwen_order_policy.py": {
+    "bytes": 1037,
+    "kind": "source",
+    "sha256": "52cb4dc0afb40c6526c0c202074a9eccf777703178b5013f986fd7998e39f1fd"
+  },
+  "qlora/fusion-25-75/notebooks/balanced-late.ipynb": {
+    "bytes": 286093,
+    "kind": "notebook",
+    "sha256": "d5c415136371b37cd17ecfcffc867a0b29757d561f59ba241e2d1a2930323938"
+  },
+  "qlora/fusion-25-75/notebooks/balanced-preflight.ipynb": {
+    "bytes": 421518,
+    "kind": "notebook",
+    "sha256": "aa27f15554615051792ad34d98e2ffb584a2cfc9cd52fa39fde35b8dadd773ca"
+  },
+  "qlora/fusion-25-75/notebooks/budget-40.ipynb": {
+    "bytes": 285557,
+    "kind": "notebook",
+    "sha256": "1cbe53383101539ef6b42d3e0e9e57b18246ff819f3a2febc6b0947b2e640817"
+  },
+  "qlora/fusion-25-75/notebooks/budget-45.ipynb": {
+    "bytes": 285557,
+    "kind": "notebook",
+    "sha256": "6aa8d5987fee9ec93635c4e545ff6f7ae24f03cc34b6c15da14f8d8a48e4ef68"
+  },
+  "qlora/fusion-25-75/notebooks/full-double.ipynb": {
+    "bytes": 273996,
+    "kind": "notebook",
+    "sha256": "b097ea63097b039adf774c840f34e7f83184c7867964cd5bba2da8ec370b9070"
+  },
+  "qlora/fusion-25-75/notebooks/long-batch-preflight.ipynb": {
+    "bytes": 336319,
+    "kind": "notebook",
+    "sha256": "9f4d8a2928b3fc44d0899683cbb6575c74b0efc921fd2c12eb2d2ad5ea7e39fe"
+  },
+  "qlora/fusion-25-75/receipts/balanced-build.json": {
+    "bytes": 472,
+    "kind": "receipt",
+    "sha256": "b41e08a26391f733ede52678c99d7be8a733f01a646243ae9c6948b3cfcdf218"
+  },
+  "qlora/fusion-25-75/receipts/balanced-scores.json": {
+    "bytes": 107,
+    "kind": "receipt",
+    "sha256": "88b48dfac58c66b6a42d6ebf2c67b8279231501e26124aadada5ebee011e1d8c"
+  },
+  "qlora/fusion-25-75/receipts/balanced-submission.json": {
+    "bytes": 272,
+    "kind": "receipt",
+    "sha256": "c4226709db569daa777120a6310dcb880cbad4b8de90be534943f2e170d4d142"
+  },
+  "qlora/fusion-25-75/receipts/balanced-t4.json": {
+    "bytes": 2549,
+    "kind": "receipt",
+    "sha256": "695cbe54bb4f347525f0061fb47e8b34dc86e7cbf329c4e96d37f750b7a7d0cc"
+  },
+  "qlora/fusion-25-75/receipts/external-data-audit.json": {
+    "bytes": 1549,
+    "kind": "receipt",
+    "sha256": "5e4ff83b75d0a7b95ed2865fe4467d77b9a7863399d90a30f24098edc800b8ba"
+  },
+  "qlora/fusion-25-75/receipts/external-fusion.json": {
+    "bytes": 2293,
+    "kind": "receipt",
+    "sha256": "89d62e28d11acce9023b31ee0ca2497e1acefe21b50821bed7e2778616a8d1a7"
+  },
+  "qlora/fusion-25-75/receipts/f0-weights.json": {
+    "bytes": 8483,
+    "kind": "receipt",
+    "sha256": "c9a5d4f386ac4868b9b3323b0cfa063cbc7f78cd62d2ff8aa667188a2b010743"
+  },
+  "qlora/fusion-25-75/receipts/frozen-calibration.json": {
+    "bytes": 449,
+    "kind": "receipt",
+    "sha256": "5d371ffb4ab5ae0caff24c5416f446e8788cbb68ae0a9942c6c20a2fa78dc369"
+  },
+  "qlora/fusion-25-75/receipts/partial-tta-t4.json": {
+    "bytes": 4163,
+    "kind": "receipt",
+    "sha256": "c5cc73f6fd9051fb2346719c4ea5af27e12aa0b8dc21670dc09e9370ae09957b"
+  },
+  "qlora/fusion-25-75/receipts/probability-replay.json": {
+    "bytes": 5457,
+    "kind": "receipt",
+    "sha256": "83ce9d9f9f646f8e48ff4f40ed85e763c3c5af4c3172c8573b5fceab3a708b40"
+  },
+  "qlora/fusion-25-75/receipts/single-order-fit.json": {
+    "bytes": 3603,
+    "kind": "receipt",
+    "sha256": "10c35e26d79980d39fbe45e950f6247de2371d31639e8129f2d9843e0383e507"
+  },
+  "qlora/fusion-25-75/receipts/wide-batch-farm.json": {
+    "bytes": 2516,
+    "kind": "receipt",
+    "sha256": "7ef68a5239de5697a3db4329e47740a5fd79a6c420057f8e8cfe8eeb136ff987"
+  },
+  "qlora/fusion-25-75/source/blend_submission.py": {
+    "bytes": 2490,
+    "kind": "source",
+    "sha256": "8e2c53860d25cda8f6014a61b0c1ac34d043b720c3968dc8db7d5e08bc7830ec"
+  },
+  "qlora/gemma-e4b/notebooks/expanded-2048.ipynb": {
+    "bytes": 155371,
+    "kind": "notebook",
+    "sha256": "a3b3434e44d6338dd9a35499f116d0f0858663226f084eff9dcd5bb58189f028"
+  },
+  "qlora/gemma-e4b/notebooks/expanded-throughput.ipynb": {
+    "bytes": 168946,
+    "kind": "notebook",
+    "sha256": "250c5002b5988b44ac1d3290e8e5c228c8cc307281655c8a42126f19e4ffdae8"
+  },
+  "qlora/gemma-e4b/notebooks/official-1024.ipynb": {
+    "bytes": 134245,
+    "kind": "notebook",
+    "sha256": "8270c6faf32800020b263240ad308cdad9548728d4fd9369f45a3a958ccf1ce4"
+  },
+  "qlora/gemma-e4b/notebooks/runtime-assets.ipynb": {
+    "bytes": 7491,
+    "kind": "notebook",
+    "sha256": "d6315b8d05e6185d21498e3a37466a5cac58139dc1ee87c186b6cf1b4cd2b42a"
+  },
+  "qlora/gemma-e4b/receipts/expanded-adapter.json": {
+    "bytes": 589,
+    "kind": "receipt",
+    "sha256": "63906b643a275fd86cb06f9d8002e6680f27af16e345bcc9126b4b2ece2f3c28"
+  },
+  "qlora/gemma-e4b/receipts/expanded-f0-job.json": {
+    "bytes": 433,
+    "kind": "receipt",
+    "sha256": "317eb8932ae96020736885675de68bd18c223432db1ddecf08a2b901845d3cd3"
+  },
+  "qlora/gemma-e4b/receipts/expanded-f0-result.json": {
+    "bytes": 377,
+    "kind": "receipt",
+    "sha256": "5a8fbba3f17d79214d4ca6c15380a7eafb988ea2ed77744bc09a70526b0b102b"
+  },
+  "qlora/gemma-e4b/receipts/expanded-f0-train.json": {
+    "bytes": 2903,
+    "kind": "receipt",
+    "sha256": "f794fc0fbf4d197e4b65648457785b6d18d442b30bd44b56ffd334d2fbabec67"
+  },
+  "qlora/gemma-e4b/receipts/expanded-f1-comparison.json": {
+    "bytes": 4654,
+    "kind": "receipt",
+    "sha256": "871a89aef143fa00742f785faa6e01dbd6acd1fb8e804fd80fdea990a950c408"
+  },
+  "qlora/gemma-e4b/receipts/expanded-f1-train.json": {
+    "bytes": 320,
+    "kind": "receipt",
+    "sha256": "2f23bcd7bafe13aad0ceabd65a869efe8f1795f2ff8212639e97e2b74725d0b7"
+  },
+  "qlora/gemma-e4b/receipts/expanded-notebook.json": {
+    "bytes": 291,
+    "kind": "receipt",
+    "sha256": "3193d1c43557d633a40416db38f57aacae34289bdb664d0b3ed48dab945ea983"
+  },
+  "qlora/gemma-e4b/receipts/expanded-scores.json": {
+    "bytes": 113,
+    "kind": "receipt",
+    "sha256": "0b77221861cf3919d1c79eced662ec2d390c8d6cf00c5f90d79f7bb9123dda17"
+  },
+  "qlora/gemma-e4b/receipts/expanded-submission.json": {
+    "bytes": 286,
+    "kind": "receipt",
+    "sha256": "c91bcbbb5718cf2d8783ed1a86e9c225be2bb849c72ec3eb223e87027f46f79c"
+  },
+  "qlora/gemma-e4b/receipts/expanded-throughput.json": {
+    "bytes": 15127,
+    "kind": "receipt",
+    "sha256": "64194922f3e1bddb511d0cd9e399ea9430d5062c87a7ba6231ec3e17aeeab50e"
+  },
+  "qlora/gemma-e4b/receipts/f1-calibration-and-context.json": {
+    "bytes": 9828,
+    "kind": "receipt",
+    "sha256": "b2f418af4d74f12b87509a33d2ad361fce79eb19abbed968a31f367f4d7b6321"
+  },
+  "qlora/gemma-e4b/receipts/f1-calibration-panel.json": {
+    "bytes": 1538,
+    "kind": "receipt",
+    "sha256": "30bdfa5290e2d2cf5cb6dd8c44d80421a89c3a622cc358105d06ddb0ed5986aa"
+  },
+  "qlora/gemma-e4b/receipts/official-1024-adapter.json": {
+    "bytes": 199,
+    "kind": "receipt",
+    "sha256": "6db944ab7bc332807321d2bda5ad0b30f460ae04d198910787a01bc6550c25f5"
+  },
+  "qlora/gemma-e4b/receipts/official-1024-assets.json": {
+    "bytes": 733,
+    "kind": "receipt",
+    "sha256": "a433ff9d9073381a78472aff1685709a16319ac838beac0125407dd2da7a18e1"
+  },
+  "qlora/gemma-e4b/receipts/official-1024-scores.json": {
+    "bytes": 113,
+    "kind": "receipt",
+    "sha256": "fe9ac961882b27d5695dbaaa25ec897b9984c3af3acd961f96b5a2ccefa8444d"
+  },
+  "qlora/gemma-e4b/source/shared_crop.py": {
+    "bytes": 2021,
+    "kind": "source",
+    "sha256": "f32ab3a0f6c8b5c740e376c41e6e9833d236675088d6b6a71269c82a7979a4b3"
+  },
+  "qlora/qwen-27b-pe/notebooks/qwen27b-diagnostic.ipynb": {
+    "bytes": 30040,
+    "kind": "notebook",
+    "sha256": "8a3c458fc0a106f9fbc0fb4d1a75449d815de902d473feb8e79feae5fa308708"
+  },
+  "qlora/qwen-27b-pe/notebooks/qwen27b-runtime.ipynb": {
+    "bytes": 2973,
+    "kind": "notebook",
+    "sha256": "0c27f338f3d529392d7ebd3d3ed959b16d1958b9b42c911cc830c82542c77652"
+  },
+  "qlora/qwen-27b-pe/notebooks/qwen27b-weights.ipynb": {
+    "bytes": 2680,
+    "kind": "notebook",
+    "sha256": "7d296dcc61dfc889363ecbbd8c01b9a2750f27411a36e4740d9f72563e86b293"
+  },
+  "qlora/qwen-27b-pe/receipts/f0-paired.json": {
+    "bytes": 6049,
+    "kind": "receipt",
+    "sha256": "b184d46ab2a43ddbd5fe603142491ff4c2a6f27173e8bccb528abb766f12accc"
+  },
+  "qlora/qwen-27b-pe/receipts/prefill-audit.json": {
+    "bytes": 1079,
+    "kind": "receipt",
+    "sha256": "9e73e8519f2ed995d6ffaaab9937ebd1d077d4cecbb73bc1d230e342c01a2413"
+  },
+  "qlora/qwen-27b-pe/receipts/t4-smoke.json": {
+    "bytes": 1493,
+    "kind": "receipt",
+    "sha256": "9c9121067b21b4f28d24fa6813ee8aeef701a961155dbca796103d7bd9745103"
+  },
+  "qlora/qwen-r-9b/notebooks/batch-benchmark.ipynb": {
+    "bytes": 124057,
+    "kind": "notebook",
+    "sha256": "e68b354e58fcecaa7ddc505e68f444df9ec2c9982c6a3232cf99d6f8fcbfe7e3"
+  },
+  "qlora/qwen-r-9b/notebooks/order-budget.ipynb": {
+    "bytes": 127532,
+    "kind": "notebook",
+    "sha256": "0d14972f25a7f7846f0ea845a28d11aa83504003742762f4e21ae54fb1d87b47"
+  },
+  "qlora/qwen-r-9b/notebooks/pinned-base.ipynb": {
+    "bytes": 4168,
+    "kind": "notebook",
+    "sha256": "50d8c94a2a7168009ebed892e79f63d4c2abd4cb2ac849c39a7342128ee19143"
+  },
+  "qlora/qwen-r-9b/notebooks/pinned-r-training-source.ipynb": {
+    "bytes": 99323,
+    "kind": "notebook",
+    "sha256": "875755fafc01d3fd22e856d0c4e4831943d514e7943852405a809a7f6c29dd74"
+  },
+  "qlora/qwen-r-9b/receipts/batch-benchmark.json": {
+    "bytes": 3476,
+    "kind": "receipt",
+    "sha256": "0c881831b17d2c506b25f15ada2a765b2f70841d61d433996fca61ff2fb49015"
+  },
+  "qlora/qwen-r-9b/receipts/r-adapter-config.json": {
+    "bytes": 1282,
+    "kind": "receipt",
+    "sha256": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+  },
+  "qlora/qwen-r-9b/receipts/r-base-assets.json": {
+    "bytes": 2192,
+    "kind": "receipt",
+    "sha256": "d0457131a9b3584ff8c8acee263b1f9c816bf6fae34a9b0d51ae6fd77899f062"
+  },
+  "qlora/qwen-r-9b/receipts/r-development-scores.json": {
+    "bytes": 1286,
+    "kind": "receipt",
+    "sha256": "f58bd1a39cf6abe387f14206b184c5fdc4fbb8c3341acf8d2d5c30e6b572d002"
+  },
+  "qlora/qwen-r-9b/receipts/r-final-stage-train.json": {
+    "bytes": 1644,
+    "kind": "receipt",
+    "sha256": "dd4f74f9803b6ad7bec6a820db279a573943a2de4a2cc841941946c8bf3f0a12"
+  },
+  "qlora/qwen-r-9b/receipts/r-original-notebook.json": {
+    "bytes": 1016,
+    "kind": "receipt",
+    "sha256": "885516040840aef3007e27d09a1762ca31234755123f6e8e5d9e9dab57bc19d9"
+  },
+  "qlora/qwen-r-9b/source/qwen_r_published_infer.py": {
+    "bytes": 4228,
+    "kind": "source",
+    "sha256": "84cbeded65a254fbdf0d5e62b1c74035bde2bb9a4c3b4ca9b705520a2b996243"
+  },
+  "qlora/release-assets.json": {
+    "bytes": 11569,
+    "kind": "release_metadata",
+    "sha256": "9a7ecd2f2d4ca131db648422be9b58c8cb5da48a3eb3a1851d54914cade87422"
+  },
+  "src/arena/gemma4_ablation_cli.py": {
+    "bytes": 3956,
+    "kind": "source",
+    "sha256": "cbf1edd510ee15c5e95fb2497ea9c31fbb5c559b07682efff4cee73dcda116fb"
+  },
+  "src/arena/gemma4_expanded_cli.py": {
+    "bytes": 8627,
+    "kind": "source",
+    "sha256": "ee479c2819f7e838667cb9b71be9348a81a2867a8dc520faf6c3ddfcbdd70d56"
+  }
+}

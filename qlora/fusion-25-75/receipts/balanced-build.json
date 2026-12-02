@@ -1,0 +1,9 @@
+{
+  "source_sha256": "343bd87a4bbcaa60efee80fafbaf1c2590c18291b9361ef354839748c5ee7724",
+  "notebook_sha256": "d5c415136371b37cd17ecfcffc867a0b29757d561f59ba241e2d1a2930323938",
+  "source_preflight_sha256": "8ee27f38e442f808e3775b5d2ce7598073d1f8bfe28eaa72ec521bb6e2b2446d",
+  "calibration_sha256": "50a3b01d7744068fc13617839fd90e7a0782e1ebc9bea6023f083041a12b5cc4",
+  "validation_rows": 1024,
+  "validation_log_loss": 0.9575605281200443,
+  "answer_orders_per_model": 1
+}

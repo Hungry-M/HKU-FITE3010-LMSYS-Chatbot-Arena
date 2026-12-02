@@ -1,0 +1,23 @@
+{
+  "notebook_sha256": "835cc48e06c6c8c3c025a41d5ae17782ecfcb2d14e622dd4dca8960f21832563",
+  "source_sha256": "9936dfa14721c6c8d58f45060d4afc22f1053a3580f1537fab0ab6b8bfb778a0",
+  "panel_sha256": "94ce230e55ab62bcbee035a05601877142835119e6fea9f4eef9c513958319bc",
+  "external_sha256": "4bbe17358715eff68ff5a77385d8448ee45009f07bb22afb8f385ff99e60287d",
+  "evaluation_rows": 2048,
+  "train_rows": 8192,
+  "epochs": 1,
+  "expected_updates": 512,
+  "single_only": true,
+  "train_target_sha256": "3030f3c75d5445571cd530632b7b8e248daed2a9a599c2567d9798dcb4de8ae5",
+  "arm_weights": {
+    "soft": 0.5
+  },
+  "eval_input_sha256": "d4250b82d38420fc02123008632329bc9c627fc7f04c9cd7f520a55e6ee37bbe",
+  "farm_supervision_sha256": "0450349dccdb79c37d4fc708d4f313c14793ee80b717907863d6eeef6ce0ef97",
+  "job_id": "144697",
+  "backend": "hku-farm-dual-3090",
+  "bundle_sha256": "8bd93cf1375b5c935e6c214d8247aa808a8ae0fd5a476a75ecef5b4582fed638",
+  "submitted_at": "2026-11-28T16:36:25.223889+08:00",
+  "dependency": null,
+  "wall_limit_seconds": 22800
+}

@@ -1,0 +1,22 @@
+{
+  "gemma_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+  "qwen_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+  "gemma_sha256": "cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503",
+  "gemma_bytes": 15992595884,
+  "official_mount_matches": true,
+  "runtime_bytes": 3986185439,
+  "runtime_sha256": "754ec4bb1ee9d85effc882c3af9b5779ebec0aeada944b5bf86297ba12b82abb",
+  "packages": {
+    "torch": "2.10.0+cu126",
+    "transformers": "5.9.0",
+    "peft": "0.19.1",
+    "bitsandbytes": "0.49.2",
+    "accelerate": "1.13.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.5.2",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2"
+  }
+}

@@ -115,3 +115,6 @@ real-data results.
 | --- | --- | --- | --- |
 | 2026-11-02 | S2BT v0 on controlled synthetic data | Exact exchange consistency, but +0.0068 grouped-OOF log loss versus a flat model with exchange augmentation | Keep S2BT as an ablation; promote only if real prompt-grouped OOF improves |
 | 2026-11-02 | Raw TF-IDF baseline | OOF log loss 1.1262 was worse than the 1.0972 prior because SGD probabilities were overconfident | Keep as an ablation; always report calibration |
+## QLoRA integration snapshot · 2026-12-02
+
+The [QLoRA release guide](qlora/README.md) links the frozen code, model revisions, data hashes, training records, hardware, timing, development scores, and late-submission receipts. The related training and scoring runs remain pinned to their original receipt fingerprints in each route. The branch integrates the Gemma and Qwen training history and packages the later deployment and distillation experiments for team reproduction.

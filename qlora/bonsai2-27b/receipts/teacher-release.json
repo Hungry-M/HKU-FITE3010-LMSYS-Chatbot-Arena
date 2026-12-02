@@ -1,0 +1,18 @@
+{
+  "release": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/bonsai2-27b-qlora-farm143800-9ada9d6c",
+  "id": 460853881,
+  "tag": "bonsai2-27b-qlora-farm143800-9ada9d6c",
+  "private_repo": true,
+  "assets": {
+    "fite3010-bonsai2-27b-qlora-farm143800.zip": {
+      "size": 387393752,
+      "digest": "sha256:b2cb073e4801e16d85924ac5f6fd58538d221fe5863bee049250c1fd0b176999",
+      "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/bonsai2-27b-qlora-farm143800-9ada9d6c/fite3010-bonsai2-27b-qlora-farm143800.zip"
+    },
+    "SHA256SUMS": {
+      "size": 109,
+      "digest": "sha256:75f95db479fbb43521720b392ad3ab86ab9399b694b576d64dd5af60a54ba33f",
+      "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/bonsai2-27b-qlora-farm143800-9ada9d6c/SHA256SUMS"
+    }
+  }
+}

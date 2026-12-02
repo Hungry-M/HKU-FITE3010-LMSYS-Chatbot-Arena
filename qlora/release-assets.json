@@ -1,0 +1,219 @@
+{
+  "checked_at": "2026-12-02T21:26:33.465448+08:00",
+  "releases": [
+    {
+      "tag": "qwen-r-arena16k-4acfef26af",
+      "url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/qwen-r-arena16k-4acfef26af",
+      "date": "2026-11-23T09:15:15Z",
+      "draft": false,
+      "assets": [
+        {
+          "name": "adapter_config.json",
+          "size": 1282,
+          "digest": "sha256:0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-r-arena16k-4acfef26af/adapter_config.json"
+        },
+        {
+          "name": "adapter_model.safetensors",
+          "size": 147947180,
+          "digest": "sha256:4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-r-arena16k-4acfef26af/adapter_model.safetensors"
+        },
+        {
+          "name": "R_scores.json",
+          "size": 1286,
+          "digest": "sha256:f58bd1a39cf6abe387f14206b184c5fdc4fbb8c3341acf8d2d5c30e6b572d002",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-r-arena16k-4acfef26af/R_scores.json"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 346,
+          "digest": "sha256:ac9f257fe5325990e18cb0b889119877e67fbce28b130679fcc9d20e23fd0eb7",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-r-arena16k-4acfef26af/SHA256SUMS"
+        },
+        {
+          "name": "training_receipt.json",
+          "size": 1644,
+          "digest": "sha256:dd4f74f9803b6ad7bec6a820db279a573943a2de4a2cc841941946c8bf3f0a12",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-r-arena16k-4acfef26af/training_receipt.json"
+        }
+      ]
+    },
+    {
+      "tag": "bonsai2-27b-qlora-farm143800-9ada9d6c",
+      "url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/bonsai2-27b-qlora-farm143800-9ada9d6c",
+      "date": "2026-11-27T16:58:09Z",
+      "draft": false,
+      "assets": [
+        {
+          "name": "fite3010-bonsai2-27b-qlora-farm143800.zip",
+          "size": 387393752,
+          "digest": "sha256:b2cb073e4801e16d85924ac5f6fd58538d221fe5863bee049250c1fd0b176999",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/bonsai2-27b-qlora-farm143800-9ada9d6c/fite3010-bonsai2-27b-qlora-farm143800.zip"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 109,
+          "digest": "sha256:75f95db479fbb43521720b392ad3ab86ab9399b694b576d64dd5af60a54ba33f",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/bonsai2-27b-qlora-farm143800-9ada9d6c/SHA256SUMS"
+        }
+      ]
+    },
+    {
+      "tag": "arena-datasets-repro-v1",
+      "url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/arena-datasets-repro-v1",
+      "date": "2026-11-26T07:36:18Z",
+      "draft": false,
+      "assets": [
+        {
+          "name": "arena-human-preference-100k.parquet",
+          "size": 380088205,
+          "digest": "sha256:d4c95e481b42920a19ff10eeaf1d81310b7feefb69433dffdb3af39c2c9291df",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/arena-human-preference-100k.parquet"
+        },
+        {
+          "name": "arena-human-preference-140k.zip",
+          "size": 1613805043,
+          "digest": "sha256:0fe0cde19cfb16eeffdeece7fd7584ff16bb86102901b74c040cc832547eb353",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/arena-human-preference-140k.zip"
+        },
+        {
+          "name": "arena-human-preference-55k.zip",
+          "size": 65113396,
+          "digest": "sha256:c2a2c642de2d443342c576f4971659ec9ec5f487e62769edee4b72f131e56cfe",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/arena-human-preference-55k.zip"
+        },
+        {
+          "name": "arena-project-experiment-datasets.zip",
+          "size": 68497183,
+          "digest": "sha256:0e43f8e371cc24a7f60c03802345bc5c8b25f37a2afc9e9acbff6815719c89b5",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/arena-project-experiment-datasets.zip"
+        },
+        {
+          "name": "INDEX.md",
+          "size": 3758,
+          "digest": "sha256:9e8f7cab810684008b2f09b156566989db28d2732c359c6815dbff1fdc298e55",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/INDEX.md"
+        },
+        {
+          "name": "qwen-f0-review-1024-ids.csv",
+          "size": 10962,
+          "digest": "sha256:7e8e3064da59190718570fd54d0947a6d4dac9c5ef828e9a88bca354699e854e",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/qwen-f0-review-1024-ids.csv"
+        },
+        {
+          "name": "qwen-f0-review-1024-ids.txt",
+          "size": 10959,
+          "digest": "sha256:45203e105154e80fdb6374635a98f841974f3147c8bb28ae414513f82bd54efe",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/qwen-f0-review-1024-ids.txt"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 664,
+          "digest": "sha256:f1d68e5484145c2d0780e1d67acc16f8613714745578838a15960f5224181695",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-datasets-repro-v1/SHA256SUMS"
+        }
+      ]
+    },
+    {
+      "tag": "qwen-f0-adapter-89b4cb7674",
+      "url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/qwen-f0-adapter-89b4cb7674",
+      "date": "2026-11-20T08:00:16Z",
+      "draft": false,
+      "assets": [
+        {
+          "name": "adapter_config.json",
+          "size": 1282,
+          "digest": "sha256:c35da198297d79519ce3b952e6e56672a9669057c568d77e597557a2e1e00999",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-f0-adapter-89b4cb7674/adapter_config.json"
+        },
+        {
+          "name": "adapter_model.safetensors",
+          "size": 147947180,
+          "digest": "sha256:89b4cb767448c8ca4d104a5be8da540378dbfb3cc73b4ffe56de2fb7e4de6cd6",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-f0-adapter-89b4cb7674/adapter_model.safetensors"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 178,
+          "digest": "sha256:ae4f4ed0760a3daf550b1c7d17389ed9c4d2dc559fa0dd508926de813024cb4b",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/qwen-f0-adapter-89b4cb7674/SHA256SUMS"
+        }
+      ]
+    },
+    {
+      "tag": "arena-training-data-v1",
+      "url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/arena-training-data-v1",
+      "date": "2026-11-20T19:14:34Z",
+      "draft": false,
+      "assets": [
+        {
+          "name": "55k-plus-100k-outside-window.zip",
+          "size": 268263335,
+          "digest": "sha256:44d8044ec56fc5b839eae981b291e70ea5b62e1bd1274849296c64657b44b30b",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/55k-plus-100k-outside-window.zip"
+        },
+        {
+          "name": "55k-plus-100k-plus-clean-140k-outside-window.zip",
+          "size": 631613084,
+          "digest": "sha256:7c80a4dcd4dc95bb569130c354588237ca68c42cb666e035f326beb9699cd51d",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/55k-plus-100k-plus-clean-140k-outside-window.zip"
+        },
+        {
+          "name": "55k-plus-100k-plus-clean-140k-with-window.zip",
+          "size": 655969470,
+          "digest": "sha256:c028f764a70de0b0a979db410fc2e387c33377640ed650db24252c4c2709bebf",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/55k-plus-100k-plus-clean-140k-with-window.zip"
+        },
+        {
+          "name": "55k-plus-100k-with-window.zip",
+          "size": 292608691,
+          "digest": "sha256:9be0e91e71df744e1cdc470fdbab3ea073c6f6c096a772061e9690cd8567fd7a",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/55k-plus-100k-with-window.zip"
+        },
+        {
+          "name": "55k-plus-clean-140k.zip",
+          "size": 430435379,
+          "digest": "sha256:bbd175808114df6e91828c099a2adab71104d52607a5536ebaf176d7cdb4d360",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/55k-plus-clean-140k.zip"
+        },
+        {
+          "name": "audit-100k-merges.json",
+          "size": 7561,
+          "digest": "sha256:e692f95620a5c14b555611dc49ffde8ccbbddd9ee48311fc43b6a762957cb515",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/audit-100k-merges.json"
+        },
+        {
+          "name": "audit-165k.json",
+          "size": 857,
+          "digest": "sha256:d448f220f3230ab74049d446ed755a96bc486eb85e9d0bf062d76c1c5cf1e035",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/audit-165k.json"
+        },
+        {
+          "name": "CSV-SHA256SUMS",
+          "size": 1419,
+          "digest": "sha256:427b3854827a3661c21003ed0abbed3314093932363cfabd806bd4772d0a65d7",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/CSV-SHA256SUMS"
+        },
+        {
+          "name": "INDEX.md",
+          "size": 4014,
+          "digest": "sha256:78343d925d73128d63d8159e69ffcde0b6a236300505bd6136d00f942d24430c",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/INDEX.md"
+        },
+        {
+          "name": "SHA256SUMS",
+          "size": 933,
+          "digest": "sha256:db2c327df2a54a430d42d860c90271c9b611c877d5af75daa29a0d0c7dfc1f1f",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/SHA256SUMS"
+        },
+        {
+          "name": "validation-100k-merges.json",
+          "size": 1712,
+          "digest": "sha256:f60ab26472f12e7cf930b281b416688106d9be14c903c0c83a5c30bc63eaa1ef",
+          "browser_download_url": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/download/arena-training-data-v1/validation-100k-merges.json"
+        }
+      ]
+    }
+  ]
+}

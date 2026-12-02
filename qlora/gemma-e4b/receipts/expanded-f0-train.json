@@ -1,0 +1,95 @@
+{
+  "stage": "gemma4_e4b_qlora_full_f0",
+  "fold": 0,
+  "experiment": "arena140k-v1-ctx2048",
+  "validation_inference": "swap_average",
+  "training_csv_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_sha256": "473266395ba806f8fa8727ea6fce212ad1ce1f51855230078997257ee3cd624b",
+  "source_sha256": "00ff179f3b64ba460d17a148ef423aa22babe7b75a416181dfa983cdd10d9063",
+  "f0_training_rows": 138064,
+  "f0_validation_rows": 15439,
+  "training_rows_sha256": "5418193b67ac484c6750e82969bb1a89cf6c98b7b50a0695c37ae6a748bfd71d",
+  "training_ids_sha256": "a886f20844d29cbce90fcb78eaed7cdbd95d4cb47c71f17d78f7033ce509afa2",
+  "validation_ids_sha256": "fcaf4595f521ac99be1526076c3a945d973f45d5e00f761442f939723b3ef18b",
+  "optimizer_updates_planned": 8629,
+  "probability_columns": [
+    "winner_model_a",
+    "winner_model_b",
+    "winner_tie"
+  ],
+  "training_gpu_count": 2,
+  "final_update_rows_per_rank": [
+    8,
+    8
+  ],
+  "extension_csv_sha256": "e8194aaa216bedde3d986e4c861c3d6ff522aa88cd3280799f5434071b635b45",
+  "official_training_rows": 30483,
+  "extension_training_rows": 107581,
+  "extension_label_counts": {
+    "winner_model_a": 38817,
+    "winner_model_b": 39704,
+    "winner_tie": 29060
+  },
+  "extension_official_development_prompt_overlap": 0,
+  "settings": {
+    "model_id": "google/gemma-4-E4B-it",
+    "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+    "comparison_model_id": "Qwen/Qwen3.5-9B",
+    "comparison_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "attention": "sdpa",
+    "padding_side": "right",
+    "max_tokens": 2048,
+    "head": "score",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "effective_batch_size": 16,
+    "microbatch_size": 1,
+    "seed": 42,
+    "compute_dtype": "fp16"
+  },
+  "packages": {
+    "torch": "2.10.0+cu126",
+    "transformers": "5.9.0",
+    "peft": "0.19.1",
+    "bitsandbytes": "0.49.2",
+    "accelerate": "1.13.0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.5.2",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2"
+  },
+  "gpu_names": [
+    "NVIDIA GeForce RTX 3090",
+    "NVIDIA GeForce RTX 3090"
+  ],
+  "optimizer_updates": 8629,
+  "trained_rows": 138064,
+  "mean_training_loss": 1.007966508234289,
+  "training_seconds": 96955.51585667476,
+  "validation_seconds": 3576.5590890059248,
+  "f0_validation_log_loss": 0.90587941552832,
+  "target_module_counts": {
+    "down_proj": 42,
+    "gate_proj": 42,
+    "k_proj": 24,
+    "o_proj": 42,
+    "q_proj": 42,
+    "up_proj": 42,
+    "v_proj": 24
+  }
+}

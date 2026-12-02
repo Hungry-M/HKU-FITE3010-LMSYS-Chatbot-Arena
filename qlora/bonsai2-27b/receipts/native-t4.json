@@ -1,0 +1,39 @@
+{
+  "rows": 192,
+  "wall_seconds": 527.011805762,
+  "runtime_revision": "03ec60072cdd32a03ae931969af62e57bfb0c8dc",
+  "results": {
+    "official_eval": {
+      "max_abs_probability_delta": 0.005647099598000027,
+      "argmax_changes": 0,
+      "log_loss": 0.8060532911065131,
+      "delta_vs_reference_log_loss": -0.0001954832966691198,
+      "reference_log_loss": 0.8062487744031822,
+      "native_rows_per_second": 0.6716401471706483,
+      "pytorch_rows_per_second": 0.5028816076045671,
+      "native_forward_speedup": 1.3355830418414942,
+      "native_forward_seconds": 37222.313325543466,
+      "projected_encode_seconds": 986.3741149739535,
+      "encode_projection_basis": "pytorch_reference_encode",
+      "fixed_overhead_reserve_seconds": 1200,
+      "projected_25000_seconds": 39408.68744051742,
+      "slack_to_nine_hours_seconds": -7008.687440517417
+    },
+    "external_eval": {
+      "max_abs_probability_delta": 0.010652774406999965,
+      "argmax_changes": 0,
+      "log_loss": 1.0034734337756868,
+      "delta_vs_reference_log_loss": 0.0003606833967280817,
+      "reference_log_loss": 1.0031127503789588,
+      "native_rows_per_second": 0.48992567952931093,
+      "pytorch_rows_per_second": 0.4213208901163622,
+      "native_forward_speedup": 1.1628326319020192,
+      "native_forward_seconds": 51028.14782850001,
+      "projected_encode_seconds": 986.3741149739535,
+      "encode_projection_basis": "pytorch_reference_encode",
+      "fixed_overhead_reserve_seconds": 1200,
+      "projected_25000_seconds": 53214.52194347396,
+      "slack_to_nine_hours_seconds": -20814.521943473963
+    }
+  }
+}

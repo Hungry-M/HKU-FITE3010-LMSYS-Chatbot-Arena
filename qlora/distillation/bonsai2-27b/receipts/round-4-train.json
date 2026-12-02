@@ -1,0 +1,1640 @@
+{
+  "job": 145309,
+  "teacher": {
+    "farm_job": 143800,
+    "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+    "tokens": 1536,
+    "orders": "ab_ba_mean"
+  },
+  "student": {
+    "model": "empero-ai/Qwen3.8-9B-Distill",
+    "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "initial_adapter": {
+      "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+      "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+    },
+    "quantization": "NF4",
+    "compute_dtype": "fp16",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 5e-06,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "training_tokens": 1024,
+    "acceptance": {
+      "tokens": 1536,
+      "orders": "ab_ba_mean",
+      "reference": "anchor0",
+      "schedule": "near8192"
+    },
+    "microbatch_per_card": 1,
+    "effective_batch": 16,
+    "epochs": 1,
+    "steps_per_arm": 512,
+    "seed": 42,
+    "arms": {
+      "anchor0": {
+        "teacher_weight": 0.0,
+        "target": "anchored_winner"
+      },
+      "anchor25": {
+        "teacher_weight": 0.25,
+        "target": "anchored_winner"
+      }
+    },
+    "training_anchor": "round2_hard",
+    "evaluation_adapters": {
+      "round2_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+        "files": {
+          "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+          "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+        }
+      },
+      "round3_conditional": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+        "files": {
+          "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+          "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+        }
+      },
+      "pilot_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+        "files": {
+          "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+          "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+        }
+      }
+    },
+    "report_outcome_strata": true,
+    "report_conditional_winner": true,
+    "paired_comparisons": [
+      [
+        "anchor25",
+        "anchor0"
+      ],
+      [
+        "anchor25",
+        "round2_hard"
+      ],
+      [
+        "anchor25",
+        "round3_conditional"
+      ],
+      [
+        "anchor25",
+        "pilot_hard"
+      ],
+      [
+        "anchor0",
+        "round2_hard"
+      ]
+    ]
+  },
+  "validation_sha256": "46fa00139575e631ce91fda4d43288ef8c340c7dd63e7c59a9dfa79735f7e311",
+  "dev": {
+    "external_eval": {
+      "rows": 2816,
+      "log_loss": {
+        "round2_hard": 0.9704368074023051,
+        "round3_conditional": 0.9697341846223392,
+        "pilot_hard": 0.971965916625206,
+        "anchor0": 0.9681591946016852,
+        "anchor25": 0.9679674761860126
+      },
+      "anchor25_minus_anchor0": {
+        "delta": -0.00019171841567265993,
+        "ci95": [
+          -0.000475205770440781,
+          9.946090173584191e-05
+        ],
+        "tie": {
+          "rows": 953,
+          "delta": -0.00016528623251362844,
+          "ci95": [
+            -0.0005241605998109373,
+            0.00016776393481052245
+          ]
+        },
+        "decisive": {
+          "rows": 1863,
+          "delta": -0.00020523954855003893,
+          "ci95": [
+            -0.0006290748378617025,
+            0.00018910866013865433
+          ]
+        },
+        "conditional_ab": {
+          "rows": 1863,
+          "delta": -0.00027527705605414433,
+          "ci95": [
+            -0.000696295176471209,
+            0.0001155617401128899
+          ]
+        }
+      },
+      "anchor25_minus_round2_hard": {
+        "delta": -0.0024693312162924665,
+        "ci95": [
+          -0.004047412771528058,
+          -0.0008759746871258742
+        ],
+        "tie": {
+          "rows": 953,
+          "delta": 0.005092940925279166,
+          "ci95": [
+            0.0025793148094542537,
+            0.007481133637882644
+          ]
+        },
+        "decisive": {
+          "rows": 1863,
+          "delta": -0.006337739885598835,
+          "ci95": [
+            -0.00834651391043953,
+            -0.004353701437283048
+          ]
+        },
+        "conditional_ab": {
+          "rows": 1863,
+          "delta": -0.0012661256174498275,
+          "ci95": [
+            -0.003126514515812802,
+            0.000553989224615876
+          ]
+        }
+      },
+      "anchor25_minus_round3_conditional": {
+        "delta": -0.0017667084363264583,
+        "ci95": [
+          -0.0033244411201317483,
+          -0.0001954770354058813
+        ],
+        "tie": {
+          "rows": 953,
+          "delta": 0.0067823570366347076,
+          "ci95": [
+            0.004047348613530787,
+            0.009262172285053247
+          ]
+        },
+        "decisive": {
+          "rows": 1863,
+          "delta": -0.006139901885457961,
+          "ci95": [
+            -0.008047129848369692,
+            -0.004311210387886669
+          ]
+        },
+        "conditional_ab": {
+          "rows": 1863,
+          "delta": -0.0004581681859305754,
+          "ci95": [
+            -0.0021077543337964513,
+            0.001150159908941733
+          ]
+        }
+      },
+      "anchor25_minus_pilot_hard": {
+        "delta": -0.003998440439193453,
+        "ci95": [
+          -0.0061539695706384415,
+          -0.0019161006122724626
+        ],
+        "tie": {
+          "rows": 953,
+          "delta": 0.0012457241624307294,
+          "ci95": [
+            -0.0029073469496855233,
+            0.005506325524522636
+          ]
+        },
+        "decisive": {
+          "rows": 1863,
+          "delta": -0.0066810431581133915,
+          "ci95": [
+            -0.008964292914623416,
+            -0.004499203918469722
+          ]
+        },
+        "conditional_ab": {
+          "rows": 1863,
+          "delta": -0.00045495640788303606,
+          "ci95": [
+            -0.0024426489440257104,
+            0.0014246223021693466
+          ]
+        }
+      },
+      "anchor0_minus_round2_hard": {
+        "delta": -0.002277612800619806,
+        "ci95": [
+          -0.0038785852012991544,
+          -0.0006395760246049322
+        ],
+        "tie": {
+          "rows": 953,
+          "delta": 0.005258227157792794,
+          "ci95": [
+            0.002785342405090963,
+            0.00761087993958162
+          ]
+        },
+        "decisive": {
+          "rows": 1863,
+          "delta": -0.006132500337048797,
+          "ci95": [
+            -0.008128291775986356,
+            -0.004104856530380305
+          ]
+        },
+        "conditional_ab": {
+          "rows": 1863,
+          "delta": -0.000990848561395683,
+          "ci95": [
+            -0.0028147918031579673,
+            0.00085367596491252
+          ]
+        }
+      }
+    },
+    "official_eval": {
+      "rows": 3584,
+      "log_loss": {
+        "round2_hard": 0.8819392654599761,
+        "round3_conditional": 0.8818610133580614,
+        "pilot_hard": 0.8827454695661066,
+        "anchor0": 0.8823805107306596,
+        "anchor25": 0.8820789050530637
+      },
+      "anchor25_minus_anchor0": {
+        "delta": -0.00030160567759573986,
+        "ci95": [
+          -0.0005280297556824905,
+          -7.30704187322551e-05
+        ],
+        "tie": {
+          "rows": 1041,
+          "delta": -0.0011375143493768656,
+          "ci95": [
+            -0.0014356189995262919,
+            -0.000825448313639067
+          ]
+        },
+        "decisive": {
+          "rows": 2543,
+          "delta": 4.058108108461867e-05,
+          "ci95": [
+            -0.00026334230761181743,
+            0.0003380101895171693
+          ]
+        },
+        "conditional_ab": {
+          "rows": 2543,
+          "delta": -0.0003053846560963216,
+          "ci95": [
+            -0.0005834912773265789,
+            -3.263164248396505e-05
+          ]
+        }
+      },
+      "anchor25_minus_round2_hard": {
+        "delta": 0.00013963959308760574,
+        "ci95": [
+          -0.0013183352564809486,
+          0.0016184372015197058
+        ],
+        "tie": {
+          "rows": 1041,
+          "delta": 0.003078896060157751,
+          "ci95": [
+            0.0009639430394009958,
+            0.0052166262942820825
+          ]
+        },
+        "decisive": {
+          "rows": 2543,
+          "delta": -0.0010635715678325756,
+          "ci95": [
+            -0.0029917634606687607,
+            0.000755453794757009
+          ]
+        },
+        "conditional_ab": {
+          "rows": 2543,
+          "delta": -0.00019914210999948822,
+          "ci95": [
+            -0.0019832404111955228,
+            0.001389280718832402
+          ]
+        }
+      },
+      "anchor25_minus_round3_conditional": {
+        "delta": 0.00021789169500223467,
+        "ci95": [
+          -0.00106717005612675,
+          0.0014878999712574388
+        ],
+        "tie": {
+          "rows": 1041,
+          "delta": 0.0022063310528248306,
+          "ci95": [
+            0.00011744103773918481,
+            0.004309791347780569
+          ]
+        },
+        "decisive": {
+          "rows": 2543,
+          "delta": -0.0005960939013380417,
+          "ci95": [
+            -0.0023861008489442065,
+            0.0010280666997053965
+          ]
+        },
+        "conditional_ab": {
+          "rows": 2543,
+          "delta": -2.361037336072418e-05,
+          "ci95": [
+            -0.0015340834986097632,
+            0.0013727773375637243
+          ]
+        }
+      },
+      "anchor25_minus_pilot_hard": {
+        "delta": -0.000666564513042776,
+        "ci95": [
+          -0.0024518229970848858,
+          0.00101774737123338
+        ],
+        "tie": {
+          "rows": 1041,
+          "delta": 0.01836027027670476,
+          "ci95": [
+            0.015141649132884488,
+            0.021568864794090543
+          ]
+        },
+        "decisive": {
+          "rows": 2543,
+          "delta": -0.008455371047107734,
+          "ci95": [
+            -0.010559656531601033,
+            -0.0064088276755165895
+          ]
+        },
+        "conditional_ab": {
+          "rows": 2543,
+          "delta": -0.0009589416407122602,
+          "ci95": [
+            -0.002571454935314589,
+            0.000611108914984558
+          ]
+        }
+      },
+      "anchor0_minus_round2_hard": {
+        "delta": 0.00044124527068334563,
+        "ci95": [
+          -0.000931931016510012,
+          0.0018197903065630848
+        ],
+        "tie": {
+          "rows": 1041,
+          "delta": 0.004216410409534617,
+          "ci95": [
+            0.0021942799762110286,
+            0.006285860183807653
+          ]
+        },
+        "decisive": {
+          "rows": 2543,
+          "delta": -0.0011041526489171942,
+          "ci95": [
+            -0.0029869069483817318,
+            0.0006141986290915084
+          ]
+        },
+        "conditional_ab": {
+          "rows": 2543,
+          "delta": 0.00010624254609683353,
+          "ci95": [
+            -0.0015414856102934455,
+            0.0016104211354984665
+          ]
+        }
+      }
+    }
+  },
+  "arms": {
+    "round2_hard": [
+      {
+        "arm": "round2_hard",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 886,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10521411584,
+          "encode_seconds": 103.70557477115653,
+          "forward_seconds": 2056.1992265358567
+        },
+        "end_to_end_seconds": 2170.42136745085
+      },
+      {
+        "arm": "round2_hard",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 889,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10519314432,
+          "encode_seconds": 112.12473429110833,
+          "forward_seconds": 2103.395798802143
+        },
+        "end_to_end_seconds": 2225.815539010102
+      }
+    ],
+    "round3_conditional": [
+      {
+        "arm": "round3_conditional",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 886,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10521411584,
+          "encode_seconds": 105.03198733692989,
+          "forward_seconds": 2055.6593348779716
+        },
+        "end_to_end_seconds": 2172.122236084193
+      },
+      {
+        "arm": "round3_conditional",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 889,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10519314432,
+          "encode_seconds": 113.00203284993768,
+          "forward_seconds": 2103.3751062920783
+        },
+        "end_to_end_seconds": 2227.7455712491646
+      }
+    ],
+    "pilot_hard": [
+      {
+        "arm": "pilot_hard",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 886,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10521411584,
+          "encode_seconds": 103.74226275016554,
+          "forward_seconds": 2055.540558075998
+        },
+        "end_to_end_seconds": 2169.8966161860153
+      },
+      {
+        "arm": "pilot_hard",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "scored_input": "validation.csv",
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 889,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10519314432,
+          "encode_seconds": 111.65434388793074,
+          "forward_seconds": 2104.9721092409454
+        },
+        "end_to_end_seconds": 2227.762871717103
+      }
+    ],
+    "anchor0": [
+      {
+        "arm": "anchor0",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "scored_input": "validation.csv",
+        "updates": 512,
+        "training_seconds": 9881.835270596901,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 886,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10926161920,
+          "encode_seconds": 144.35889742104337,
+          "forward_seconds": 2064.659995381953
+        },
+        "end_to_end_seconds": 12102.65142848203
+      },
+      {
+        "arm": "anchor0",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "scored_input": "validation.csv",
+        "updates": 512,
+        "training_seconds": 9881.900744982995,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 889,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10305404928,
+          "encode_seconds": 153.63573738187551,
+          "forward_seconds": 2113.3939804260153
+        },
+        "end_to_end_seconds": 12160.238825937966
+      }
+    ],
+    "anchor25": [
+      {
+        "arm": "anchor25",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "scored_input": "validation.csv",
+        "updates": 512,
+        "training_seconds": 10351.604542459128,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 886,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10238296064,
+          "encode_seconds": 144.32505603996105,
+          "forward_seconds": 2064.9033529730514
+        },
+        "end_to_end_seconds": 12571.97143274406
+      },
+      {
+        "arm": "anchor25",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+            "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": "anchor0",
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "training_anchor": "round2_hard",
+          "evaluation_adapters": {
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round3_conditional": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student-round3/runs/144933/kd25_conditional/adapter",
+              "files": {
+                "adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+                "adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1"
+              }
+            },
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "report_conditional_winner": true,
+          "paired_comparisons": [
+            [
+              "anchor25",
+              "anchor0"
+            ],
+            [
+              "anchor25",
+              "round2_hard"
+            ],
+            [
+              "anchor25",
+              "round3_conditional"
+            ],
+            [
+              "anchor25",
+              "pilot_hard"
+            ],
+            [
+              "anchor0",
+              "round2_hard"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "scored_input": "validation.csv",
+        "updates": 512,
+        "training_seconds": 10351.689246430062,
+        "evaluation": {
+          "rows": 3200,
+          "schedule": "near8192",
+          "batches": 889,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10305404928,
+          "encode_seconds": 153.5396883438807,
+          "forward_seconds": 2110.69725469104
+        },
+        "end_to_end_seconds": 12626.627109402092
+      }
+    ]
+  },
+  "wall_seconds": 34607.24448343413,
+  "files": {
+    "completed-arms.json": "0f2ac727448a2844fc61b5e9a3ee2d477bee7cf941203dee79d664992924a081",
+    "completed-teacher.json": "ad6722e173c64bbd85bd0797a376fb57d0659010f4cf8d90e00a8dcc71572eb2",
+    "anchor25/rank-1-receipt.json": "79fd33c1a7c2c42a38e5b2909641db55abcc3ee108cccbef62c25402a9c6a8e8",
+    "anchor25/rank-0-receipt.json": "0df69cc148763ca32b2ebe315917f8d0e2fc9ebba1a636fa302793adff63fbb9",
+    "anchor25/predictions-1536-1.csv": "f5fa4f2e726185962e4d1967cf46bca27591859a5a0461d50f0a1d4b925813fb",
+    "anchor25/predictions-1536-0.csv": "aa2e2fd86be7cea98bba22a9ef5e38d2a5879ee9ded33a79b193a9736521267b",
+    "pilot_hard/predictions-1536-0.csv": "0597c942b8bf918545a6dcb6951c844f7a5dbb6a03ae0ffd9b65e99ba3c232fd",
+    "pilot_hard/rank-0-receipt.json": "f336bc9bd50d6d6fed4fa0adc6003cd0547fb0e58f607ac9d4ca08ee35a3327a",
+    "pilot_hard/rank-1-receipt.json": "3b37d58b87c4d3e755df7fa2e19eeba5bc92979b0aad3cce605dac9b281caa79",
+    "pilot_hard/predictions-1536-1.csv": "0ec8a8263a73d816fbdfc425cdfc60b1cf7d7436872a48bcbff06ed8d4f445f6",
+    "anchor0/predictions-1536-1.csv": "91395b0abf26fcb72875729fcb6100a241049ad9651e09b7bacc25e839164321",
+    "anchor0/predictions-1536-0.csv": "e110a1617f733d2dab91029a0e5944f9470367450c08361dd6478762291f6908",
+    "anchor0/rank-1-receipt.json": "9f7d9c20654570946a3770eb57c3217ad9877a675e17b54e15471e9c9a45f0d0",
+    "anchor0/rank-0-receipt.json": "d0b767353a51cd3d6f9e767c37e1839ff18d8c579dfe6a70f0911b4c97cb3d92",
+    "round3_conditional/rank-0-receipt.json": "cc64d86cfcd29da587bf204242f8859d1056f510791a648e23e7e8402dbbe4e2",
+    "round3_conditional/rank-1-receipt.json": "581944ed9fe197b429b0ea50d5645e996750273cc94411cfce6874b3d17e75ea",
+    "round3_conditional/predictions-1536-0.csv": "c6163eb672a6f5263e70796c9dfe1a89950d298dc044ebd450410275f5c9e328",
+    "round3_conditional/predictions-1536-1.csv": "d50d86643759851286ea06d8a1f955ee2314342f9326758a963121694e59a2e5",
+    "round2_hard/predictions-1536-0.csv": "74e54ee5e21fe45f9fd920d8e07f0e23de2cd0282d7dc86c2cc6ac527e0fdc85",
+    "round2_hard/rank-1-receipt.json": "8534b4b52c4ec6248c8d53f48edcfcb5987d516b186e07f740e24ed3ac81aea3",
+    "round2_hard/rank-0-receipt.json": "7d2ab605f50fb52841b220c82111f23d9bc39ce0193848923690adca23cfaa5b",
+    "round2_hard/predictions-1536-1.csv": "28bd0b93a03d5a782c9dea7c06bc26080e0a9a9428c36731ff75162d4ad404e6",
+    "training-anchor/predictions-1536-0.csv": "ab6ac3fddec83dc55e154677e21eff6896d2780bb89026858e7b05fbe27fa3e1",
+    "training-anchor/predictions-1536-1.csv": "645feb4cd10b0669898a38b9cd46b05a6a9d338061dfafc24d6e0a4b0a418545",
+    "training-anchor/rank-1-receipt.json": "fac3a11ef3def70ca263744638c1fa6cc28c85fcddecd5b4e6c023edffcc73f3",
+    "training-anchor/rank-0-receipt.json": "09e78cbc0d93adfa0ca0f23b58f435fcc380dd45edd00fe19717f122c6a7c812",
+    "anchor25/adapter/adapter_config.json": "0fb5344e21bf97dfac4d6038b0b4d87fd60f6a2a923343038bb9c9c44caa031b",
+    "anchor25/adapter/adapter_model.safetensors": "86e09b9b716c1b7d4a1dafe92ee88ca533245196288de648fbc878ccfd8200a6",
+    "anchor25/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "anchor0/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "anchor0/adapter/adapter_config.json": "44fe5fd426bba43ff3948ba14364ea97c9c48b2ee4a95e115f6069dfe444449a",
+    "anchor0/adapter/adapter_model.safetensors": "c6fb2b1a29e97b69589fdf8c74d7d1b745c7186d5e3645ccb01d8c5686bbb024"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "backend": "hku-farm-dual-3090",
+  "wall_seconds": 1504.3170430208556,
+  "results": {
+    "baseline": {
+      "vs_qwen_double": {
+        "reference": 0.9572861350221802,
+        "candidate": 0.9510499874938159,
+        "delta": -0.006236147528364437,
+        "delta_ci95": [
+          -0.011386846703378636,
+          -0.0010483328897068274
+        ]
+      },
+      "vs_full_teacher": {
+        "reference": 0.9510370330806732,
+        "candidate": 0.9510499874938159,
+        "delta": 1.2954413142633387e-05,
+        "delta_ci95": [
+          -4.6793839624575294e-05,
+          6.4027938810724e-05
+        ]
+      },
+      "gemma": {
+        "forward_seconds": 262.21994455484673,
+        "encode_seconds": 11.47783855907619,
+        "stage_wall_seconds": 315.74156395788305,
+        "peak_reserved_bytes": 10829692928,
+        "oom_retries": 0
+      },
+      "qwen": {
+        "forward_seconds": 388.47055111499503,
+        "encode_seconds": 29.899888134095818,
+        "stage_wall_seconds": 842.0912574441172,
+        "peak_reserved_bytes": 11226054656,
+        "oom_retries": 0
+      },
+      "joint_forward_seconds": 650.6904956698418
+    },
+    "wide": {
+      "vs_qwen_double": {
+        "reference": 0.9572861350221802,
+        "candidate": 0.9510426941242118,
+        "delta": -0.006243440897968385,
+        "delta_ci95": [
+          -0.01138003572846014,
+          -0.0010434141191868185
+        ]
+      },
+      "vs_full_teacher": {
+        "reference": 0.9510370330806732,
+        "candidate": 0.9510426941242118,
+        "delta": 5.661043538686686e-06,
+        "delta_ci95": [
+          -3.983043488363725e-05,
+          4.9100486884605035e-05
+        ]
+      },
+      "gemma": {
+        "forward_seconds": 258.2370972817298,
+        "encode_seconds": 11.557553148129955,
+        "stage_wall_seconds": 311.08898615208454,
+        "peak_reserved_bytes": 11605639168,
+        "oom_retries": 0
+      },
+      "qwen": {
+        "forward_seconds": 381.54915472096764,
+        "encode_seconds": 29.899888134095818,
+        "stage_wall_seconds": 842.0912574441172,
+        "peak_reserved_bytes": 10699669504,
+        "oom_retries": 0
+      },
+      "joint_forward_seconds": 639.7862520026974
+    },
+    "wide_vs_baseline": {
+      "reference": 0.9510499874938159,
+      "candidate": 0.9510426941242118,
+      "delta": -7.293369603946701e-06,
+      "delta_ci95": [
+        -4.3087631509312965e-05,
+        3.465466755235224e-05
+      ],
+      "max_abs_probability_shift": 0.0033757600003606614
+    }
+  }
+}

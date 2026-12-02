@@ -1,0 +1,2097 @@
+{
+  "job": 144933,
+  "teacher": {
+    "farm_job": 143800,
+    "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+    "tokens": 1536,
+    "orders": "ab_ba_mean"
+  },
+  "student": {
+    "model": "empero-ai/Qwen3.8-9B-Distill",
+    "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "initial_adapter": {
+      "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+      "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+    },
+    "quantization": "NF4",
+    "compute_dtype": "fp16",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_fraction": 0.05,
+    "training_tokens": 1024,
+    "acceptance": {
+      "tokens": 1536,
+      "orders": "ab_ba_mean",
+      "reference": {
+        "hard1536": "round2_hard",
+        "kd25_conditional": "round2_kd25"
+      },
+      "schedule": "near8192"
+    },
+    "microbatch_per_card": 1,
+    "effective_batch": 16,
+    "epochs": 1,
+    "steps_per_arm": 512,
+    "seed": 42,
+    "arms": {
+      "hard1536": {
+        "teacher_weight": 0.0,
+        "training_tokens": 1536
+      },
+      "kd25_conditional": {
+        "teacher_weight": 0.25,
+        "target": "conditional_winner",
+        "temperature": 1.0
+      }
+    },
+    "evaluation_adapters": {
+      "pilot_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+        "files": {
+          "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+          "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+        }
+      },
+      "pilot_kd50": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+        "files": {
+          "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+          "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+        }
+      },
+      "round2_hard": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+        "files": {
+          "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+          "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+        }
+      },
+      "round2_kd25": {
+        "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+        "files": {
+          "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+          "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+        }
+      }
+    },
+    "report_outcome_strata": true,
+    "paired_comparisons": [
+      [
+        "hard1536",
+        "round2_hard"
+      ],
+      [
+        "hard1536",
+        "pilot_hard"
+      ],
+      [
+        "kd25_conditional",
+        "round2_kd25"
+      ],
+      [
+        "kd25_conditional",
+        "round2_hard"
+      ],
+      [
+        "kd25_conditional",
+        "pilot_kd50"
+      ],
+      [
+        "kd25_conditional",
+        "pilot_hard"
+      ],
+      [
+        "kd25_conditional",
+        "hard1536"
+      ]
+    ]
+  },
+  "validation_sha256": "c557b32662b39acce46e4c15f37651712577f2bdb88c160b8839db31e94f08d9",
+  "dev": {
+    "external_eval": {
+      "rows": 768,
+      "log_loss": {
+        "pilot_hard": 0.9823097959341545,
+        "pilot_kd50": 0.9818092460043725,
+        "round2_hard": 0.9808589718811739,
+        "round2_kd25": 0.9810886817224076,
+        "hard1536": 0.9811782149451264,
+        "kd25_conditional": 0.9802033783151792
+      },
+      "hard1536_minus_round2_hard": {
+        "delta": 0.00031924306395227336,
+        "ci95": [
+          -0.0013851596278868308,
+          0.002001792601901134
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.012086597519494183,
+          "ci95": [
+            -0.01509648418422016,
+            -0.009208083069047057
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": 0.006817540512424228,
+          "ci95": [
+            0.004930704718640902,
+            0.008738815071393178
+          ]
+        }
+      },
+      "hard1536_minus_pilot_hard": {
+        "delta": -0.001131580989028205,
+        "ci95": [
+          -0.004353984380443309,
+          0.0020489753363901117
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.01653762564603988,
+          "ci95": [
+            -0.023085222672347895,
+            -0.00984313510413932
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": 0.006938251926549341,
+          "ci95": [
+            0.0038319923296524267,
+            0.009945492124190996
+          ]
+        }
+      },
+      "kd25_conditional_minus_round2_kd25": {
+        "delta": -0.0008853034072282438,
+        "ci95": [
+          -0.0021777192356022454,
+          0.0003922192187733751
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.015001195245268474,
+          "ci95": [
+            -0.016852895074311737,
+            -0.01322425499414394
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": 0.006508735174602353,
+          "ci95": [
+            0.005071488643607779,
+            0.007843078935941664
+          ]
+        }
+      },
+      "kd25_conditional_minus_round2_hard": {
+        "delta": -0.0006555935659946092,
+        "ci95": [
+          -0.0017462645440995085,
+          0.0004779910473734361
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.0018646598064280943,
+          "ci95": [
+            -0.003729282163143735,
+            4.304243156232466e-05
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": -2.2273154338974152e-05,
+          "ci95": [
+            -0.0013541824881236285,
+            0.0013279455622022315
+          ]
+        }
+      },
+      "kd25_conditional_minus_pilot_kd50": {
+        "delta": -0.0016058676891930867,
+        "ci95": [
+          -0.0052714818217838195,
+          0.0019034958486201842
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.0335946771995203,
+          "ci95": [
+            -0.04002948785517002,
+            -0.026925915083156587
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": 0.015150175387644977,
+          "ci95": [
+            0.011856035135050359,
+            0.018563644583184984
+          ]
+        }
+      },
+      "kd25_conditional_minus_pilot_hard": {
+        "delta": -0.0021064176189750875,
+        "ci95": [
+          -0.005318943488452364,
+          0.0008402905944762744
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": -0.006315687932973791,
+          "ci95": [
+            -0.012861325303792293,
+            0.0002332741673287988
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": 9.8438259786138e-05,
+          "ci95": [
+            -0.0029659934110659136,
+            0.0031179684552654656
+          ]
+        }
+      },
+      "kd25_conditional_minus_hard1536": {
+        "delta": -0.0009748366299468826,
+        "ci95": [
+          -0.002701442517880979,
+          0.0007959334927480009
+        ],
+        "tie": {
+          "rows": 264,
+          "delta": 0.010221937713066091,
+          "ci95": [
+            0.007192744823512085,
+            0.013199314500191002
+          ]
+        },
+        "decisive": {
+          "rows": 504,
+          "delta": -0.006839813666763202,
+          "ci95": [
+            -0.008793633236996619,
+            -0.005023646848603405
+          ]
+        }
+      }
+    },
+    "official_eval": {
+      "rows": 1536,
+      "log_loss": {
+        "pilot_hard": 0.8801595584869748,
+        "pilot_kd50": 0.8791941386255351,
+        "round2_hard": 0.8783372509170352,
+        "round2_kd25": 0.8777434544839924,
+        "hard1536": 0.8790858326722706,
+        "kd25_conditional": 0.8782678190558881
+      },
+      "hard1536_minus_round2_hard": {
+        "delta": 0.0007485817552353727,
+        "ci95": [
+          -0.0003716449158434693,
+          0.0018301680423428441
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": -0.004915751720308377,
+          "ci95": [
+            -0.006916076739322835,
+            -0.0028678757298664023
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": 0.0029937175691781676,
+          "ci95": [
+            0.0017577774253023583,
+            0.004245938297809282
+          ]
+        }
+      },
+      "hard1536_minus_pilot_hard": {
+        "delta": -0.0010737258147042745,
+        "ci95": [
+          -0.0030601581204675655,
+          0.0008584673524090269
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": 0.007793653065542894,
+          "ci95": [
+            0.0038963999965344735,
+            0.01171388828578382
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": -0.0045884323526931515,
+          "ci95": [
+            -0.006978703524354084,
+            -0.002160381432036799
+          ]
+        }
+      },
+      "kd25_conditional_minus_round2_kd25": {
+        "delta": 0.0005243645718956816,
+        "ci95": [
+          -0.0002622957316447428,
+          0.0013119454908155992
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": -0.009006863747705164,
+          "ci95": [
+            -0.010374504559373157,
+            -0.007663279054476139
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": 0.004302196887664744,
+          "ci95": [
+            0.0035131394264180725,
+            0.005097502876814411
+          ]
+        }
+      },
+      "kd25_conditional_minus_round2_hard": {
+        "delta": -6.943186114695634e-05,
+        "ci95": [
+          -0.0008659444184020694,
+          0.0007675380810269163
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": 0.0009484660292976105,
+          "ci95": [
+            -0.0003689475214660221,
+            0.002346166583664542
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": -0.000472889570450439,
+          "ci95": [
+            -0.0014874070054577938,
+            0.0004878404596008072
+          ]
+        }
+      },
+      "kd25_conditional_minus_pilot_kd50": {
+        "delta": -0.0009263195696468727,
+        "ci95": [
+          -0.0029959020807572507,
+          0.0011897936842358496
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": -0.009897503150775802,
+          "ci95": [
+            -0.013745449210479767,
+            -0.006067747693201929
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": 0.00262953137705514,
+          "ci95": [
+            0.00020881972361632916,
+            0.005222772098917128
+          ]
+        }
+      },
+      "kd25_conditional_minus_pilot_hard": {
+        "delta": -0.0018917394310866032,
+        "ci95": [
+          -0.003817569478891532,
+          0.000232022247368531
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": 0.013657870815148881,
+          "ci95": [
+            0.009315427237660434,
+            0.017908185946761638
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": -0.00805503949232176,
+          "ci95": [
+            -0.010229280482712065,
+            -0.005676279042881813
+          ]
+        }
+      },
+      "kd25_conditional_minus_hard1536": {
+        "delta": -0.000818013616382329,
+        "ci95": [
+          -0.0018904427364394552,
+          0.00031682529037450446
+        ],
+        "tie": {
+          "rows": 436,
+          "delta": 0.005864217749605987,
+          "ci95": [
+            0.0037924523922412278,
+            0.008005902896535872
+          ]
+        },
+        "decisive": {
+          "rows": 1100,
+          "delta": -0.003466607139628607,
+          "ci95": [
+            -0.004747015290730864,
+            -0.002227403494383886
+          ]
+        }
+      }
+    }
+  },
+  "arms": {
+    "pilot_hard": [
+      {
+        "arm": "pilot_hard",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11314135040,
+          "encode_seconds": 33.304938402958214,
+          "forward_seconds": 714.2510579829104
+        },
+        "end_to_end_seconds": 759.746717819944
+      },
+      {
+        "arm": "pilot_hard",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 37.53368985187262,
+          "forward_seconds": 764.8982828829903
+        },
+        "end_to_end_seconds": 814.7077049601357
+      }
+    ],
+    "pilot_kd50": [
+      {
+        "arm": "pilot_kd50",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11314135040,
+          "encode_seconds": 33.363927303114906,
+          "forward_seconds": 714.134285061853
+        },
+        "end_to_end_seconds": 758.7659233149607
+      },
+      {
+        "arm": "pilot_kd50",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 37.03731555608101,
+          "forward_seconds": 763.7975685130805
+        },
+        "end_to_end_seconds": 812.2942339179572
+      }
+    ],
+    "round2_hard": [
+      {
+        "arm": "round2_hard",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11314135040,
+          "encode_seconds": 33.79925181809813,
+          "forward_seconds": 715.5448899290059
+        },
+        "end_to_end_seconds": 760.3773273590486
+      },
+      {
+        "arm": "round2_hard",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 37.58593874704093,
+          "forward_seconds": 765.8818795359693
+        },
+        "end_to_end_seconds": 814.5273437378928
+      }
+    ],
+    "round2_kd25": [
+      {
+        "arm": "round2_kd25",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11314135040,
+          "encode_seconds": 33.73096604808234,
+          "forward_seconds": 715.1444599430542
+        },
+        "end_to_end_seconds": 759.553958220873
+      },
+      {
+        "arm": "round2_kd25",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 0,
+        "updates": 0,
+        "training_seconds": 0.0,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10513022976,
+          "encode_seconds": 37.27643567812629,
+          "forward_seconds": 763.7645511308219
+        },
+        "end_to_end_seconds": 812.0707368790172
+      }
+    ],
+    "hard1536": [
+      {
+        "arm": "hard1536",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 11064.457862271229,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11672748032,
+          "encode_seconds": 47.98815328814089,
+          "forward_seconds": 718.515468460042
+        },
+        "end_to_end_seconds": 11842.553743588971
+      },
+      {
+        "arm": "hard1536",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 11064.518565185135,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10305404928,
+          "encode_seconds": 54.581612959038466,
+          "forward_seconds": 760.6951389680617
+        },
+        "end_to_end_seconds": 11890.888482739916
+      }
+    ],
+    "kd25_conditional": [
+      {
+        "arm": "kd25_conditional",
+        "rank": 0,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9742.657079520868,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 11727273984,
+          "encode_seconds": 45.38952086493373,
+          "forward_seconds": 717.3505000520963
+        },
+        "end_to_end_seconds": 10517.347307114862
+      },
+      {
+        "arm": "kd25_conditional",
+        "rank": 1,
+        "world_size": 2,
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "labels": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "initial_adapter": {
+            "adapter_model.safetensors": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+            "adapter_config.json": "0943ba5b1cce24924ab9868037c1f7952fbe78152597c1d90bbfe303b67d6df9"
+          },
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "weight_decay": 0.01,
+          "warmup_fraction": 0.05,
+          "training_tokens": 1024,
+          "acceptance": {
+            "tokens": 1536,
+            "orders": "ab_ba_mean",
+            "reference": {
+              "hard1536": "round2_hard",
+              "kd25_conditional": "round2_kd25"
+            },
+            "schedule": "near8192"
+          },
+          "microbatch_per_card": 1,
+          "effective_batch": 16,
+          "epochs": 1,
+          "steps_per_arm": 512,
+          "seed": 42,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "evaluation_adapters": {
+            "pilot_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/hard/adapter",
+              "files": {
+                "adapter_config.json": "9c5f3bc95b5af7f56032b69c3c0c64bb709cde0ee7b519c6d565c8a237a8cff2",
+                "adapter_model.safetensors": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90"
+              }
+            },
+            "pilot_kd50": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-4096-16dfa31000/qwen-r-student/runs/144344/kd/adapter",
+              "files": {
+                "adapter_config.json": "1bda20e0e37a657ab05a7836f055408f1722841f2d7ee7a7bc4ca06036df3f9d",
+                "adapter_model.safetensors": "45777805ae3372e468d18ec6815f9c5ee98a1896725583d0d99df91f4395959d"
+              }
+            },
+            "round2_hard": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/hard/adapter",
+              "files": {
+                "adapter_config.json": "88a0ed4684e280aecbf1b61b73cc3c418e6134167351541a0b51afa2db2ba9c7",
+                "adapter_model.safetensors": "797305cb66af92f6dfc6c880f37fa524d6c0fd8aefd87dba46e364589ca3a0c8"
+              }
+            },
+            "round2_kd25": {
+              "remote_path": "fite3010-qwen-f0/runs/bonsai2-27b-261126/teacher-round2-4096-fd34a2a442/qwen-r-student/runs/144791/kd25/adapter",
+              "files": {
+                "adapter_config.json": "65db7f2062b58cf3efe48a945f412bacffa5fbcdb8103f285058e1cdd79a5496",
+                "adapter_model.safetensors": "a076defd70d67a05389ebe643a9e171d724dd8070d481e7a4758d35600fcca86"
+              }
+            }
+          },
+          "report_outcome_strata": true,
+          "paired_comparisons": [
+            [
+              "hard1536",
+              "round2_hard"
+            ],
+            [
+              "hard1536",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "round2_kd25"
+            ],
+            [
+              "kd25_conditional",
+              "round2_hard"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_kd50"
+            ],
+            [
+              "kd25_conditional",
+              "pilot_hard"
+            ],
+            [
+              "kd25_conditional",
+              "hard1536"
+            ]
+          ]
+        },
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "training_rows": 8192,
+        "updates": 512,
+        "training_seconds": 9742.685893066926,
+        "evaluation": {
+          "rows": 1152,
+          "schedule": "near8192",
+          "batches": 316,
+          "oom_retries": 0,
+          "peak_reserved_bytes": 10307502080,
+          "encode_seconds": 52.06041447306052,
+          "forward_seconds": 756.4253068938851
+        },
+        "end_to_end_seconds": 10562.635193306021
+      }
+    ]
+  },
+  "wall_seconds": 25942.498407684034,
+  "files": {
+    "completed-teacher.json": "ad6722e173c64bbd85bd0797a376fb57d0659010f4cf8d90e00a8dcc71572eb2",
+    "completed-arms.json": "f4651a5c3a735ac733d2afa0ba66632eca86de1534efcb3d5e3586bd86bd872f",
+    "round2_kd25/rank-0-receipt.json": "5ef25c4da859b3977dd82f5f5e10f5a3797bac0d586b27bdbd8574a2d83f197e",
+    "round2_kd25/rank-1-receipt.json": "c1e7b5bcd9e1b557d95bfb8643e9a86d05cfc8f2ad097dcd5b9e639ac37d35ad",
+    "round2_kd25/predictions-1536-1.csv": "ac45a2ae87ece2ffa912ff813beb0add688e753cec48ed0001cc4f9fec669dc8",
+    "round2_kd25/predictions-1536-0.csv": "9f75870596748e3f60d27bda0a22070fc1f6d0d883e027951c727be484b3b3ab",
+    "kd25_conditional/rank-0-receipt.json": "dbfdfe6568a286f2eb49be1d7e0215cb025342037145bc596d9e79c171f2c487",
+    "kd25_conditional/rank-1-receipt.json": "e7fd946a8bf6eadb18430deceba45ee780d1fc3d884dee5dbe52d6646767a0ca",
+    "kd25_conditional/predictions-1536-0.csv": "5e86b205d62001d8f9ad34881dc9cf20a3a97ed50f966e0d6defea882d796964",
+    "kd25_conditional/predictions-1536-1.csv": "8ac567943c6b801ee85add21030c7ab0324adcbe2836727b92aafb2e1081d16e",
+    "pilot_kd50/rank-0-receipt.json": "3f557feee4b4a2b39852dcc6c63fa8251a9e31ad7dc7374ae88220d6cc2a4f81",
+    "pilot_kd50/predictions-1536-1.csv": "610045e7d6026d528ff46808f749c9d9907ce4e3d13e120cba762072ea5fd339",
+    "pilot_kd50/rank-1-receipt.json": "dc884d0a12beaa296a03d14d567b6da8738eb801f1d6fe9a56704a43f5a8d24f",
+    "pilot_kd50/predictions-1536-0.csv": "7a3b2bb149f75f24db709fd30c3d9089d45206f100eed3477984c42ab4b864b3",
+    "hard1536/rank-0-receipt.json": "e7a189ef1180cac1b69fec521410c57ab5d11b0bf8c932d2ca2620d13a71a074",
+    "hard1536/rank-1-receipt.json": "fcd1d8cb626d4e92fef0e2443e290a7ccabc1505c46f1ad9bc83f3f3fc823ceb",
+    "hard1536/predictions-1536-1.csv": "27971b516252a5b13473ec0ded361c527dd085a596337e76f8f6ea2c64a336e6",
+    "hard1536/predictions-1536-0.csv": "6863ae23d5f2636a8160dd848a1410243f8e4ffe5eb71e3a36b4d71046f3acd2",
+    "pilot_hard/predictions-1536-1.csv": "57aecafd163d8937363335a1a5f93bb0bb35ca6406f0eb8351f208994b53df1c",
+    "pilot_hard/predictions-1536-0.csv": "05c2e67ac9df85fa14ab2a1f01205570c36336f9bc8ba09202315a376e918a41",
+    "pilot_hard/rank-0-receipt.json": "c1af47ada3ee4b0a3f3a402a7cd3ccc321570ccece4a37792351d037aacfab99",
+    "pilot_hard/rank-1-receipt.json": "c0e55706fdf1b3935716f4d17a8eb9d2adbb8a8bf3e2a36a88a955f6cab81e00",
+    "round2_hard/rank-0-receipt.json": "8451260592eaf3987ac9b3d4ed77c8a448c4dbe297c1ded6a1fd0ed93d320f39",
+    "round2_hard/rank-1-receipt.json": "1d99a0f7d999e7a7c918a2bcdc60d0276c43d289df229aab5b30752765fdab2d",
+    "round2_hard/predictions-1536-0.csv": "9de28da8480c954242fd4c1f7000b11a465ea1686625093e0c785be1773f50a7",
+    "round2_hard/predictions-1536-1.csv": "9293518d5688cea5486d340b0dbddbde2d0893a190a71586ce7ef00865ab177e",
+    "kd25_conditional/adapter/adapter_config.json": "fa82416c69c5e1acd0c697d018e52f7af197d4165b4dc94a36b8c39af35af1be",
+    "kd25_conditional/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "kd25_conditional/adapter/adapter_model.safetensors": "179652cfe812e8f2e45459f6df408c38d86015cab22e41011036a3e125ecd8a1",
+    "hard1536/adapter/README.md": "a8ff7375e1c3a8fe4e45ce6590f1c19da7076d2c80e97126fc6f3d4e00c1ed7b",
+    "hard1536/adapter/adapter_model.safetensors": "fef68294f194669c1e15b3ef6e925f095851f6d1bbb9fdfbe0c80e0db72e555b",
+    "hard1536/adapter/adapter_config.json": "770e0c9d56b04903c41321e957c0a351edfc9563762fd8b88af343a2171d7a61"
+  }
+}

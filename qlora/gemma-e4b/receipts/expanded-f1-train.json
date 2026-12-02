@@ -1,0 +1,8 @@
+{
+  "rows": 15345,
+  "log_loss": 0.893165001788092,
+  "validation_sha256": "efc18ef088b09b6e62a61bd31fd4dea64030f8d7ef4437bd320c203734b6862d",
+  "validation_ids_sha256": "2342206c35cfe9aea7447073132c46894c738b561612a4f0ebcdd826db9b2795",
+  "train_seconds": 96994.4989150695,
+  "validation_seconds": 3497.9563009750564
+}

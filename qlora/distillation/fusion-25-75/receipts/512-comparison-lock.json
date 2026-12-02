@@ -1,0 +1,17 @@
+{
+  "seed_for_new_validation_rows": 20261128,
+  "existing_validation_rows": 1024,
+  "new_validation_rows": 1024,
+  "evaluation_ids_sha256": "94ce230e55ab62bcbee035a05601877142835119e6fea9f4eef9c513958319bc",
+  "external_sha256": "4bbe17358715eff68ff5a77385d8448ee45009f07bb22afb8f385ff99e60287d",
+  "repeat_supervision_sha256": "4f413a93da04de852fb284cb1c5eef51e4c16be9fb58edfbc2cc2df2a5f1d55e",
+  "expand_supervision_sha256": "3030f3c75d5445571cd530632b7b8e248daed2a9a599c2567d9798dcb4de8ae5",
+  "contains_original_4096": true,
+  "remaining_external_rows": 2037,
+  "updates_per_arm": 512,
+  "teacher_weights": {
+    "gemma": 0.25,
+    "qwen_r": 0.75
+  },
+  "soft_weight": 0.5
+}

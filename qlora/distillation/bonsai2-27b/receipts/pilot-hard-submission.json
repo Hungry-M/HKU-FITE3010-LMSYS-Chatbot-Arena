@@ -1,0 +1,14 @@
+{
+  "notebook": "https://www.kaggle.com/code/hungrym/fite3010-qwen-r-hard-144344-wide-scoring",
+  "version": 1,
+  "sha256": "422ddec6c64fe025d06dd7a2b13560710319075c32a7bc9760353f403d5a1be9",
+  "adapter_sha256": "c42428ebb6d95334e456866990deebad23a467839857196687e2404bec293d90",
+  "rows": 3,
+  "wall_seconds": 329.063639422,
+  "ref": "59080797",
+  "state": "COMPLETE",
+  "public_score": "0.87666",
+  "private_score": "0.96308",
+  "verified_at": "2026-11-29T21:51:04.686613+08:00",
+  "error": null
+}

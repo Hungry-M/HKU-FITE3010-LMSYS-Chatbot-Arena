@@ -1,0 +1,9 @@
+{
+  "url": "https://www.kaggle.com/code/hungrym/fite3010-expanded-gemma-2048-scoring",
+  "version": 1,
+  "source_sha256": "aa5a16e13d81a67e62d900f2e1d24d369e445b74a449e6525208599055a24124",
+  "private": true,
+  "internet": false,
+  "gpu": "NvidiaTeslaT4",
+  "wall_seconds": 32400
+}

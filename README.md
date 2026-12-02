@@ -1,5 +1,7 @@
 # FITE3010 Final Project: LMSYS Chatbot Arena
 
+QLoRA training, model assets, fusion, inference speedups, and distillation are indexed in the [QLoRA release guide](qlora/README.md).
+
 Human preference prediction for the LMSYS Chatbot Arena dataset. Given a user
 prompt and two anonymous chatbot responses, the task is to estimate the
 probabilities that response A wins, response B wins, or the comparison is a tie.

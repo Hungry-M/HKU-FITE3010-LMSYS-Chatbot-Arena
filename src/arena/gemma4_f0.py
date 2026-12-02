@@ -12,13 +12,14 @@ from pathlib import Path
 from time import perf_counter
 
 import numpy as np
+import pandas as pd
 import torch
 import torch.distributed as dist
 from torch import nn
 from torch.nn.parallel import DistributedDataParallel
 from transformers import AutoTokenizer
 
-from arena.data import LABEL_COLUMNS
+from arena.data import ID_COLUMN, LABEL_COLUMNS
 from arena.gemma4_f0_checkpoint import read_checkpoint, restore_checkpoint, write_checkpoint
 from arena.gemma4_f0_plan import average_answer_orders, ddp_batch, learning_rate, run_lock, score_validation_shards
 from arena.gemma4_qlora import _attach_lora, _collate, _encode_rows, _load_base, _parameter_groups, _predict
@@ -102,21 +103,23 @@ def _validate(model, validation, encoder, pad_id, device, rank, world_size, *, s
         workers = [torch.empty_like(padded) for _ in range(world_size)]
         dist.all_gather(workers, padded)
     if rank != 0:
-        return None
+        return None, None
     shards = [
         batch[:len(validation.iloc[worker::world_size])].cpu().numpy()
         for worker, batch in enumerate(workers)
     ]
-    return score_validation_shards(validation, shards)
+    return score_validation_shards(validation, shards), shards
 
 
-def _write_result(output, model, receipt):
+def _write_result(output, model, receipt, predictions=None):
     # Make the final adapter and receipt visible as a pair. A failed export leaves
     # the last optimizer checkpoint available so resume can rerun validation.
     with tempfile.TemporaryDirectory(dir=output, prefix=".result-") as stage:
         ready = Path(stage) / "result"
         ready.mkdir()
         model.save_pretrained(ready / "adapter", safe_serialization=True, save_embedding_layers=False)
+        if predictions is not None:
+            predictions.to_csv(ready / "validation.csv", index=False)
         (ready / "receipt.json").write_text(
             json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8",
         )
@@ -127,6 +130,7 @@ def _run(
     training, validation, epoch, settings, plan, output, *,
     rank, world_size, resume, checkpoint_every, max_updates_this_run, swap_average=False,
     model_loader=_load_base, encoder=None, run_prefix="gemma4_e4b_qlora",
+    export_validation_predictions=False,
 ):
     device = torch.device("cuda", rank)
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}[settings["compute_dtype"]]
@@ -218,7 +222,7 @@ def _run(
     validation_started = perf_counter()
     if rank == 0 and swap_average:
         print("Started swap-averaged validation", flush=True)
-    log_loss = _validate(model, validation, encoder, pad_id, device, rank, world_size, swap_average=swap_average)
+    log_loss, shards = _validate(model, validation, encoder, pad_id, device, rank, world_size, swap_average=swap_average)
     if rank == 0:
         fold = plan.get("fold", 0)
         receipt = {
@@ -235,7 +239,14 @@ def _run(
             f"f{fold}_validation_log_loss": log_loss,
             "target_module_counts": target_counts,
         }
-        _write_result(output, model, receipt)
+        predictions = None
+        if export_validation_predictions:
+            values = np.empty((len(validation), len(LABEL_COLUMNS)), dtype=shards[0].dtype)
+            for worker, probabilities in enumerate(shards):
+                values[worker::world_size] = probabilities
+            predictions = pd.DataFrame(values, columns=LABEL_COLUMNS)
+            predictions.insert(0, ID_COLUMN, validation[ID_COLUMN].to_numpy())
+        _write_result(output, model, receipt, predictions)
         print(json.dumps(receipt, indent=2, allow_nan=False), flush=True)
 
 
