@@ -5,3 +5,6 @@
 *.png binary
 *.jpg binary
 *.pdf binary
+
+# Keep the scored Kaggle export byte-identical to its SHA-256 receipt.
+notebooks/submit_gemma12_direct_pe.ipynb -text !eol whitespace=cr-at-eol

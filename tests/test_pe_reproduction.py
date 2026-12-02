@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from arena.pe_calibration import apply_histogram, fit_histogram
+from arena.pe_calibration import apply_histogram, apply_tie_only, fit_histogram
 from arena.pe_input import format_turns, iter_model_inputs
 
 
@@ -55,3 +55,20 @@ def test_empirical_calibration_is_symmetric_and_normalized():
     np.testing.assert_allclose(apply_histogram(p[:, [1, 0, 2]], table), predicted[:, [1, 0, 2]])
     assert (predicted > 0).all()
     assert predicted[-1, 0] == predicted[-1, 1]
+
+
+def test_tie_only_keeps_original_ab_odds_and_uniform_fallback():
+    config_path = Path(__file__).resolve().parents[1] / "configs/pe_calibration_f0.json"
+    config = json.loads(config_path.read_bytes())
+    raw = np.array([[0.7, 0.2, 0.1], [0.01, 0.01, 0.98], [0.0, 0.0, 0.0]])
+    valid = np.array([True, True, False])
+    probabilities = apply_tie_only(raw, valid, config)
+
+    floored = 0.97 * raw[valid] + 0.01
+    original_odds = (floored[:, 0] / floored[:, 1]) ** config["inverse_temperature"]
+    np.testing.assert_allclose(probabilities[valid, 0] / probabilities[valid, 1], original_odds)
+    np.testing.assert_allclose(probabilities.sum(axis=1), 1)
+    np.testing.assert_allclose(probabilities[~valid], 1 / 3)
+    np.testing.assert_allclose(apply_tie_only(raw[:, [1, 0, 2]], valid, config), probabilities[:, [1, 0, 2]])
+    with pytest.raises(ValueError, match="matching boolean validity mask"):
+        apply_tie_only(raw, [1, 1, 0], config)

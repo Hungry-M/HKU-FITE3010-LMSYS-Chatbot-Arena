@@ -1,10 +1,22 @@
 # Prompt Engineering for Arena Preference Prediction
 
-The strongest prompt-engineering result so far is a fixed probability blend. On
-144 fresh F0 development questions, **50% expanded character-SVD LightGBM +
-50% Gemma 12B short-reasoning V1** lowered Log Loss from **1.0150 to 0.9312**
-(paired 95% CI for the change **[−0.1579, −0.0126]**). Gemma 12B alone scored
-1.2110. Both fixed blends below are candidates for F1 confirmation.
+The scored PE delivery is frozen Gemma 4 12B IT with zero-shot direct A/B/tie
+readout and supervised probability calibration. Kaggle submission `58939834`
+scored **1.01479 Public / 1.08421 Private**. The
+[reproducibility index](pe_reproducibility.md) links the scored Notebook, exact
+prompts, pinned model identifiers, training and evaluation sets, and the
+teacher/student records for other project routes.
+
+The earlier prompt-engineering research baseline is **Gemma 12B V1 with tie-only
+calibration**. On 512 fresh F2 prompt groups, the change lowered weighted Log
+Loss from **1.02507 to 1.00386** (paired difference **−0.02121**, 95% CI
+**[−0.03025, −0.01235]**). The offline single-T4 run processed 0.066 questions
+per second. The result serves as the standalone prompt-judging reference.
+
+An earlier fixed blend of 50% expanded character-SVD LightGBM and 50% Gemma
+12B short-reasoning V1 lowered Log Loss from 1.0150 to 0.9312 on 144 fresh F0
+questions (paired 95% CI for the change [−0.1579, −0.0126]). The F1 blend
+comparisons below had intervals that included zero.
 
 ## Evaluation setup
 
@@ -184,6 +196,115 @@ raw short V1 probabilities with `0.97 * p + 0.01`. Pass the floored matrix and
 the saved `histogram` object to `apply_histogram`, or apply a softmax to
 `inverse_temperature * log(p) + [0, 0, tie_logit_offset]`. Emit a uniform row
 for an invalid prediction. No extra model call is needed for either correction.
+
+## Independent F1 confirmation of the prompt and calibration
+
+At the F1 stage, we retained **Gemma 12B short-reasoning V1 with the original
+frozen F0 calibrator** after evaluating 512 fresh prompt groups. We ran V1 and a
+paraphrase of its output instructions with seeds 42 and 43. Both prompts used
+the original calibrator. A second comparison reused the two V1 runs to test a
+calibrator that adjusts tie probability and conditional A/B odds separately.
+Its three parameters came from 141 valid F0 predictions. We averaged the two
+seed losses per question, used a paired bootstrap within length bands, and
+weighted the overall estimate by the eligible F1 length distribution.
+
+| F1 length band | Groups | V1 | Paraphrase | V1 with separate calibration | Frozen character ML | Paraphrase minus V1 (95% CI) | Separate minus original calibration (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overall (weighted) | 512 | 1.02339 | 1.03924 | 1.02013 | 0.99584 | +0.01585 [−0.02492, +0.05634] | −0.00326 [−0.02130, +0.01577] |
+| Short | 128 | 0.93039 | 0.95425 | 0.94113 | 1.01936 | +0.02387 [−0.04909, +0.09480] | +0.01074 [−0.01516, +0.04070] |
+| Medium | 128 | 1.07393 | 1.08453 | 1.06399 | 0.97062 | +0.01060 [−0.05131, +0.07319] | −0.00993 [−0.03940, +0.02080] |
+| Long | 144 | 1.02830 | 1.04681 | 1.02264 | 1.03128 | +0.01852 [−0.03413, +0.07230] | −0.00565 [−0.03068, +0.02015] |
+| Tail | 112 | 1.12600 | 1.13124 | 1.08400 | 1.04304 | +0.00524 [−0.05773, +0.06952] | −0.04200 [−0.06598, −0.01769] |
+
+Weighted accuracy was 51.55% for V1, 52.29% for the paraphrase, 51.66% for
+V1 with separate calibration, and 51.57% for character ML. All 12 semantic
+controls passed. V1 had 1,009 valid predictions out of 1,024 and the
+paraphrase had 1,019. The remaining predictions used the uniform fallback.
+Both comparisons required an overall 95% interval below zero to adopt the
+change.
+
+The exploratory tail gain for the paraphrase did not replicate. Separate
+calibration reduced the weighted tie-versus-winner loss by 0.01469 and
+increased the weighted conditional A/B loss by 0.01143. Its tail result is
+a subgroup finding. The tail accounted for 0.97% of the weighted population.
+
+## Independent F2 confirmation of tie-only calibration
+
+The standalone PE baseline is **Gemma 12B V1 with tie-only calibration**. A
+private offline Kaggle Notebook ran one V1 inference per prompt group on 512
+fresh F2 groups with seed 42. Both calibrators used the same predictions. The
+candidate recalibrates the tie probability with frozen F0 coefficients and
+keeps the original conditional A/B probabilities. We weighted the overall
+scores by the eligible F2 length distribution and used a paired bootstrap
+within the four length bands.
+
+| F2 length band | Groups | Original Log Loss | Tie-only Log Loss | Paired change (95% CI) | Valid predictions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Overall (weighted) | 512 | 1.02507 | 1.00386 | −0.02121 [−0.03025, −0.01235] | 503/512 |
+| Short | 128 | 0.98532 | 0.96344 | −0.02188 [−0.03989, −0.00531] | 125/128 |
+| Medium | 192 | 1.03968 | 1.01765 | −0.02203 [−0.03507, −0.00996] | 190/192 |
+| Long | 128 | 1.04998 | 1.02998 | −0.02000 [−0.03894, −0.00294] | 124/128 |
+| Tail | 64 | 1.01979 | 1.01978 | −0.00001 [−0.02307, +0.01969] | 64/64 |
+
+Both calibrators scored 53.19% weighted accuracy. All three semantic controls
+passed. Nine predictions used the uniform fallback. The offline run took
+2 hours 9 minutes on one T4. The overall interval met the adoption criterion.
+
+Pass the raw A/B/tie matrix, a Boolean format-validity mask, and the frozen
+configuration to `apply_tie_only`. It applies the probability floor and
+returns three normalized probabilities per row. [Calibration function](../src/arena/pe_calibration.py)
+· [Frozen configuration](../configs/pe_calibration_f0.json)
+
+### Reproduce the F2 score from saved predictions
+
+With the repository dependencies installed, put the local F2 scoring input
+at `artifacts/pe/f2-scoring-input.json` and run this command from the repository
+root. The scorer reads the two calibrators from the checked-in configuration.
+
+```text
+python scripts/score_pe_tie_f2.py artifacts/pe/f2-scoring-input.json
+```
+
+The input SHA-256 is
+`ae5d1a4a04ffeef6af60eebafd3cb3f48891a6eea2dd970fdb81297f52ebf1a4`.
+It contains the 512 anonymous case aliases in the frozen scoring order,
+length bands, development labels, validity flags, and raw V1 probabilities.
+The scorer prints weighted and per-band Log Loss, paired 95% intervals,
+accuracy, and valid counts. The paired bootstrap uses 10,000 draws and seed
+`20261119`. Scoring runs locally on CPU.
+
+## Dual-T4 direct scoring on the same F2 cohort
+
+A private offline run used one Gemma 12B replica per T4 to score the A/B/tie
+labels directly from the full dialogue. It ran once on each of the same 512
+F2 prompt groups. We fit its original calibrator on 144 early F0 predictions
+and compared the frozen output with the saved V1 tie-only baseline.
+
+| F2 length band | Groups | V1 Log Loss | Direct Log Loss | Direct minus V1 (95% paired CI) |
+| --- | ---: | ---: | ---: | ---: |
+| Overall (weighted) | 512 | 1.00386 | 1.02407 | +0.02021 [−0.03116, +0.07250] |
+| Short | 128 | 0.96344 | 1.01593 | +0.05249 [−0.05075, +0.15158] |
+| Medium | 192 | 1.01765 | 1.03320 | +0.01555 [−0.05866, +0.08868] |
+| Long | 128 | 1.02998 | 1.01622 | −0.01376 [−0.10980, +0.08182] |
+| Tail | 64 | 1.01978 | 0.97133 | −0.04845 [−0.16805, +0.07025] |
+
+The run took 14 minutes 22 seconds. All six controls passed and 511 of 512
+predictions were valid. One tail request timed out and used the uniform
+fallback. Length-weighted throughput was 1.103 questions per second. The
+observed durations project to 6.35 hours for 25,000 questions, including
+fixed overhead. Weighted accuracy was 53.19% for V1 and 50.75% for direct
+scoring.
+
+The standalone F2 reference is V1 with tie-only calibration. In a post-hoc
+replay, applying a separate F0-fitted tie correction to the direct scores
+gave 1.00960 Log Loss. The paired change from V1 was +0.00574
+[−0.04321, +0.05521]. This candidate requires a separate development check
+before adoption.
+
+We tested the fast candidate in Kaggle Late Submission `58939834`. The
+offline dual-T4 Notebook used direct scoring with the separate F0-fitted
+tie correction and scored **1.01479 public / 1.08421 private**. We verified
+the completed submission on November 27 (UTC+8). [Submission Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-gemma-12b-direct-pe-late-submission/versions/1)
 
 ## Recompute the fixed blend
 

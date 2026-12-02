@@ -3,6 +3,9 @@
 This directory stores the two-page report source, final PDF, figures, and
 leaderboard evidence.
 
+The [PE reproducibility index](pe_reproducibility.md) records the scored
+Notebook, prompts, data splits, pinned model IDs and related training runs.
+
 The final report must cover:
 
 - problem and data;

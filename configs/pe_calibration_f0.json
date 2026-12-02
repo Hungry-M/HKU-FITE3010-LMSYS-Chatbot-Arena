@@ -5,6 +5,11 @@
   "prior_count_per_bin": 20,
   "inverse_temperature": 0.4577193455912219,
   "tie_logit_offset": 0.5096115350328398,
+  "standalone_tie_calibration": {
+    "probability_floor": 0.01,
+    "slope": 0.35208505,
+    "intercept": 0.00777969
+  },
   "histogram": {
     "tie": {
       "boundaries": [

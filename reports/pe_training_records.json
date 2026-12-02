@@ -1,0 +1,763 @@
+{
+  "scope": "PE provenance index; only the referenced classifier routes update weights. Paths under tmp/ are relative to the shared FITE3010 workspace.",
+  "gemma_e4b_expanded": {
+    "score": {
+      "ref": "58681505",
+      "status": "COMPLETE",
+      "public_score": "0.89455",
+      "private_score": "0.97643"
+    },
+    "training_receipt_path": "tmp/gemma4-expanded-f0/training-receipt.json",
+    "receipt": {
+      "settings": {
+        "model_id": "google/gemma-4-E4B-it",
+        "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "comparison_model_id": "Qwen/Qwen3.5-9B",
+        "comparison_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "attention": "sdpa",
+        "padding_side": "right",
+        "max_tokens": 2048,
+        "head": "score",
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "warmup_fraction": 0.05,
+        "effective_batch_size": 16,
+        "microbatch_size": 1,
+        "seed": 42,
+        "compute_dtype": "fp16"
+      },
+      "official_training_rows": 30483,
+      "extension_training_rows": 107581,
+      "extension_csv_sha256": "e8194aaa216bedde3d986e4c861c3d6ff522aa88cd3280799f5434071b635b45",
+      "extension_official_development_prompt_overlap": 0,
+      "trained_rows": 138064,
+      "optimizer_updates": 8629,
+      "training_seconds": 96955.51585667476,
+      "validation_seconds": 3576.5590890059248,
+      "f0_validation_log_loss": 0.90587941552832,
+      "training_ids_sha256": "a886f20844d29cbce90fcb78eaed7cdbd95d4cb47c71f17d78f7033ce509afa2",
+      "validation_ids_sha256": "fcaf4595f521ac99be1526076c3a945d973f45d5e00f761442f939723b3ef18b"
+    }
+  },
+  "qwen_r": {
+    "base": {
+      "model_id": "empero-ai/Qwen3.8-9B-Distill",
+      "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+      "comparison_model_id": "google/gemma-4-E4B-it",
+      "comparison_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c"
+    },
+    "stage_counts": [
+      30483,
+      16384,
+      4096
+    ],
+    "adapter_sha256": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+    "initial_fit": {
+      "training_csv_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+      "settings": {
+        "model_id": "empero-ai/Qwen3.8-9B-Distill",
+        "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+        "comparison_model_id": "google/gemma-4-E4B-it",
+        "comparison_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "attention": "sdpa",
+        "padding_side": "right",
+        "max_tokens": 1024,
+        "head": "score",
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj",
+          "in_proj_qkv",
+          "out_proj"
+        ],
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "learning_rate": 0.0001,
+        "weight_decay": 0.01,
+        "warmup_fraction": 0.05,
+        "effective_batch_size": 16,
+        "microbatch_size": 1,
+        "seed": 42,
+        "compute_dtype": "fp16",
+        "initial_loss_scale": 1.0,
+        "qwen_fast_path": false,
+        "flash_linear_attention_version": null,
+        "fla_core_version": null,
+        "causal_conv1d_version": null
+      },
+      "optimizer_updates": 1906,
+      "trained_rows": 30483,
+      "training_seconds": 36239.22670818644
+    },
+    "final_fit": {
+      "settings": {
+        "model_id": "empero-ai/Qwen3.8-9B-Distill",
+        "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+        "comparison_model_id": "google/gemma-4-E4B-it",
+        "comparison_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "attention": "sdpa",
+        "padding_side": "right",
+        "max_tokens": 1024,
+        "head": "score",
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj",
+          "in_proj_qkv",
+          "out_proj"
+        ],
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "learning_rate": 1e-05,
+        "weight_decay": 0.01,
+        "warmup_fraction": 0.05,
+        "effective_batch_size": 16,
+        "microbatch_size": 1,
+        "seed": 42,
+        "compute_dtype": "fp16",
+        "initial_loss_scale": 1.0
+      },
+      "rows": 4096,
+      "updates": 256,
+      "training_seconds": 5201.354726383695,
+      "ids_sha": "0f2376926d9074323850a370ae2568b75bc4acf08d1e83e425d3018aaf9fb17c",
+      "parent_adapter_sha": "431971afcd3583f69ee096df9cfa7bbc3f9ed619a443788de8174c578a7e2115"
+    },
+    "validation": {
+      "official_eval": {
+        "rows": 15439,
+        "canonical_groups": 13707,
+        "exact_full_prompt_overlap_with_all_training_stages": 0,
+        "missing_or_failed_rows": 0,
+        "log_loss": 0.8908002266535752,
+        "sha256": "af4b055f2d756c28463a6c2ecbb722905c6c4fd76d5c4deb80fc4f5eade09acd"
+      },
+      "external_eval": {
+        "rows": 4096,
+        "canonical_groups": 4096,
+        "exact_full_prompt_overlap_with_all_training_stages": 0,
+        "missing_or_failed_rows": 0,
+        "log_loss": 0.9789109359805654,
+        "sha256": "bddcfceada4b2714c736ce99664864e68607a2f1aa552ad50ad4135436f51818"
+      }
+    },
+    "source_sets": {
+      "external_train": {
+        "rows": 16384,
+        "id_sha": "fe4d25c2cfa57c09f5e795c780ac2f87515d04cecc04c4db27871919819a7d2c",
+        "votes": {
+          "model_a": 5210,
+          "tie": 2925,
+          "tie (bothbad)": 2938,
+          "model_b": 5311
+        }
+      },
+      "external_eval": {
+        "rows": 4096,
+        "id_sha": "f917ff39c129c672873cd2f3b9fe5214c31ffe07f671910db9d585fe21e80678",
+        "votes": {
+          "model_b": 1332,
+          "tie (bothbad)": 719,
+          "tie": 683,
+          "model_a": 1362
+        }
+      },
+      "official_review": {
+        "rows": 4096,
+        "id_sha": "0f2376926d9074323850a370ae2568b75bc4acf08d1e83e425d3018aaf9fb17c"
+      },
+      "file_sha": {
+        "external_train.jsonl": "526e190523babc9525cfbbcc85b452958207a460080914cf242976f9f9dd8604",
+        "external_eval.jsonl": "a7a30ce26cc3bcac4d101fd9accaa85384e77489639b052507255536981168e7",
+        "official_train.txt": "ec68f68f1d634023846dd891ec29ba970b7ef7c266d2744db9a7d4f7f7998c25",
+        "official_review.txt": "0f2376926d9074323850a370ae2568b75bc4acf08d1e83e425d3018aaf9fb17c"
+      }
+    },
+    "data_and_predictions_release": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/arena-datasets-repro-v1",
+    "adapter_release": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/qwen-r-arena16k-4acfef26af"
+  },
+  "bonsai_teacher": {
+    "manifest": {
+      "farm_job": 143800,
+      "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+      "adapter_parameters": 100154371,
+      "train_max_tokens": 1024,
+      "eval_max_tokens": 1536,
+      "rank": 16,
+      "alpha": 32,
+      "class_order": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "base": {
+        "model": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+        "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+        "file": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+        "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
+        "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/839bd57023c1558945afea70a74fa83c054f35f9/Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+      }
+    },
+    "release": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/bonsai2-27b-qlora-farm143800-9ada9d6c",
+    "stage_receipts": {
+      "A": {
+        "updates": 1906,
+        "rows": 30483,
+        "loss_sum": 28375.15156030655,
+        "training_seconds": 44560.166927844984,
+        "adapter_sha256": "a42683aafe4d28ab6a0ef7741b3ac28da01fbf8d70ce2f4ee6c29229253b297a"
+      },
+      "B": {
+        "updates": 1024,
+        "rows": 16384,
+        "loss_sum": 15900.102892875671,
+        "training_seconds": 27907.970986513188,
+        "adapter_sha256": "e0ccecfb07f32bf8f5abc324bf602925dbbfae59e9bdcae09486d34af790fbd9"
+      },
+      "C": {
+        "updates": 256,
+        "rows": 4096,
+        "loss_sum": 3292.8131165504456,
+        "training_seconds": 5820.651791114826,
+        "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00"
+      }
+    },
+    "evaluation": {
+      "official_eval": {
+        "rows": 15439,
+        "farm_scoring_seconds": 14875,
+        "farm_start_epoch": 1795752282,
+        "farm_end_epoch": 1795767157,
+        "farm_rows_per_second": 1.0379159663865547,
+        "farm_projection_seconds_25000": 24086.72841505279,
+        "fraction_at_token_limit": 0.012889435844290434,
+        "truncated_rows": 1185,
+        "both_vs_qwen_r": {
+          "reference": 0.8908002266535752,
+          "candidate": 0.8714511807961598,
+          "delta": -0.019349045857415474,
+          "delta_ci95": [
+            -0.024637787961648786,
+            -0.014296354618133274
+          ]
+        },
+        "hash_single_vs_both": {
+          "reference": 0.8714511807961598,
+          "candidate": 0.882871923545055,
+          "delta": 0.01142074274889536,
+          "delta_ci95": [
+            0.00906053581388895,
+            0.013702459776518554
+          ]
+        },
+        "hash_single_vs_qwen_r": {
+          "reference": 0.8908002266535752,
+          "candidate": 0.882871923545055,
+          "delta": -0.00792830310852012,
+          "delta_ci95": [
+            -0.01364873378105424,
+            -0.0024139976081379157
+          ]
+        },
+        "budgeted_second_order_replay": {
+          "0.25": {
+            "rows": 3579,
+            "max_order_token_fraction": 0.24999994783131652,
+            "vs_both": {
+              "reference": 0.8714511807961598,
+              "candidate": 0.8805879274488906,
+              "delta": 0.009136746652730844,
+              "delta_ci95": [
+                0.007037423369148033,
+                0.011214016037348175
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.8908002266535752,
+              "candidate": 0.8805879274488906,
+              "delta": -0.010212299204684635,
+              "delta_ci95": [
+                -0.015759154101091685,
+                -0.0048100609366822245
+              ]
+            }
+          },
+          "0.5": {
+            "rows": 7174,
+            "max_order_token_fraction": 0.49999895662633054,
+            "vs_both": {
+              "reference": 0.8714511807961598,
+              "candidate": 0.8775101853484631,
+              "delta": 0.006059004552303543,
+              "delta_ci95": [
+                0.004373838319618327,
+                0.0077134788556466796
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.8908002266535752,
+              "candidate": 0.8775101853484631,
+              "delta": -0.013290041305111938,
+              "delta_ci95": [
+                -0.018719144355031813,
+                -0.007974717461759958
+              ]
+            }
+          },
+          "0.75": {
+            "rows": 10805,
+            "max_order_token_fraction": 0.7499977567466106,
+            "vs_both": {
+              "reference": 0.8714511807961598,
+              "candidate": 0.8743550628234894,
+              "delta": 0.002903882027329617,
+              "delta_ci95": [
+                0.0016951769021154065,
+                0.004149116814375796
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.8908002266535752,
+              "candidate": 0.8743550628234894,
+              "delta": -0.016445163830085863,
+              "delta_ci95": [
+                -0.021696877826020224,
+                -0.0110942321377546
+              ]
+            }
+          }
+        }
+      },
+      "external_eval": {
+        "rows": 4096,
+        "farm_scoring_seconds": 5293,
+        "farm_start_epoch": 1795767134,
+        "farm_end_epoch": 1795772427,
+        "farm_rows_per_second": 0.7738522576988476,
+        "farm_projection_seconds_25000": 32305.908203125,
+        "fraction_at_token_limit": 0.03857421875,
+        "truncated_rows": 1037,
+        "both_vs_qwen_r": {
+          "reference": 0.9789109359805654,
+          "candidate": 0.9598205704625379,
+          "delta": -0.019090365518027532,
+          "delta_ci95": [
+            -0.02783260157665306,
+            -0.010724717927070443
+          ]
+        },
+        "hash_single_vs_both": {
+          "reference": 0.9598205704625379,
+          "candidate": 0.9677291391273651,
+          "delta": 0.007908568664827255,
+          "delta_ci95": [
+            0.0039667234346176155,
+            0.01194197870683187
+          ]
+        },
+        "hash_single_vs_qwen_r": {
+          "reference": 0.9789109359805654,
+          "candidate": 0.9677291391273651,
+          "delta": -0.011181796853200277,
+          "delta_ci95": [
+            -0.0206626073731243,
+            -0.0018214164882105351
+          ]
+        },
+        "budgeted_second_order_replay": {
+          "0.25": {
+            "rows": 971,
+            "max_order_token_fraction": 0.24999800011971698,
+            "vs_both": {
+              "reference": 0.9598205704625379,
+              "candidate": 0.9673628682356428,
+              "delta": 0.007542297773104907,
+              "delta_ci95": [
+                0.003939995709920182,
+                0.010987526399947814
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.9789109359805654,
+              "candidate": 0.9673628682356428,
+              "delta": -0.011548067744922626,
+              "delta_ci95": [
+                -0.0211027382970021,
+                -0.0025904806737378854
+              ]
+            }
+          },
+          "0.5": {
+            "rows": 1967,
+            "max_order_token_fraction": 0.49999600023943397,
+            "vs_both": {
+              "reference": 0.9598205704625379,
+              "candidate": 0.9656377343932274,
+              "delta": 0.005817163930689519,
+              "delta_ci95": [
+                0.0030250426301769765,
+                0.008725292249418643
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.9789109359805654,
+              "candidate": 0.9656377343932274,
+              "delta": -0.013273201587338013,
+              "delta_ci95": [
+                -0.0226448899797569,
+                -0.004366747786931469
+              ]
+            }
+          },
+          "0.75": {
+            "rows": 2973,
+            "max_order_token_fraction": 0.7499967588147137,
+            "vs_both": {
+              "reference": 0.9598205704625379,
+              "candidate": 0.9628549249585472,
+              "delta": 0.0030343544960091786,
+              "delta_ci95": [
+                0.0011644679602802498,
+                0.004991961695233934
+              ]
+            },
+            "vs_qwen_r": {
+              "reference": 0.9789109359805654,
+              "candidate": 0.9628549249585472,
+              "delta": -0.016056011022018354,
+              "delta_ci95": [
+                -0.025296401412317447,
+                -0.00717375313976897
+              ]
+            }
+          }
+        },
+        "comparison_with_previous_gemma_qwen_25_75": {
+          "rows": 4085,
+          "double": {
+            "reference": 0.9709047371011744,
+            "candidate": 0.9601770820987574,
+            "delta": -0.010727655002416916,
+            "delta_ci95": [
+              -0.018812401198529786,
+              -0.001957407785233734
+            ]
+          },
+          "single": {
+            "reference": 0.9709047371011744,
+            "candidate": 0.9681167763124893,
+            "delta": -0.002787960788685034,
+            "delta_ci95": [
+              -0.011851462506579475,
+              0.006821628822340227
+            ]
+          },
+          "half_budget": {
+            "reference": 0.9709047371011744,
+            "candidate": 0.9659903152268485,
+            "delta": -0.0049144218743257745,
+            "delta_ci95": [
+              -0.013759481574930564,
+              0.004718737020403587
+            ]
+          }
+        }
+      }
+    }
+  },
+  "bonsai_to_qwen_r": {
+    "teacher": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/bonsai2-27b-qlora-farm143800-9ada9d6c",
+    "rounds": {
+      "pilot": {
+        "farm_job": 144344,
+        "training_and_validation_lock": "tmp/qwen27b-qlora-audit/distill-pilot/pilot-lock.json",
+        "lock_sha256": "454414d9fc09df9afc00a46ec2712b460df8eb6c120e7130a74f0b13c4480631",
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "train_rows": 4096,
+        "train_sources": {
+          "official_f0_train": 2048,
+          "arena100k_train": 2048
+        },
+        "validation_sources": {
+          "official_eval": 1024,
+          "external_eval": 1024
+        },
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "training_tokens": 1024,
+          "effective_batch": 16,
+          "steps_per_arm": 256,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          },
+          "seed": 42
+        },
+        "receipt_path": "tmp/qwen27b-qlora-audit/distill-pilot/student-result/result.json"
+      },
+      "round2": {
+        "farm_job": 144791,
+        "training_and_validation_lock": "tmp/qwen27b-qlora-audit/distill-round2/student-inputs/pilot-lock.json",
+        "lock_sha256": "1dacf350b21058a590d9c8ec27a84ff68a04f92ec9a2cf6c1ced344affa3c921",
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "train_rows": 8192,
+        "train_sources": {
+          "official_f0_train": 4096,
+          "arena100k_train": 4096
+        },
+        "validation_sources": {
+          "official_eval": 2048,
+          "external_eval": 2048
+        },
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "training_tokens": 1024,
+          "effective_batch": 16,
+          "steps_per_arm": 512,
+          "arms": {
+            "hard": {
+              "teacher_weight": 0.0
+            },
+            "kd25": {
+              "teacher_weight": 0.25,
+              "temperature": 1.0
+            },
+            "kd50": {
+              "teacher_weight": 0.5,
+              "temperature": 1.0
+            }
+          },
+          "seed": 42
+        },
+        "receipt_path": "tmp/qwen27b-qlora-audit/distill-round2/student-result/result.json"
+      },
+      "round3": {
+        "farm_job": 144933,
+        "training_and_validation_lock": "tmp/qwen27b-qlora-audit/distill-round3/student-inputs/pilot-lock.json",
+        "lock_sha256": "7c3d76401bc85f95596ec1dbaddf304e3424824f7b57bc240a1303f28f72680d",
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "train_rows": 8192,
+        "train_sources": {
+          "official_f0_train": 4096,
+          "arena100k_train": 4096
+        },
+        "validation_sources": {
+          "official_eval": 1536,
+          "external_eval": 768
+        },
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 1e-05,
+          "training_tokens": 1024,
+          "effective_batch": 16,
+          "steps_per_arm": 512,
+          "arms": {
+            "hard1536": {
+              "teacher_weight": 0.0,
+              "training_tokens": 1536
+            },
+            "kd25_conditional": {
+              "teacher_weight": 0.25,
+              "target": "conditional_winner",
+              "temperature": 1.0
+            }
+          },
+          "seed": 42
+        },
+        "receipt_path": "tmp/qwen27b-qlora-audit/distill-round3/student-result/result.json"
+      },
+      "round4": {
+        "farm_job": 145309,
+        "training_and_validation_lock": "tmp/qwen27b-qlora-audit/distill-round4/student-inputs/pilot-lock.json",
+        "lock_sha256": "41f719cf51aae805987ee8cdbf0daae3e96108c10f6dc0f887c6f909c79d4f29",
+        "teacher": {
+          "farm_job": 143800,
+          "adapter_sha256": "9ada9d6cbc6265afd349cb0303a76bf4363909ae2d7da0e0aa21759b3c387c00",
+          "tokens": 1536,
+          "orders": "ab_ba_mean"
+        },
+        "train_rows": 8192,
+        "train_sources": {
+          "official_f0_train": 4096,
+          "arena100k_train": 4096
+        },
+        "validation_sources": {
+          "official_eval": 3584,
+          "external_eval": 2816
+        },
+        "student": {
+          "model": "empero-ai/Qwen3.8-9B-Distill",
+          "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+          "quantization": "NF4",
+          "compute_dtype": "fp16",
+          "lora_r": 16,
+          "lora_alpha": 32,
+          "lora_dropout": 0.05,
+          "lr": 5e-06,
+          "training_tokens": 1024,
+          "effective_batch": 16,
+          "steps_per_arm": 512,
+          "arms": {
+            "anchor0": {
+              "teacher_weight": 0.0,
+              "target": "anchored_winner"
+            },
+            "anchor25": {
+              "teacher_weight": 0.25,
+              "target": "anchored_winner"
+            }
+          },
+          "seed": 42
+        },
+        "receipt_path": "tmp/qwen27b-qlora-audit/distill-round4/student-result/result.json"
+      }
+    },
+    "scored_hard_label": "59080797",
+    "scored_pilot_soft_label": "59105763",
+    "round4_dev_receipt": "tmp/qwen27b-qlora-audit/distill-round4/comparison.json",
+    "round4_preview_receipt": "tmp/qwen27b-qlora-audit/distill-round4/kaggle/wide-1280/preview-status.json"
+  },
+  "gemma_qwen_25_75_to_qwen_r": {
+    "teacher": {
+      "gemma_weight": 0.25,
+      "qwen_r_weight": 0.75,
+      "inference": "AB/BA restoration and mean for each teacher"
+    },
+    "student": {
+      "model_id": "empero-ai/Qwen3.8-9B-Distill",
+      "revision": "0934f3d2327ff2df2197495278c4c46ae5a56bd9",
+      "rank": 16,
+      "alpha": 32,
+      "dropout": 0.05
+    },
+    "initial_adapter_sha256": "4acfef26afeb0007521b6c834b4dca27b4df6347a69fceca048c34132d93d264",
+    "target": {
+      "human": 0.5,
+      "teacher": 0.5
+    },
+    "training_options": [
+      "4096 official F0 development prompt groups once for 256 updates",
+      "4096 groups twice or 8192 groups once for 512 updates"
+    ],
+    "training_lock_256": {
+      "rows": 4096,
+      "groups": 4096,
+      "external_overlap": 0,
+      "excluded_f0_rows_with_external_groups": 0,
+      "label_counts": {
+        "1": 1430,
+        "0": 1424,
+        "2": 1242
+      },
+      "seed": 20261127,
+      "sources": {
+        "rows": 1024,
+        "rows_per_length_stratum": 256,
+        "official_train_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+        "source_panel_sha256": "14b6080a82423999e742c0770df7b553a4e67bed1d49ff47f9d082427bf7ec96",
+        "gemma_f0_predictions_sha256": "a756dbc667944bee6217aeb1a82d1b26214de10e41edf6f60ebda91c32a82629",
+        "qwen_r_f0_predictions_sha256": "af4b055f2d756c28463a6c2ecbb722905c6c4fd76d5c4deb80fc4f5eade09acd",
+        "input_sha256": "b0d9fa49b37bd9b279e041905645bb6ae2682f503f010fdde55224cf5b4df45b",
+        "reference_sha256": "ad5410c77b1e099e8599be5d51d6c2c49ee91c72fe834605639bfff31ac44bea"
+      },
+      "supervision_sha256": "4f413a93da04de852fb284cb1c5eef51e4c16be9fb58edfbc2cc2df2a5f1d55e"
+    },
+    "training_lock_512": {
+      "rows": 8192,
+      "groups": 8192,
+      "external_overlap": 0,
+      "excluded_f0_rows_with_external_groups": 0,
+      "label_counts": {
+        "0": 2876,
+        "1": 2868,
+        "2": 2448
+      },
+      "seed": 20261127,
+      "sources": {
+        "rows": 1024,
+        "rows_per_length_stratum": 256,
+        "official_train_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+        "source_panel_sha256": "14b6080a82423999e742c0770df7b553a4e67bed1d49ff47f9d082427bf7ec96",
+        "gemma_f0_predictions_sha256": "a756dbc667944bee6217aeb1a82d1b26214de10e41edf6f60ebda91c32a82629",
+        "qwen_r_f0_predictions_sha256": "af4b055f2d756c28463a6c2ecbb722905c6c4fd76d5c4deb80fc4f5eade09acd",
+        "input_sha256": "b0d9fa49b37bd9b279e041905645bb6ae2682f503f010fdde55224cf5b4df45b",
+        "reference_sha256": "ad5410c77b1e099e8599be5d51d6c2c49ee91c72fe834605639bfff31ac44bea"
+      },
+      "supervision_sha256": "3030f3c75d5445571cd530632b7b8e248daed2a9a599c2567d9798dcb4de8ae5"
+    },
+    "scored_repeated_student": {
+      "ref": "59197842",
+      "status": "COMPLETE",
+      "public_score": "0.87827",
+      "private_score": "0.97083"
+    },
+    "scored_balanced_fusion": {
+      "ref": "59081277",
+      "status": "COMPLETE",
+      "public_score": "0.87737",
+      "private_score": "0.96609"
+    }
+  }
+}

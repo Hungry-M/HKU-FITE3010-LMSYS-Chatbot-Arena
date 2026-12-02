@@ -1,0 +1,12 @@
+{
+  "envelope": "Predict the human preference between the two responses.\n\n{turn_blocks}\n\nPreference:",
+  "turn_block": "Turn {i}\nQuestion:\n{q}\nResponse A:\n{a}\nResponse B:\n{b}",
+  "turn_separator": "\n\n",
+  "class_order": [
+    "A",
+    "B",
+    "tie"
+  ],
+  "implementation": "src/arena/llm_f0.py",
+  "upstream_payload": "https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/bonsai2-27b-qlora-farm143800-9ada9d6c"
+}
