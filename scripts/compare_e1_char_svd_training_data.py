@@ -118,19 +118,21 @@ def evaluate_split(frame, fit, validation, groups, expected_e1, scratch, *, seed
                        for name, values in differences.items()}}, differences
 
 
-def evaluate(train_path, extension_path, records, scratch, *, workers, split_evaluator=evaluate_split):
+def evaluate(train_path, extension_path, records, scratch, *, workers, split_evaluator=evaluate_split,
+             keep_sample_ids=False):
     protocol = json.loads((ROOT / "configs" / "ml_v1.json").read_bytes())
     columns = (*PROMPT_COLUMNS, *LABEL_COLUMNS)
-    if "composition_reference" in records:
+    if keep_sample_ids or "composition_reference" in records:
         columns = (ID_COLUMN, *columns)
-    official = pd.read_csv(train_path, usecols=columns)
+    id_types = {ID_COLUMN: "string"} if keep_sample_ids else None
+    official = pd.read_csv(train_path, usecols=columns, dtype=id_types)
     split = make_development_split(official, **{name: protocol[name] for name in (
         "holdout_fraction", "split_salt", "development_folds", "seed",
     )})
     development = official.loc[~split.holdout]
     development_groups = split.groups[~split.holdout]
     del official
-    extension = pd.read_csv(extension_path, usecols=columns)
+    extension = pd.read_csv(extension_path, usecols=columns, dtype=id_types)
     extension_groups = prompt_groups(extension["prompt"])
     if len(extension) != records["extension_rows"] or set(extension_groups) & set(split.groups):
         raise ValueError("unexpected extension row count or overlapping prompts")

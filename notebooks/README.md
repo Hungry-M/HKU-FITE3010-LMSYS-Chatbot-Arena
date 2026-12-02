@@ -202,3 +202,63 @@ zero. The run took 766.3 seconds and peaked at 7.53 GiB in the main process.
 Kaggle late submission `58830231` scored **1.00527 Public** and **1.05999
 Private**. Both scores improved over `58760096` by 0.00123 and 0.00131,
 respectively. [Scored Kaggle Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-character-and-word-sparse-blend/versions/1)
+
+### 45/45/10 streamed softmax candidate
+
+Build the [standalone notebook](submit_e1_char_word_streamed_softmax.ipynb)
+with `python -m scripts.build_e1_char_svd_blend_notebook --streamed-softmax-freeze configs/ml_v1_e1_char_word_streamed_softmax.json`.
+The [candidate freeze](../configs/ml_v1_e1_char_word_streamed_softmax.json)
+pins the scored word configuration and the F1 evidence. The replacement
+sparse head uses the same character and word features and the same 10%
+blend weight. It fits the joint three-class L2 objective with one answer
+orientation staged on disk. The training report records both SciPy's
+convergence state and the gradient and objective stability checks.
+
+The signed Compute 2.1 full CPU check passed on November 26, 2026. The sparse
+head reached the preset stability criteria at step 117 on 165,058 rows.
+All three public sample IDs and column names matched, with zero probability
+sum and A/B exchange errors. The candidate has passed offline validation.
+The Kaggle score above belongs to the OvR word freeze.
+
+### Streamed softmax with blocked 260k SVD
+
+Build the [standalone notebook](submit_e1_char_word_streamed_softmax_blocked_svd.ipynb)
+with `python -m scripts.build_e1_char_svd_blend_notebook --streamed-softmax-freeze configs/ml_v1_e1_char_word_streamed_softmax.json --blocked-svd-freeze configs/ml_v1_e1_char_word_streamed_softmax_blocked_svd.json`.
+The [projection freeze](../configs/ml_v1_e1_char_word_streamed_softmax_blocked_svd.json)
+pins the F0 comparison and activates blocked reads for the 260k factorization.
+The full CPU validation checks the two parent projection modes, sample IDs and
+probabilities, A/B symmetry, and the frozen streamed solver.
+
+The signed full-data run `0c204ea258e34db9987e872f9b272d4e` completed in
+31 minutes 59 seconds. Main-process peak working set was 5.26 GiB and the
+lowest system memory available was 3,240 MiB. Its three-row public probability
+CSV matched the previous streamed notebook byte for byte.
+
+The frozen streamed head was also verified on F0, F1, F2, and the independent
+2025 time split. At 45/45/10 its row-weighted development loss was 1.013472
+across 45,922 rows, with a paired improvement of 0.000226 over the scored
+OvR configuration. The independent time loss improved by 0.000177. See the
+[experiment log](../EXPERIMENTS.md#streamed-softmax-validation-across-three-folds-and-time).
+
+### Streamed softmax with fixed tie probabilities and calibrated A/B probabilities
+
+Build the [standalone notebook](submit_e1_char_word_streamed_softmax_fixed_tie.ipynb)
+with `python -m scripts.build_e1_char_svd_blend_notebook --streamed-softmax-freeze configs/ml_v1_e1_char_word_streamed_softmax.json --blocked-svd-freeze configs/ml_v1_e1_char_word_streamed_softmax_blocked_svd.json --decisive-freeze configs/ml_v1_e1_char_word_streamed_softmax_fixed_tie.json`.
+The [calibration freeze](../configs/ml_v1_e1_char_word_streamed_softmax_fixed_tie.json)
+keeps the 45/45/10 tie probability for each row and gives the streamed sparse
+head 24.04% of conditional A/B probabilities. It pins the blocked SVD parent freeze and
+the independent temporal calibration report.
+
+The signed full-data CPU check `e8ff53f72c2f4a788ca75060b983da82` completed
+in 28 minutes 42 seconds. All three public sample tie probabilities matched
+the prior blocked-SVD notebook exactly. The largest A/B probability change
+was 0.012555. Probability-sum and answer-swap errors were zero.
+
+Kaggle late submission `58964621` scored **1.00450 Public** and **1.05917
+Private**, improvements of 0.00077 and 0.00082 over the OvR word freeze
+`58830231`. [Scored Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-streamed-softmax-fixed-tie/versions/1)
+
+Use the checked-in Notebook to replay the scored payload. Its SHA-256 is
+`bd52b4278be3d7c9e4357adae068fc933712749a1d45cadab2e1c31273e292b4`.
+The build command embeds the current source tree, including later validation
+and projection helpers, so a fresh build can have a different digest.

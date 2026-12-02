@@ -516,10 +516,229 @@ retains the original sparse notebook for comparison.
 
 Kaggle late submission `58830231` scored **1.00527 Public** and **1.05999
 Private**. Compared with the two-parent equal blend `58760096`, the deltas
-were -0.00123 and -0.00131. The Kaggle comparison measures the addition of
-the complete sparse branch. The fixed 45/45/10 offline comparison above
-measures the added word features within that branch. Both Kaggle versions
+were -0.00123 and -0.00131. The Kaggle comparison covers the combined
+effect of adding the sparse branch and changing the tree weights from
+50/50 to 45/45. The fixed 45/45/10 offline comparison above measures the
+added word features within the sparse branch. Both Kaggle versions
 used the same frozen training snapshots. [Scored Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-character-and-word-sparse-blend/versions/1)
+
+### Sparse prompt and answer term matches
+
+The match ablation adds two sparse blocks to the existing character and word
+classifier, one for each answer. Each block multiplies the prompt and answer
+TF-IDF values at shared word n-gram columns, then normalizes by row. Swapping
+answers also swaps the blocks. All four target runs reproduced their Windows
+controls with the existing training snapshots, model parameters, and 45/45/10
+weights.
+
+| Windows validation | Character and word control | Added term matches | Delta | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.018368 | 1.017996 | -0.000372 | [-0.000600, -0.000134] |
+| F1 | 1.006829 | 1.006760 | -0.000069 | [-0.000311, +0.000176] |
+| F2 | 1.015898 | 1.015862 | -0.000036 | [-0.000273, +0.000190] |
+| Row-weighted development | 1.013698 | 1.013538 | -0.000160 | [-0.000301, -0.000024] |
+| 2025 time | 1.030251 | 1.030218 | -0.000033 | [-0.000218, +0.000146] |
+
+On development rows, A-win and B-win loss decreased by 0.000467 and 0.000523.
+Tie loss rose by 0.000583 on development and by 0.000768 on time validation.
+The scored freeze remains the character and word blend from `58830231`.
+
+### Multinomial sparse classification head
+
+The paired comparison uses the character and word freeze as its control.
+It shares the fold-local vocabulary, TF-IDF, sample weights, two LightGBM
+predictions, answer-order averaging, and 45/45/10 fusion. The candidate
+uses three-class multinomial logistic regression with L2 and SAGA. The
+SAGA penalty is scaled with `C = 1 / (alpha * oriented_training_rows)`.
+The [sparse head code](scripts/compare_e1_sparse_character.py) stages the
+training matrix in a disk-backed CSR and reports fit time, convergence,
+sampled process working set, and available system memory.
+
+| Windows validation | OvR blend | Softmax blend | Delta | Prompt-group paired 95% interval |
+|---|---:|---:|---:|---|
+| F0 | 1.018368 | 1.018194 | -0.000174 | [-0.000293, -0.000059] |
+| F1 | 1.006829 | 1.006565 | -0.000264 | [-0.000379, -0.000150] |
+| F2 | 1.015898 | 1.015660 | -0.000238 | [-0.000359, -0.000117] |
+| Row-weighted development | 1.013698 | 1.013473 | -0.000225 | [-0.000294, -0.000157] |
+| 2025 time | 1.030251 | 1.030076 | -0.000175 | [-0.000272, -0.000082] |
+
+All four runs reproduced the scored configuration's historical Windows
+controls exactly. Across 45,922 development rows, tie and long-answer losses
+fell by 0.001099 and 0.000073. A-win and B-win losses rose by 0.000155 and
+0.000183. On time validation, tie and long-answer losses fell by 0.001870 and
+0.000266. The standalone sparse head's log loss rose on every split. SAGA
+converged in 19–20 iterations, with 138–566 MiB of system memory available at
+the lowest fit samples.
+
+F1 passed on the second job, which raised the receiver's memory admission
+threshold from 7,168 to 8,192 MiB and its timeout from 40 to 45 minutes. The
+scored freeze is `58830231`.
+
+### Streamed F1 softmax fit
+
+The streamed fit keeps one answer orientation on disk and projects coefficients
+and gradients onto the A/B symmetry of the augmented L2 objective. It reuses the
+audited F1 ensemble probabilities and reproduces the OvR head's historical
+loss before applying the 10% replacement. All 15,345 scores use the frozen IDs.
+
+| F1 fit | Ensemble Log Loss | Sampled peak fit working set | Fit time |
+|---|---:|---:|---:|
+| Historical SAGA | 1.006565289 | 9.90 GiB | 441 s |
+| Streamed L-BFGS | 1.006554309 | 1.21 GiB | 835 s |
+| Streamed L-BFGS with scaled coordinates | 1.006564119 | 1.22 GiB | 1,682 s |
+| Streamed L-BFGS with fixed stability criteria | 1.006563946 | 1.25 GiB | 1,804 s |
+
+The first two streamed fits reached their iteration limit. The stability run
+stopped at step 209 with an original-coordinate gradient maximum of 7.67e-6
+and a five-step objective span of 5.51e-8. It improves on the OvR ensemble by
+0.000265, with a prompt-group paired 95% interval of [-0.000380, -0.000151].
+
+The separate full CPU notebook passed its signed offline check. The sparse
+head reached the same stopping criteria at step 117 with 165,058 training
+rows and a peak working set of 1.32 GiB. All three public sample IDs and
+columns matched. Maximum probability-sum and A/B exchange errors were zero.
+The full run took 2,158 seconds. The 260k SVD factorization recorded the
+lowest available system memory at 223 MiB. The scored freeze is `58830231`.
+
+### Streamed softmax on F0 and the 2025 time split
+
+The frozen streamed solver met its gradient and objective stability criteria
+at iteration 145 on F0 and 214 on time validation. The signed exports cover all
+15,439 F0 IDs and 19,431 time IDs. They contain the equal tree blend, OvR head,
+and streamed head probabilities in original A/B order. Replaying each fixed
+45/45/10 mix reproduced its recorded score.
+
+| Split | OvR Log Loss | Streamed Log Loss | Paired delta and 95% interval |
+|---|---:|---:|---:|
+| F0 | 1.018367772 | 1.018191776 | -0.000176 [-0.000295, -0.000063] |
+| 2025 time | 1.030250933 | 1.030074160 | -0.000177 [-0.000273, -0.000084] |
+
+F0 tie loss fell by 0.001711 and long-answer loss rose by 0.000130. On time
+validation, tie and long-answer losses fell by 0.001879 and 0.000266.
+
+The F0 weight screen froze the total answer-character boundaries at 2,550 and
+6,076 using the outer training data. With the trees kept equal, five folds
+grouped by prompt gave 1.018192 for a fixed 10% sparse weight, 1.017734 for
+one fitted global weight, and 1.017774 for fitted weights in three length bins.
+The length weights increased loss by 0.000040 relative to the fitted global
+weight, with a paired 95% interval of [-0.000130, +0.000196]. The global fit
+increased tie loss by 0.003110 relative to fixed weights. The streamed candidate
+keeps 45/45/10.
+
+### Blocked 260k SVD on F0
+
+The signed F0 profile compared staged-matrix factorization with blocked reads
+of the same 698,013 × 20,000 float32 matrix with 793,998,027 nonzeros. The staged
+run came first and the blocked run reused its matrix. Both produced identical
+component and training-projection fingerprints. The equal-tree probabilities
+also matched the signed staged export on all 15,439 F0 rows exactly.
+
+| Factorization | Time | Sampled peak working set | Minimum available system memory |
+|---|---:|---:|---:|
+| Staged CSR | 105.05 s | 6.91 GiB | 1,881 MiB |
+| Blocked reads | 130.05 s | 1.12 GiB | 7,816 MiB |
+
+The benchmark uses `--compare-blocked-projection`. It preserves the original
+CSC accumulation order and the frozen randomized SVD settings.
+
+The full streamed notebook with blocked SVD on the 260k parent passed offline
+validation. The three public probabilities matched the previous streamed
+notebook byte for byte. The streamed optimizer met its frozen stability
+criteria at step 117 in both runs. Main-process peak working set fell from
+7.95 GiB to 5.26 GiB. Minimum available system memory rose from 223 MiB to
+3,240 MiB. Observed end-to-end times were 35:58 and 31:59 across the two runs.
+
+### Task-dependent sparse weights using the shared five groups
+
+The two LightGBM parents stayed equal. The frozen `lmsys-grouping-v1`
+classifier assigned all 15,439 F0 rows, including 14,178 in general/mixed.
+The F0 screen grouped its five calibration folds by prompt and shrank each
+task weight toward the fold's global weight with a 128-prompt prior. The
+independent OvR check fit weights on 17,323 early Arena140k OOF rows. Its
+19,431 later validation rows shared zero prompts with the calibration panel.
+
+| Panel and sparse head | Fixed 10% | Fitted global | Task weights | Task minus global, paired 95% interval |
+|---|---:|---:|---:|---:|
+| F0 OvR | 1.018368 | 1.018011 | 1.017723 | -0.000288 [-0.000531, -0.000061] |
+| F0 streamed softmax | 1.018192 | 1.017734 | 1.017468 | -0.000266 [-0.000519, -0.000018] |
+| Independent 2025 time OvR | 1.030251 | 1.029705 | 1.029684 | -0.000021 [-0.000062, +0.000022] |
+
+On time validation the fitted global sparse weight was 20.92%. It reduced
+overall loss by 0.000546 and increased true-tie loss by 0.002539 relative to
+the fixed blend. The candidate keeps the fixed 45/45/10 weights.
+
+### Streamed softmax validation across three folds and time
+
+F2 replay reproduced the signed OvR head and preserved both tree predictions.
+The frozen streamed optimizer met the joint stopping criterion at iteration
+183. Its score matched the historical SAGA result within 0.000001. The
+following results pair the fixed OvR and streamed ensembles on the same IDs.
+
+| Panel | Rows | OvR Log Loss | Streamed Log Loss | Paired delta and 95% interval |
+|---|---:|---:|---:|---:|
+| F2 | 15,138 | 1.015898 | 1.015660 | -0.000238 [-0.000359, -0.000118] |
+| Three development folds | 45,922 | 1.013698 | 1.013472 | -0.000226 [-0.000292, -0.000162] |
+| 2025 time | 19,431 | 1.030251 | 1.030074 | -0.000177 [-0.000273, -0.000084] |
+
+True-tie loss fell by 0.001107 in development and 0.001879 on time validation.
+In the shared character-length tail, losses changed by +0.000067 in development
+and -0.000065 on time validation. The reproducible candidate uses fixed
+45/45/10, streamed softmax, and blocked SVD on the 260k parent.
+
+### Keep the fixed ensemble's tie probability and fit the A/B weight
+
+Normalize the tree and sparse forecasts over the two winning outcomes. Fit
+their shared A/B weight using decisive labels, then allocate the fixed
+ensemble's non-tie probability with that mixture. Tie probabilities remain
+bit-identical. On the five-way Prompt cross-fit, F0 loss fell by 0.000709
+for OvR and 0.000715 for streamed softmax. The time replay fit its OvR weight
+on 17,323 early training-side OOF rows and lowered the later panel's loss by
+0.000477 [-0.000759, -0.000185].
+
+The streamed replication trained on the frozen inner split and exported
+probabilities for the same 17,323 calibration rows. The tree and OvR controls
+matched their archived probabilities exactly. The streamed optimizer met its
+joint stopping criterion at iteration 203. The fitted conditional sparse
+weight was 24.04%. Across 19,431 later rows, loss fell from 1.030074 to
+1.029423 for a paired delta of -0.000651 [-0.001005, -0.000271]. True-tie
+loss matched the baseline exactly. Fitting a full global weight reduced
+overall loss by 0.000657 and increased true-tie loss by 0.000784.
+
+The dedicated fixed-tie notebook passed a full signed CPU run with the blocked
+260k SVD. Training and source checks matched the prior blocked notebook. The
+three public sample tie probabilities matched exactly, and A/B probabilities
+changed by up to 0.012555. Row sum and answer-swap errors were zero. The fixed
+tie candidate took 28:42 and peaked at 5.26 GiB in the main process.
+
+Kaggle late submission `58964621` scored **1.00450 Public** and **1.05917
+Private**. The full fixed-tie version lowered the respective scores by
+0.00077 and 0.00082 versus the OvR word freeze `58830231`.
+[Scored Notebook v1](https://www.kaggle.com/code/hungrym/fite3010-lmsys-e1-streamed-softmax-fixed-tie/versions/1)
+
+The frozen formula was replayed on 45,922 development battles in the original
+A/B order. F0, F1, and F2 scored 1.017486349, 1.006431171, and 1.015570195,
+respectively. The row-weighted loss was 1.013160570. The 19,431-row later
+time panel reproduced 1.029423115.
+
+On November 30, the same later panel was used to compare two postprocessing
+variants with the scored freeze. Tie-only calibration changed loss by
++0.00004726 [-0.00029807, +0.00039820]. High-confidence conditional A/B
+calibration changed loss by -0.00031939 [-0.00064382, -0.00000028] and
+preserved every tie probability. The intervals use 20,000 paired bootstrap
+draws grouped by normalized prompt. Fitting and scoring prompts were disjoint.
+Retain the scored configuration pending confirmation on development groups
+that did not participate in the earlier diagnostics or candidate selection.
+
+### Word SVD features for the 165k tree
+
+The matched F0 run added 32 shared word TF-IDF projections for each text
+field to the 165k parent. It kept the training weights, tree settings, and
+fixed-tie blend formula. The archived branch predictions supplied the
+260k and streamed components after the original controls were reproduced.
+On 15,439 rows the ensemble Log Loss changed from 1.017486 to 1.017777,
+a paired difference of +0.000290 [−0.000180, +0.000773]. True ties and the
+common length tail improved by 0.000151 and 0.001471, respectively. The
+ablation closed at F0, with submission 58964621 as the scored freeze.
 
 ## Ablation matrix
 

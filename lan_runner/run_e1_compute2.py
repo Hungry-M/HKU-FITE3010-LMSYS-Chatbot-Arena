@@ -10,6 +10,7 @@ import shutil
 import sys
 from contextlib import contextmanager
 from functools import partial
+from hashlib import sha256 as sha256_bytes
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
@@ -18,6 +19,7 @@ from time import perf_counter
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "runtime"
 sys.path[:0] = [str(ROOT), str(RUNTIME), str(RUNTIME / "src")]
+FROZEN_WORD_BLEND_SPLIT_SHA256 = "473266395ba806f8fa8727ea6fce212ad1ce1f51855230078997257ee3cd624b"
 
 
 def available_mib():
@@ -32,16 +34,21 @@ def available_mib():
 
 
 @contextmanager
-def measure(stages, name):
+def measure(stages, name, *, track_rss=False):
     started = perf_counter()
     stop = Event()
     samples = []
+    rss = []
+    if track_rss and os.name == "nt":
+        from scripts.arena_char_workers import working_set
 
     def sample():
         while not stop.is_set():
             value = available_mib()
             if value is not None:
                 samples.append(value)
+            if track_rss and os.name == "nt":
+                rss.append(working_set()[0])
             stop.wait(0.5)
 
     monitor = Thread(target=sample, daemon=True)
@@ -54,6 +61,8 @@ def measure(stages, name):
         monitor.join()
         stages[name] = {"seconds": perf_counter() - started,
                         "minimum_system_available_mib": min(samples, default=None)}
+        if rss:
+            stages[name]["sampled_peak_process_rss_bytes"] = max(rss)
         print(f"Finished {name} in {stages[name]['seconds']:.1f}s", flush=True)
 
 
@@ -62,7 +71,10 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
                             outside_reference=None, blend=False, downweighted_reference=None, compare_seeds=False,
                             fit_tie_policy=False, tie_policy=None, equal_reference=None, low_memory_projection=False,
                             sparse_character=False, tie_anchor=False, persistent_workers=False,
-                            catboost_reference=None, literal_reference=None, compare_words=False, word_reference=None):
+                            catboost_reference=None, literal_reference=None, compare_words=False, word_reference=None,
+                            compare_word_matches=False, compare_softmax=False, word_blend_reference=None,
+                            export_word_blend=None, compare_streamed_softmax=False, export_streamed_branches=None,
+                            compare_blocked_projection=False, export_calibration_branches=None):
     import numpy as np
     import pandas as pd
 
@@ -133,6 +145,7 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
     reweight = blend or outside_reference is not None
     downweighted = "candidate_100k_0p25"
     second_seed = "expanded_seed43"
+    projection_comparison = {} if compare_blocked_projection else None
     names = ("expanded", "candidate") if expansion else ("expanded",)
     for name in names:
         rows = fit[name]
@@ -142,9 +155,11 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
             raise OSError(f"Insufficient temporary disk space for projection: {required} bytes required")
         with measure(stages, f"{name}_svd_projection"):
             if low_memory_projection:
+                profile = projection_comparison if name == "candidate" else None
                 train_char, validation_char = low_memory.project_fields(
                     counts, rows, validation, scratch,
-                    stage=lambda step: measure(stages, f"{name}_svd_{step}"),
+                    stage=lambda step: measure(stages, f"{name}_svd_{step}", track_rss=profile is not None),
+                    comparison=profile,
                 )
             else:
                 train_char, validation_char = project_fields(counts, rows, validation, scratch)
@@ -257,6 +272,10 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
             probabilities = 0.5 * (parent_predictions["expanded"] + parent_predictions[other])
             variants[variant], losses[variant] = score(probabilities)
             variants[variant]["parent_weights"] = {"expanded": 0.5, other: 0.5}
+            if projection_comparison is not None and variant == "blend_equal":
+                projection_comparison["tree_average_probability_sha256"] = sha256_bytes(
+                    np.ascontiguousarray(probabilities),
+                ).hexdigest()
         differences["blend_minus_165k"] = losses["blend_equal"] - losses["expanded"]
         differences["blend_minus_260k_0p25"] = losses["blend_equal"] - losses[downweighted]
         differences["260k_0p25_minus_165k"] = losses[downweighted] - losses["expanded"]
@@ -289,14 +308,53 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
             if compare_words:
                 if word_reference is not None and abs(variants["blend_sparse_character"]["log_loss"] - word_reference) > 1e-6:
                     raise ValueError("The 45/45/10 control did not reproduce the audited Log Loss")
-                with measure(stages, "sparse_character_and_words"):
-                    combined = tuple(CharacterAndWordCounts(char, word) for char, word in zip(counts, word_fields, strict=True))
-                    sparse_words = fit_sparse_character(combined, fit, validation, labels, seed=seed)
+                combined = tuple(CharacterAndWordCounts(char, word) for char, word in zip(counts, word_fields, strict=True))
+                if compare_softmax or compare_streamed_softmax:
+                    from scripts.compare_e1_sparse_character import compare_sparse_heads
+
+                    sparse_words, softmax, training = compare_sparse_heads(
+                        combined, fit, validation, labels, scratch, seed=seed,
+                        stage=partial(measure, stages, track_rss=True), streamed=compare_streamed_softmax,
+                    )
+                else:
+                    with measure(stages, "sparse_character_and_words"):
+                        sparse_words = fit_sparse_character(combined, fit, validation, labels, seed=seed)
                 variants["sparse_character_and_words"], losses["sparse_character_and_words"] = score(sparse_words)
                 variants["sparse_character_and_words"]["word_vocabulary_size"] = word_fields[0].shape[1]
                 variant = "blend_sparse_character_and_words"
-                variants[variant], losses[variant] = score(mix_sparse(equal, sparse_words))
+                word_blend = mix_sparse(equal, sparse_words)
+                variants[variant], losses[variant] = score(word_blend)
                 differences["sparse_words_minus_control"] = losses[variant] - losses["blend_sparse_character"]
+                if word_blend_reference is not None and abs(variants[variant]["log_loss"] - word_blend_reference) > 1e-6:
+                    raise ValueError("The character and word control did not reproduce the audited Log Loss")
+                if export_word_blend is not None:
+                    export_word_blend(word_blend, variants[variant]["log_loss"])
+                if compare_softmax or compare_streamed_softmax:
+                    head = "sparse_softmax_streamed" if compare_streamed_softmax else "sparse_softmax"
+                    variants[head], losses[head] = score(softmax)
+                    variants[head]["training"] = training
+                    name = f"blend_{head}"
+                    variants[name], losses[name] = score(mix_sparse(equal, softmax))
+                    difference = "streamed_softmax_minus_control" if compare_streamed_softmax else "softmax_minus_control"
+                    differences[difference] = losses[name] - losses[variant]
+                    if export_streamed_branches is not None:
+                        edges = np.quantile(lengths[fit["expanded"]], [1/3, 2/3], method="higher").astype(int)
+                        variants[name]["branch_export"] = export_streamed_branches(
+                            lengths[validation], equal, sparse_words, softmax, edges.tolist(),
+                        )
+                if export_calibration_branches is not None:
+                    branches = (equal, sparse_words, softmax) if compare_streamed_softmax else (equal, sparse_words)
+                    variants[variant]["calibration_export"] = export_calibration_branches(*branches)
+                if compare_word_matches:
+                    word_width = word_fields[0].shape[1]
+                    with measure(stages, "sparse_word_matches"):
+                        matched = fit_sparse_character(combined, fit, validation, labels, seed=seed,
+                                                       word_match_width=word_width)
+                    variants["sparse_word_matches"], losses["sparse_word_matches"] = score(matched)
+                    variants["sparse_word_matches"]["added_features"] = 2 * word_width
+                    name = "blend_sparse_word_matches"
+                    variants[name], losses[name] = score(mix_sparse(equal, matched))
+                    differences["word_matches_minus_control"] = losses[name] - losses[variant]
             if tie_anchor:
                 anchored = anchor_tie_probability(equal, mixed)
                 if not np.array_equal(anchored[:, 2], equal[:, 2]):
@@ -324,11 +382,14 @@ def evaluate_compute2_split(frame, fit, validation, groups, _expected_e1, scratc
         differences["downweighted_minus_165k"] = losses[downweighted] - losses["expanded"]
     deltas = {name: paired_delta(values, groups, seed if bootstrap_seed is None else bootstrap_seed,
                                  keep_draws=bootstrap_seed is not None) for name, values in differences.items()}
-    return {"status": "complete", "validation_rows": len(validation), "variants": variants,
-            "vocabulary_size": len(vocabulary), "long_answer_threshold": threshold, "feature_count": len(columns),
-            "official_fit_rows": len(official), "count_extraction": extraction, "stages": stages,
-            "deltas": deltas, "reference_log_loss": reference,
-            "observed_tie_rate": float((validation_y == 2).mean())}, differences
+    result = {"status": "complete", "validation_rows": len(validation), "variants": variants,
+              "vocabulary_size": len(vocabulary), "long_answer_threshold": threshold, "feature_count": len(columns),
+              "official_fit_rows": len(official), "count_extraction": extraction, "stages": stages,
+              "deltas": deltas, "reference_log_loss": reference,
+              "observed_tie_rate": float((validation_y == 2).mean())}
+    if projection_comparison is not None:
+        result["260k_svd_comparison"] = projection_comparison
+    return result, differences
 
 
 def read_increment(path, columns, expected_rows, *, window_only=False):
@@ -342,17 +403,65 @@ def read_increment(path, columns, expected_rows, *, window_only=False):
     return frame, timestamps
 
 
-def evaluate_data_expansion(train, extension_path, increment, records, scratch, *, increment_rows, workers,
-                            split_evaluator, window_increment=None, window_rows=0, calibrate=False):
+def write_word_blend_probabilities(directory, sample_ids, probabilities, log_loss, *, metadata):
     import numpy as np
     import pandas as pd
 
-    from arena.data import LABEL_COLUMNS, PROMPT_COLUMNS, prompt_groups
+    rows = metadata["expected_validation_rows"]
+    if len(sample_ids) != rows or sample_ids.isna().any() or sample_ids.duplicated().any():
+        raise ValueError("The frozen probability export requires one sample ID per validation row")
+    if (probabilities.shape != (rows, 3) or not np.isfinite(probabilities).all()
+            or (probabilities < 0).any() or (probabilities > 1).any()
+            or not np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-12, rtol=0)):
+        raise ValueError("The frozen probability export contains invalid probabilities")
+    fold = metadata["fold"]
+    path = directory / f"{fold.lower()}-58830231-probabilities.csv"
+    frame = pd.DataFrame(probabilities, columns=["p_A", "p_B", "p_tie"])
+    frame.insert(0, "fold", fold)
+    frame.insert(0, "sample_id", sample_ids.to_numpy())
+    frame.to_csv(path, index=False, float_format="%.17g", lineterminator="\n")
+    audit = {**metadata, "validation_rows": len(frame), "missing_predictions": 0,
+             "failed_predictions": 0, "log_loss": log_loss, "probability_file": path.name,
+             "probability_sha256": sha256_bytes(path.read_bytes()).hexdigest()}
+    path.with_name(f"{fold.lower()}-58830231-metadata.json").write_text(
+        json.dumps(audit, indent=2, allow_nan=False) + "\n", encoding="utf-8",
+    )
+
+
+def write_streamed_branches(directory, scope, sample_ids, answer_chars, tree, ovr, streamed, length_edges):
+    import pandas as pd
+
+    if len(sample_ids) != len(tree) or sample_ids.isna().any() or sample_ids.duplicated().any():
+        raise ValueError("The frozen branch export requires unique validation sample IDs")
+    result = pd.DataFrame({"sample_id": sample_ids.to_numpy(), "scope": scope, "answer_chars": answer_chars})
+    for name, probabilities in (("tree", tree), ("ovr", ovr), ("streamed", streamed)):
+        for color, index in zip(("A", "B", "tie"), range(3), strict=True):
+            result[f"{name}_p_{color}"] = probabilities[:, index]
+    path = directory / f"{scope}-streamed-branches.csv"
+    result.to_csv(path, index=False, float_format="%.17g", lineterminator="\n")
+    return {"file": path.name, "sha256": sha256_bytes(path.read_bytes()).hexdigest(),
+            "rows": len(result), "length_edges": length_edges, "length_field": "answer_a_chars_plus_answer_b_chars",
+            "length_reference": "outer_sparse_training_rows"}
+
+
+def evaluate_data_expansion(train, extension_path, increment, records, scratch, *, increment_rows, workers,
+                            split_evaluator, window_increment=None, window_rows=0, calibrate=False,
+                            export_inputs=None, export_streamed=False, keep_sample_ids=False):
+    import numpy as np
+    import pandas as pd
+
+    from arena.data import ID_COLUMN, LABEL_COLUMNS, PROMPT_COLUMNS, prompt_groups
     from arena.development import make_development_split
 
-    protocol = json.loads((RUNTIME / "configs/ml_v1.json").read_bytes())
+    protocol_bytes = (RUNTIME / "configs/ml_v1.json").read_bytes()
+    protocol = json.loads(protocol_bytes)
     columns = (*PROMPT_COLUMNS, *LABEL_COLUMNS)
-    official = pd.read_csv(train, usecols=columns)
+    if export_inputs is None and not (export_streamed or keep_sample_ids):
+        official = pd.read_csv(train, usecols=columns)
+    else:
+        if sha256_bytes(protocol_bytes.replace(b"\r\n", b"\n")).hexdigest() != FROZEN_WORD_BLEND_SPLIT_SHA256:
+            raise ValueError("The probability export requires the frozen Fusion split configuration")
+        official = pd.read_csv(train, usecols=(*columns, ID_COLUMN), dtype={ID_COLUMN: "string"})
     split = make_development_split(official, **{key: protocol[key] for key in (
         "holdout_fraction", "split_salt", "development_folds", "seed",
     )})
@@ -361,7 +470,10 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
     dev_groups = split.groups[~split.holdout]
     held_out = set(split.groups[split.holdout])
 
-    extension = pd.read_csv(extension_path, usecols=columns)
+    if export_streamed or keep_sample_ids:
+        extension = pd.read_csv(extension_path, usecols=(*columns, ID_COLUMN), dtype={ID_COLUMN: "string"})
+    else:
+        extension = pd.read_csv(extension_path, usecols=columns)
     extension_groups = prompt_groups(extension["prompt"])
     if len(extension) != records["extension_rows"] or set(extension_groups) & set(split.groups):
         raise ValueError("The 140k extension does not match the frozen development protocol")
@@ -373,6 +485,10 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
         del window, window_times
 
     scope = records["split"]
+    if export_inputs is not None and (scope not in ("f0", "f1", "f2") or calibrate or window_increment is not None):
+        raise ValueError("The probability export uses the frozen out-of-window development folds")
+    if export_streamed and (scope not in ("f0", "time") or calibrate or window_increment is not None):
+        raise ValueError("The streamed branch export uses the frozen F0 or temporal evaluation")
     if scope == "time":
         assignment = np.load(records["partition"], allow_pickle=False)
         if assignment.shape != (len(extension),) or assignment.dtype != np.int8:
@@ -382,6 +498,7 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
                 or set(extension_groups[early]) & set(extension_groups[late])):
             raise ValueError("The frozen 140k time split did not reproduce")
         groups = extension_groups[late]
+        extension_fit_groups = extension_groups[early]
         excluded = held_out | set(groups)
         blocked = timestamps >= pd.Timestamp("2025-07-11", tz="UTC")
         validation = np.arange(len(development) + early.sum(), len(development) + early.sum() + late.sum())
@@ -390,6 +507,7 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
         extension = pd.concat([extension.loc[early], extension.loc[late]], ignore_index=True)
         fold = None
     else:
+        extension_fit_groups = extension_groups
         fold = int(scope[1])
         ref = next(row for row in records["folds"] if row["fold"] == fold)
         valid = split.folds == fold
@@ -401,8 +519,8 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
         validation = np.flatnonzero(valid)
         official_fit = np.flatnonzero(~valid)
         baseline = np.concatenate([official_fit, np.arange(len(development), len(development) + len(extension))])
-    overlap = np.fromiter((group in excluded for group in prompt_groups(extra["prompt"])),
-                          dtype=bool, count=len(extra))
+    extra_groups = prompt_groups(extra["prompt"])
+    overlap = np.fromiter((group in excluded for group in extra_groups), dtype=bool, count=len(extra))
     expected_overlap = records.get("expected_increment_prompt_overlap")
     if expected_overlap is not None and int(overlap.sum()) != expected_overlap:
         raise ValueError("The increment's prompt exclusions differ from the published audit")
@@ -416,6 +534,41 @@ def evaluate_data_expansion(train, extension_path, increment, records, scratch, 
         start += outside_selected
     fit = {"55k": official_fit, "expanded": baseline,
            "candidate": np.concatenate([baseline, np.arange(start, len(frame))])}
+    if export_streamed:
+        training_groups = set(dev_groups[official_fit]) | set(extension_fit_groups) | set(extra_groups[eligible])
+        if training_groups & (set(groups) | held_out):
+            raise ValueError("The streamed branch export overlaps locked validation or holdout Prompt groups")
+        export_branches = partial(write_streamed_branches, Path(os.environ["FITE_ARTIFACTS"]), scope,
+                                  frame[ID_COLUMN].iloc[validation])
+        split_evaluator = partial(split_evaluator, export_streamed_branches=export_branches)
+    if export_inputs is not None:
+        official_groups = set(dev_groups[official_fit])
+        expanded_groups = official_groups | set(extension_groups)
+        training_groups = expanded_groups | set(extra_groups[eligible])
+        validation_overlap = len(training_groups & set(groups))
+        holdout_overlap = len(training_groups & held_out)
+        if validation_overlap or holdout_overlap:
+            raise ValueError("The probability export training groups overlap locked validation or holdout")
+        metadata = {
+            **export_inputs, "fold": scope.upper(), "kaggle_submission": 58830231,
+            "freeze_id": "ml-v1-e1-char-word-sparse-90-10-20261124",
+            "freeze_commit": "586fb53fdbe77b8d8b598d2a0f85db0730905f21",
+            "split_sha256": FROZEN_WORD_BLEND_SPLIT_SHA256,
+            "expected_validation_rows": ref["validation_rows"],
+            "validation_prompt_groups": len(set(groups)),
+            "training_rows": {name: len(rows) for name, rows in fit.items()},
+            "training_prompt_groups": {"55k": len(official_groups), "expanded": len(expanded_groups),
+                                       "candidate": len(training_groups)},
+            "outside_increment_fit_rows": outside_selected,
+            "train_validation_prompt_group_overlap": validation_overlap,
+            "train_final_holdout_prompt_group_overlap": holdout_overlap,
+            "answer_order": "original A/B after swap averaging",
+            "blend_weights": [0.45, 0.45, 0.10],
+        }
+        export = partial(write_word_blend_probabilities, Path(os.environ["FITE_ARTIFACTS"]),
+                         frame[ID_COLUMN].iloc[validation], metadata=metadata)
+        split_evaluator = partial(split_evaluator, export_word_blend=export)
+    del extra_groups
     if calibrate:
         from scripts.compare_e1_conditional_blend import calibration_split
 
@@ -443,12 +596,17 @@ def main():
     followup.add_argument("--compare-word2vec", action="store_true")
     followup.add_argument("--compare-conditional-blend", action="store_true")
     parser.add_argument("--low-memory-projection", action="store_true")
+    parser.add_argument("--compare-blocked-projection", action="store_true")
     parser.add_argument("--add-sparse-character", action="store_true")
     parser.add_argument("--compare-tie-anchor", action="store_true")
     replacement = parser.add_mutually_exclusive_group()
     replacement.add_argument("--replace-165k-with-catboost", action="store_true")
     replacement.add_argument("--compare-prompt-literals", action="store_true")
     replacement.add_argument("--compare-sparse-words", action="store_true")
+    replacement.add_argument("--compare-sparse-word-matches", action="store_true")
+    replacement.add_argument("--compare-sparse-softmax", action="store_true")
+    replacement.add_argument("--compare-streamed-softmax", action="store_true")
+    parser.add_argument("--export-word-blend", action="store_true")
     parser.add_argument("--persistent-character-workers", action="store_true")
     args = parser.parse_args()
     if args.compare_word2vec and (args.expand_outside_window or args.add_window_votes or len(args.model_threads) != 1):
@@ -479,6 +637,11 @@ def main():
     equal_reference = records.get("expected_equal_blend_log_loss")
     if args.low_memory_projection and (not args.blend_165k_with_260k or equal_reference is None):
         parser.error("the projection benchmark requires the audited equal-blend control")
+    if args.compare_blocked_projection and (
+        records["split"] != "f0" or not args.low_memory_projection or not args.persistent_character_workers
+        or args.model_threads != [24] or args.add_sparse_character or args.add_window_votes
+    ):
+        parser.error("the blocked projection comparison requires the frozen F0 tree blend")
     if args.add_sparse_character and not args.low_memory_projection:
         parser.error("the sparse character comparison requires disk-backed count batches")
     if args.compare_tie_anchor and not args.add_sparse_character:
@@ -492,10 +655,31 @@ def main():
     if args.compare_prompt_literals and (not args.add_sparse_character or not args.persistent_character_workers
                                          or literal_reference is None):
         parser.error("the prompt literal comparison uses the persistent extractor and audited 45/45/10 control")
-    word_reference = records.get("expected_sparse_blend_log_loss") if args.compare_sparse_words else None
-    if args.compare_sparse_words and (not args.add_sparse_character
-                                      or (records["split"] in ("f0", "time") and word_reference is None)):
+    compare_words = (args.compare_sparse_words or args.compare_sparse_word_matches or args.compare_sparse_softmax
+                     or args.compare_streamed_softmax)
+    word_reference = records.get("expected_sparse_blend_log_loss") if compare_words else None
+    if compare_words and (not args.add_sparse_character
+                          or (records["split"] in ("f0", "time") and word_reference is None)):
         parser.error("sparse words require the 45/45/10 control; F0 and time also require its prior Windows result")
+    word_blend_reference = None
+    if args.compare_sparse_word_matches or args.compare_sparse_softmax or args.compare_streamed_softmax or args.export_word_blend:
+        word_blend_reference = records.get("expected_word_blend_log_loss")
+        if word_blend_reference is None:
+            parser.error("the word match, softmax and export modes require the audited character and word control")
+    if args.compare_streamed_softmax:
+        from scripts.compare_e1_sparse_character import STREAMED_SOFTMAX_SETTINGS
+
+        freeze_path = RUNTIME / "streamed-softmax-freeze.json"
+        freeze = json.loads(freeze_path.read_bytes())
+        if (records["split"] not in ("f0", "time") or not args.blend_165k_with_260k
+                or args.model_threads != [24] or not args.persistent_character_workers
+                or freeze["sparse_softmax_streamed"] != STREAMED_SOFTMAX_SETTINGS):
+            parser.error("streamed softmax requires the frozen candidate and the audited F0/time blend")
+    if args.export_word_blend and not (
+        records["split"] in ("f0", "f1", "f2") and compare_words and args.blend_165k_with_260k
+        and args.model_threads == [24] and args.persistent_character_workers and workers == 16
+    ):
+        parser.error("probability export requires the audited Windows development-fold character and word pipeline")
     if args.compare_conditional_blend and (equal_reference is None or downweighted_reference is None):
         parser.error("conditional blending requires the audited equal blend and lower-weight parent")
     if blend and records["split"] in ("f0", "time") and downweighted_reference is None:
@@ -516,8 +700,11 @@ def main():
                         equal_reference=equal_reference if args.low_memory_projection else None,
                         sparse_character=args.add_sparse_character, tie_anchor=args.compare_tie_anchor,
                         persistent_workers=args.persistent_character_workers, catboost_reference=catboost_reference,
-                        literal_reference=literal_reference, compare_words=args.compare_sparse_words,
-                        word_reference=word_reference)
+                        literal_reference=literal_reference, compare_words=compare_words,
+                        word_reference=word_reference, compare_word_matches=args.compare_sparse_word_matches,
+                        compare_softmax=args.compare_sparse_softmax, word_blend_reference=word_blend_reference,
+                        compare_streamed_softmax=args.compare_streamed_softmax,
+                        compare_blocked_projection=args.compare_blocked_projection)
     if args.compare_word2vec:
         sys.path.insert(0, str(RUNTIME / "word2vec_vendor"))
         from scripts.compare_e1_word2vec import evaluate_word2vec_split
@@ -549,8 +736,15 @@ def main():
                         calibrate=True,
                     )["comparison"]
                 evaluator = partial(evaluator, tie_policy=calibration["tie_policy"], equal_reference=equal_reference)
+            export_inputs = None
+            if args.export_word_blend:
+                export_inputs = {"training_data_sha256": {"kaggle_55k": DATA_SHA256,
+                    "arena140k": records["extension_sha256"], "arena100k_outside_window": manifest["sha256"]},
+                    "compute_request_id": os.environ["FITE_JOB_ID"],
+                    "expected_control_log_loss": word_blend_reference}
             report = evaluate_data_expansion(train, extension, increment, records, Path(folder),
                                              increment_rows=manifest["rows"], workers=workers, split_evaluator=evaluator,
+                                             export_inputs=export_inputs, export_streamed=args.compare_streamed_softmax,
                                              **window_options)
             report["increment_sha256"] = manifest["sha256"]
             if args.compare_conditional_blend:
@@ -563,6 +757,8 @@ def main():
                   feature_workers=workers, elapsed_seconds=perf_counter() - started)
     if args.low_memory_projection:
         report["projection_mode"] = "staged_sparse"
+    if args.compare_streamed_softmax:
+        report["candidate_freeze_sha256"] = sha256(freeze_path)
     Path(os.environ["FITE_OUTPUT"]).write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
 

@@ -22,6 +22,9 @@ SPARSE_FREEZE = ROOT / "configs/ml_v1_e1_char_sparse_blend.json"
 SPARSE_NOTEBOOK = ROOT / "notebooks/submit_e1_char_sparse_blend.ipynb"
 WORD_FREEZE = ROOT / "configs/ml_v1_e1_char_word_sparse_blend.json"
 WORD_NOTEBOOK = ROOT / "notebooks/submit_e1_char_word_sparse_blend.ipynb"
+STREAMED_SOFTMAX_NOTEBOOK = ROOT / "notebooks/submit_e1_char_word_streamed_softmax.ipynb"
+BLOCKED_SVD_NOTEBOOK = ROOT / "notebooks/submit_e1_char_word_streamed_softmax_blocked_svd.ipynb"
+DECISIVE_NOTEBOOK = ROOT / "notebooks/submit_e1_char_word_streamed_softmax_fixed_tie.ipynb"
 VALIDATOR = ROOT / "lan_runner/run_e1_char_svd_blend_notebook_check.py"
 SOURCES = (
     *TRAINING_SOURCES, "src/arena/baseline.py", "src/arena/calibration.py", "src/arena/metrics.py",
@@ -85,7 +88,9 @@ print(f"Prepared {RESULTS['submission_rows']:,} predictions.")
 '''
 
 
-def build_blend_notebook(*, sparse_character=False, sparse_words=False):
+def build_blend_notebook(*, sparse_character=False, sparse_words=False, streamed_softmax_freeze=None,
+                         blocked_svd_freeze=None, decisive_freeze=None):
+    sparse_words = sparse_words or streamed_softmax_freeze is not None
     freeze = json.loads(FREEZE.read_bytes())
     if sparse_character or sparse_words:
         variant = json.loads(SPARSE_FREEZE.read_bytes())
@@ -99,6 +104,23 @@ def build_blend_notebook(*, sparse_character=False, sparse_words=False):
             raise ValueError("The word blend differs from the original sparse freeze")
         freeze.update(word_variant)
         paths = (*paths, "scripts/compare_e1_sparse_words.py")
+    if streamed_softmax_freeze is not None:
+        candidate = json.loads(streamed_softmax_freeze.read_bytes())
+        if candidate["base_word_freeze_sha256"] != sha256(WORD_FREEZE.read_bytes()).hexdigest():
+            raise ValueError("The streamed softmax uses a different base word freeze")
+        freeze.update(candidate)
+    if blocked_svd_freeze is not None:
+        blocked = json.loads(blocked_svd_freeze.read_bytes())
+        if (streamed_softmax_freeze is None or blocked["blocked_projection_parent"] != "260k"
+                or blocked["base_streamed_freeze_sha256"] != sha256(streamed_softmax_freeze.read_bytes()).hexdigest()):
+            raise ValueError("The blocked projection uses a different streamed candidate freeze")
+        freeze.update(blocked)
+    if decisive_freeze is not None:
+        decisive = json.loads(decisive_freeze.read_bytes())
+        if (blocked_svd_freeze is None or not 0 <= decisive["decisive_sparse_weight"] <= 1
+                or decisive["base_blocked_svd_freeze_sha256"] != sha256(blocked_svd_freeze.read_bytes()).hexdigest()):
+            raise ValueError("The decisive calibration uses a different blocked-SVD freeze")
+        freeze.update(decisive)
     sources = {path: (ROOT / path).read_text(encoding="utf-8") for path in paths}
     notebook = build_notebook()
     overview = notebook["cells"][0]
@@ -109,10 +131,16 @@ def build_blend_notebook(*, sparse_character=False, sparse_words=False):
         "Each model trains and predicts in both answer orders. The submission averages their aligned probabilities. ",
         "The notebook runs offline and uses disk-backed character counts.\n",
     ]
-    if sparse_words:
+    if decisive_freeze is not None:
+        overview["source"].append("Keep the fixed 45/45/10 tie probabilities and mix conditional A/B probabilities with the frozen sparse weight.\n")
+    elif streamed_softmax_freeze is not None:
+        overview["source"].append("Blend 90% of the two-model average with 10% from the streamed three-class softmax.\n")
+    elif sparse_words:
         overview["source"].append("Blend 90% of the two-model average with 10% from the sparse character and word classifier.\n")
     elif sparse_character:
         overview["source"].append("Blend 90% of the two-model average with 10% from the sparse character classifier.\n")
+    if blocked_svd_freeze is not None:
+        overview["source"].append("The 260k SVD reads the staged training matrix in row blocks.\n")
     notebook["cells"] = [overview, _code_cell(f"FREEZE = {freeze!r}\n\nSOURCES = {sources!r}\n", "pipeline"),
                          _code_cell(RUN, "run")]
     return notebook
@@ -121,17 +149,32 @@ def build_blend_notebook(*, sparse_character=False, sparse_words=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validation-bundle", type=Path)
+    parser.add_argument("--blocked-svd-freeze", type=Path)
+    parser.add_argument("--decisive-freeze", type=Path)
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument("--sparse-character", action="store_true")
     variant.add_argument("--sparse-words", action="store_true")
+    variant.add_argument("--streamed-softmax-freeze", type=Path)
     args = parser.parse_args()
-    notebook = build_blend_notebook(sparse_character=args.sparse_character, sparse_words=args.sparse_words)
-    target = WORD_NOTEBOOK if args.sparse_words else SPARSE_NOTEBOOK if args.sparse_character else NOTEBOOK
+    notebook = build_blend_notebook(sparse_character=args.sparse_character, sparse_words=args.sparse_words,
+                                    streamed_softmax_freeze=args.streamed_softmax_freeze,
+                                    blocked_svd_freeze=args.blocked_svd_freeze,
+                                    decisive_freeze=args.decisive_freeze)
+    if args.decisive_freeze:
+        target = DECISIVE_NOTEBOOK
+    elif args.blocked_svd_freeze:
+        target = BLOCKED_SVD_NOTEBOOK
+    elif args.streamed_softmax_freeze:
+        target = STREAMED_SOFTMAX_NOTEBOOK
+    elif args.sparse_words:
+        target = WORD_NOTEBOOK
+    else:
+        target = SPARSE_NOTEBOOK if args.sparse_character else NOTEBOOK
     target.write_bytes((json.dumps(notebook, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     if args.validation_bundle:
         with ZipFile(args.validation_bundle, "x", ZIP_DEFLATED) as bundle:
             bundle.write(VALIDATOR, VALIDATOR.name)
-            if args.sparse_character or args.sparse_words:
+            if args.sparse_character or args.sparse_words or args.streamed_softmax_freeze:
                 namespace = {}
                 exec("".join(notebook["cells"][1]["source"]), namespace)
                 bundle.writestr(FREEZE.name, json.dumps(namespace["FREEZE"]))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -125,12 +126,21 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
     stages, parents, swapped_parents, fits = {}, [], [], []
     ids = None
     staged = freeze.get("projection") == "staged_sparse"
+    blocked_parent = freeze.get("blocked_projection_parent")
     sparse_freeze = freeze.get("sparse_character")
     word_freeze = freeze.get("sparse_words")
+    streamed_freeze = freeze.get("sparse_softmax_streamed")
+    decisive_weight = freeze.get("decisive_sparse_weight")
     if sparse_freeze and not staged:
         raise ValueError("The sparse model requires disk-backed character count batches")
     if word_freeze and not sparse_freeze:
         raise ValueError("Word features extend the sparse branch")
+    if streamed_freeze is not None and not word_freeze:
+        raise ValueError("The streamed softmax uses the frozen character and word features")
+    if blocked_parent is not None and (blocked_parent != "260k" or not staged or streamed_freeze is None):
+        raise ValueError("The blocked projection uses the streamed candidate's 260k parent")
+    if decisive_weight is not None and (blocked_parent != "260k" or not 0 <= decisive_weight <= 1):
+        raise ValueError("The frozen decisive weight requires the streamed and blocked-SVD candidate")
     word_counter = None
     sparse, swapped_sparse = None, None
     with TemporaryDirectory(prefix="e1-submit-counts-", dir=scratch) as folder:
@@ -159,6 +169,7 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
         if (len(vocabulary), len(names)) != (freeze["vocabulary_size"], freeze["feature_count"]):
             raise ValueError("The character schema differs from the freeze")
         for parent in freeze["parents"]:
+            blocked = parent["name"] == blocked_parent
             relative = parent["relative_source_weights"]
             weights = np.repeat(relative, source_rows[:len(relative)]).astype(np.float64, copy=False)
             weights /= weights.mean()
@@ -169,7 +180,9 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
             with measure(stages, f"{parent['name']}_svd"):
                 if staged:
                     projected, idf, components = low_memory_e1_projection.fit_projection(
-                        counts, rows, scratch, stage=lambda step: measure(stages, f"{parent['name']}_svd_{step}"),
+                        counts, rows, scratch, blocked=blocked,
+                        stage=lambda step: measure(stages, f"{parent['name']}_svd_{step}",
+                                                   track_rss=blocked and step == "factorize_blocked"),
                     )
                 else:
                     projected, idf, components = fit_projection(counts, rows, scratch)
@@ -198,7 +211,10 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
                          "normalized_weight_sum": float(fit_weights.sum()), "relative_source_weights": relative})
             del model, fit_weights
         if sparse_freeze:
-            from scripts.compare_e1_sparse_character import ALPHA, BATCH_ROWS, EPOCHS, SPARSE_BLEND_WEIGHT, train_sparse_character
+            from scripts.compare_e1_sparse_character import (
+                ALPHA, BATCH_ROWS, EPOCHS, SPARSE_BLEND_WEIGHT, STREAMED_SOFTMAX_SETTINGS,
+                train_sparse_character, train_streamed_softmax,
+            )
 
             settings = {"alpha": ALPHA, "batch_rows": BATCH_ROWS, "epochs": EPOCHS,
                         "weight": SPARSE_BLEND_WEIGHT, "seed": 42}
@@ -208,7 +224,16 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
             with measure(stages, "sparse_character_fit"):
                 if word_counter is not None:
                     counts = tuple(CharacterAndWordCounts(char, word) for char, word in zip(counts, word_fields, strict=True))
-                model, idf = train_sparse_character(counts, fit, labels, seed=sparse_freeze["seed"])
+                if streamed_freeze is None:
+                    model, idf = train_sparse_character(counts, fit, labels, seed=sparse_freeze["seed"])
+                else:
+                    if streamed_freeze != STREAMED_SOFTMAX_SETTINGS:
+                        raise ValueError("The streamed optimizer settings differ from the freeze")
+                    idf = low_memory_e1_projection.field_document_frequency(counts, fit["expanded"])
+                    model, streamed_training = train_streamed_softmax(
+                        counts, fit, labels, idf, scratch,
+                        stage=lambda step: measure(stages, step, track_rss=True),
+                    )
             with measure(stages, "sparse_character_predict"):
                 current_ids, sparse, swapped_sparse = predict_sparse_test(
                     model, data_dir / "test.csv", vocabulary, idf, verify_swap=verify_swap, word_counter=word_counter,
@@ -218,16 +243,22 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
         del counts
     probabilities = 0.5 * (parents[0] + parents[1])
     if sparse is not None:
-        from scripts.compare_e1_sparse_character import mix_sparse
+        from scripts.compare_e1_sparse_character import mix_decisive_sparse, mix_sparse
 
-        probabilities = mix_sparse(probabilities, sparse)
+        blend_sparse = mix_sparse
+        if decisive_weight is not None:
+            fixed_tie = mix_sparse(probabilities, sparse)[:, 2]
+            blend_sparse = partial(mix_decisive_sparse, weight=decisive_weight)
+        probabilities = blend_sparse(probabilities, sparse)
+        if decisive_weight is not None and not np.array_equal(probabilities[:, 2], fixed_tie):
+            raise ValueError("The decisive blend changed a fixed tie probability")
     submission = pd.DataFrame(probabilities, columns=PROBABILITY_COLUMNS)
     submission.insert(0, "id", ids)
     validate_submission(submission, ids)
     if verify_swap:
         swapped = 0.5 * (swapped_parents[0] + swapped_parents[1])
         if swapped_sparse is not None:
-            swapped = mix_sparse(swapped, swapped_sparse)
+            swapped = blend_sparse(swapped, swapped_sparse)
         swap_error = float(np.abs(probabilities - swapped).max())
         if not np.isfinite(swap_error) or swap_error > 1e-12:
             raise ValueError("Blended predictions did not pass A/B exchange consistency")
@@ -249,7 +280,11 @@ def train_and_predict(data_dir, extension, increment, output, scratch, freeze, *
             "projection": freeze.get("projection", "original"),
             "main_peak_rss_bytes": peak, "sparse_character": sparse_freeze,
             "extraction": extraction, "stages": stages,
-            **({"sparse_words": word_freeze, "word_vocabulary_size": len(word_counter.vocabulary_)} if word_freeze else {})}
+            **({"decisive_sparse_weight": decisive_weight, "max_fixed_tie_probability_delta": 0.0}
+               if decisive_weight is not None else {}),
+            **({"blocked_projection_parent": blocked_parent} if blocked_parent is not None else {}),
+            **({"sparse_words": word_freeze, "word_vocabulary_size": len(word_counter.vocabulary_)} if word_freeze else {}),
+            **({"sparse_softmax_streamed": streamed_training} if streamed_freeze is not None else {})}
 
 
 def main():

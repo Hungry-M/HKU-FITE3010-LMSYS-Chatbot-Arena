@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -58,7 +59,73 @@ def field_document_frequency(fields, rows):
     return idf
 
 
-def fit_projection(fields, fit_rows, scratch, *, stage=None):
+def factorize_staged(values_path, indices_path, indptr, shape):
+    values = np.memmap(values_path, dtype=np.float32, mode="r")
+    indices = np.memmap(indices_path, dtype=np.int32, mode="r")
+    matrix = csr_matrix((values, indices, indptr), shape=shape, copy=False)
+    svd = TruncatedSVD(n_components=COMPONENTS, random_state=SEED)
+    return svd.fit_transform(matrix), svd.components_
+
+
+def factorize_blocked(values_path, indices_path, indptr, shape):
+    from scipy.sparse._sparsetools import csc_matvecs
+    from scipy.sparse.linalg import LinearOperator
+    from sklearn import config_context
+    from sklearn.utils.extmath import randomized_svd, svd_flip
+
+    disk = DiskCountField(values_path, indices_path, indptr, shape)
+
+    class StagedMatrix(LinearOperator):
+        def __init__(self):
+            super().__init__(np.dtype(np.float32), shape)
+
+        def blocks(self):
+            block_rows = 8192
+            for start in range(0, shape[0], block_rows):
+                stop = min(start + block_rows, shape[0])
+                yield start, stop, disk.read_rows(np.arange(start, stop))
+
+        def _matvec(self, rhs):
+            return self._matmat(rhs.reshape(-1, 1)).ravel()
+
+        def _rmatvec(self, rhs):
+            return self._rmatmat(rhs.reshape(-1, 1)).ravel()
+
+        def _matmat(self, rhs):
+            output = np.empty((shape[0], rhs.shape[1]), dtype=np.result_type(self.dtype, rhs.dtype))
+            for start, stop, block in self.blocks():
+                output[start:stop] = block @ rhs
+            return output
+
+        def _rmatmat(self, rhs):
+            output = np.zeros((shape[1], rhs.shape[1]), dtype=np.result_type(self.dtype, rhs.dtype))
+            for start, stop, block in self.blocks():
+                # Keep the original CSC accumulation order across row blocks.
+                csc_matvecs(shape[1], stop - start, rhs.shape[1], block.indptr, block.indices, block.data,
+                            np.ascontiguousarray(rhs[start:stop]).ravel(), output.ravel())
+            return output
+
+    matrix = StagedMatrix()
+    svd = TruncatedSVD(n_components=COMPONENTS, random_state=SEED)
+    # The pinned sklearn validator accepts only dense arrays and sparse matrices.
+    with config_context(skip_parameter_validation=True):
+        left, _, right = randomized_svd(matrix, svd.n_components, n_iter=svd.n_iter,
+                                        n_oversamples=svd.n_oversamples,
+                                        power_iteration_normalizer=svd.power_iteration_normalizer,
+                                        random_state=svd.random_state, flip_sign=False)
+    left, components = svd_flip(left, right, u_based_decision=False)
+    del left, right
+    return matrix @ components.T, components
+
+
+def projection_fingerprints(transformed, components):
+    return {name: sha256(np.ascontiguousarray(value)).hexdigest()
+            for name, value in (("training_projection", transformed), ("components", components))}
+
+
+def fit_projection(fields, fit_rows, scratch, *, stage=None, comparison=None, blocked=False):
+    if blocked and comparison is not None:
+        raise ValueError("The projection comparison needs the staged factorization as its reference")
     stage = stage or (lambda _: nullcontext())
     n_rows, width = len(fit_rows) * len(fields), fields[0].shape[1]
     values_path, indices_path = scratch / "training.values", scratch / "training.indices"
@@ -75,20 +142,27 @@ def fit_projection(fields, fit_rows, scratch, *, stage=None):
                     indptr[position + 1:position + block.shape[0] + 1] = block.indptr[1:] + offset
                     offset += block.nnz
                     position += block.shape[0]
-    with stage("factorize"):
-        values = np.memmap(values_path, dtype=np.float32, mode="r")
-        indices = np.memmap(indices_path, dtype=np.int32, mode="r")
-        matrix = csr_matrix((values, indices, indptr), shape=(n_rows, width), copy=False)
-        svd = TruncatedSVD(n_components=COMPONENTS, random_state=SEED)
-        transformed = svd.fit_transform(matrix)
-        del matrix, values, indices
+    shape = (n_rows, width)
+    factorize = factorize_blocked if blocked else factorize_staged
+    with stage("factorize_blocked" if blocked else "factorize"):
+        transformed, components = factorize(values_path, indices_path, indptr, shape)
+    if comparison is not None:
+        reference = projection_fingerprints(transformed, components)
+        del transformed, components
+        with stage("factorize_blocked"):
+            transformed, components = factorize_blocked(values_path, indices_path, indptr, shape)
+        fingerprints = projection_fingerprints(transformed, components)
+        comparison.update(shape=shape, nonzero=offset, staged=reference, blocked=fingerprints,
+                          exact_match=reference == fingerprints)
     values_path.unlink()
     indices_path.unlink()
-    return np.hstack(np.split(transformed, len(fields))), idf, svd.components_
+    return np.hstack(np.split(transformed, len(fields))), idf, components
 
 
-def project_fields(fields, fit_rows, validation_rows, scratch, *, stage=None):
-    train, idf, components = fit_projection(fields, fit_rows, scratch, stage=stage)
+def project_fields(fields, fit_rows, validation_rows, scratch, *, stage=None, comparison=None, blocked=False):
+    train, idf, components = fit_projection(
+        fields, fit_rows, scratch, stage=stage, comparison=comparison, blocked=blocked,
+    )
     validation = np.empty((len(validation_rows), len(fields) * COMPONENTS), dtype=train.dtype)
     for index, field in enumerate(fields):
         columns = slice(index * COMPONENTS, (index + 1) * COMPONENTS)

@@ -50,7 +50,10 @@ def main():
         with patch.dict(os.environ, settings):
             for cell in cells:
                 exec(compile("".join(cell["source"]), f"notebook:{cell['id']}", "exec"), namespace)
-        output = pd.read_csv(Path(folder) / "submission.csv")
+        submission_path = Path(folder) / "submission.csv"
+        output = pd.read_csv(submission_path)
+        if "sparse_softmax_streamed" in freeze:
+            submission_bytes = submission_path.read_bytes()
     expected = pd.read_csv(sample)
     if list(output.columns) != list(expected.columns) or not output["id"].equals(expected["id"]):
         raise ValueError("The output columns or ID order do not match the public sample")
@@ -67,12 +70,34 @@ def main():
     if freeze.get("sparse_words") and (metrics.get("sparse_words") != freeze["sparse_words"]
                                        or not 0 < metrics.get("word_vocabulary_size", 0) <= freeze["sparse_words"]["max_features"]):
         raise ValueError("Sparse word features differ from the freeze")
+    if freeze.get("blocked_projection_parent") is not None and (
+        metrics.get("blocked_projection_parent") != freeze["blocked_projection_parent"]
+        or "260k_svd_factorize_blocked" not in metrics["stages"]
+        or "260k_svd_factorize" in metrics["stages"]
+        or "165k_svd_factorize" not in metrics["stages"]
+    ):
+        raise ValueError("The full notebook did not use the frozen projection modes")
+    if freeze.get("decisive_sparse_weight") is not None and (
+        metrics.get("decisive_sparse_weight") != freeze["decisive_sparse_weight"]
+        or metrics.get("max_fixed_tie_probability_delta") != 0.0
+    ):
+        raise ValueError("The notebook changed the fixed tie probabilities or the frozen decisive weight")
+    if "sparse_softmax_streamed" in freeze:
+        optimizer = metrics["sparse_softmax_streamed"]
+        if (optimizer["settings"] != freeze["sparse_softmax_streamed"]
+                or optimizer["original_fit_rows"] != sum(src["rows"] for src in sources[:2])
+                or optimizer["features"] != 3 * (metrics["vocabulary_size"] + metrics["word_vocabulary_size"])):
+            raise ValueError("The full-data streamed softmax differs from the frozen configuration")
     for spec, fit in zip(freeze["parents"], metrics["parents"], strict=True):
         rows = sum(src["rows"] for src in sources[:len(spec["relative_source_weights"])])
         if (fit["name"] != spec["name"] or fit["relative_source_weights"] != spec["relative_source_weights"]
                 or fit["training_rows"] != rows or fit["fit_orientations"] != 2 * rows
                 or not np.isclose(fit["normalized_weight_sum"], rows)):
             raise ValueError("The notebook parent rows or training weights differ from the freeze")
+    if "sparse_softmax_streamed" in freeze:
+        artifact = Path(os.environ["FITE_ARTIFACTS"]) / "public-sample-submission.csv"
+        artifact.write_bytes(submission_bytes)
+        metrics["public_sample_submission_sha256"] = sha256(artifact)
     target_settings = directory.parent / "Compute 2.0" / "target.json"
     shutdown_configured = (json.loads(target_settings.read_bytes()).get("allow_shutdown") is True
                            if target_settings.is_file() else None)

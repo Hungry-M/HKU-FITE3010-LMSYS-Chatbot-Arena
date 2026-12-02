@@ -1,0 +1,11 @@
+{
+  "freeze_id": "ml-v1-e1-char-word-streamed-softmax-blocked-svd-20261126",
+  "base_streamed_freeze_sha256": "d7b29e253c41b9f52d6d6dcf385abf992f6ea387e15548a7eeb93ffa5dc9f13e",
+  "blocked_projection_parent": "260k",
+  "blocked_projection_f0_evidence": {
+    "request_id": "4d805ec5df494ce78dcdd49532bb49d8",
+    "result_zip_sha256": "b500b6ad2a8788a6f9693dd350ecdb6081c709c75bbf0c090e5d33971065e3ef",
+    "training_projection_sha256": "724eff483087182e8f41e310889c9636789f2375618cc052b75d2130ef6ef4ba",
+    "tree_average_probability_sha256": "72d80e9342120597a1cfc3fa03d20c88e939afdbbb38b5d70c34eb82720c6f54"
+  }
+}

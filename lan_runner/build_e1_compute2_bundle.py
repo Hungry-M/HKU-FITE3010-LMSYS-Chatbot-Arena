@@ -36,6 +36,13 @@ def main():
     feature_variant.add_argument("--catboost-wheel", type=Path)
     feature_variant.add_argument("--prompt-literal-features", action="store_true")
     feature_variant.add_argument("--sparse-word-features", action="store_true")
+    feature_variant.add_argument("--sparse-word-matches", action="store_true")
+    feature_variant.add_argument("--sparse-softmax", action="store_true")
+    parser.add_argument("--streamed-softmax-freeze", type=Path)
+    parser.add_argument("--streamed-time-calibration", action="store_true")
+    parser.add_argument("--softmax-replay-result", type=Path)
+    parser.add_argument("--softmax-replay-control", type=Path)
+    parser.add_argument("--export-word-blend", action="store_true")
     parser.add_argument("--sparse-blend-result", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -70,6 +77,29 @@ def main():
     if args.sparse_word_features and (not args.sparse_character
                                       or (args.split in ("f0", "time") and not args.sparse_blend_result)):
         parser.error("sparse words require the sparse control; F0 and time also require its prior Windows result")
+    if args.sparse_word_matches and not (args.sparse_character and args.sparse_blend_result):
+        parser.error("sparse word matches require the audited character and word control")
+    if args.sparse_softmax and not (args.sparse_character and args.sparse_blend_result):
+        parser.error("sparse softmax requires the audited character and word control")
+    if args.streamed_softmax_freeze and not args.sparse_softmax:
+        parser.error("a streamed freeze requires the sparse softmax comparison runtime")
+    if args.streamed_time_calibration and not (
+        args.split == "time" and args.streamed_softmax_freeze and args.persistent_character_workers
+    ):
+        parser.error("streamed time calibration requires the time split, frozen solver, and persistent workers")
+    if args.softmax_replay_result and not (args.split in ("f1", "f2") and args.sparse_softmax):
+        parser.error("the streamed replay requires a successful F1 or F2 softmax result")
+    if args.softmax_replay_control and not args.softmax_replay_result:
+        parser.error("the official probability archive requires a matching softmax replay result")
+    if args.split == "f2" and args.softmax_replay_result and not (
+        args.softmax_replay_control and args.streamed_softmax_freeze and args.persistent_character_workers
+    ):
+        parser.error("F2 replay requires the official probability archive, frozen solver, and persistent workers")
+    if args.export_word_blend and not (
+        args.split in ("f0", "f1", "f2") and args.sparse_blend_result
+        and (args.sparse_word_features or args.sparse_word_matches or args.sparse_softmax)
+    ):
+        parser.error("probability export requires an audited development-fold character and word control")
     if args.prompt_literal_features and not args.persistent_character_workers:
         parser.error("the literal features require the persistent extractor")
     if args.catboost_wheel:
@@ -117,6 +147,7 @@ def main():
         downweighted_loss = parent_loss
         equal_loss = variants["blend_equal"]["log_loss"]
     sparse_loss = None
+    word_loss = None
     if args.sparse_blend_result:
         with ZipFile(args.sparse_blend_result) as receipt:
             previous = json.loads(receipt.read("artifacts/report.json"))
@@ -126,9 +157,45 @@ def main():
                 or abs(variants["blend_equal"]["log_loss"] - equal_loss) > 1e-6):
             raise ValueError("The sparse blend does not reproduce the audited equal blend")
         sparse_loss = variants["blend_sparse_character"]["log_loss"]
+        if args.sparse_word_matches or args.sparse_softmax or args.export_word_blend:
+            word_loss = variants["blend_sparse_character_and_words"]["log_loss"]
     entry = Path(__file__).with_name("run_e1_compute2.py")
     runner = entry.read_bytes()
     compile(runner, entry.name, "exec")
+    if args.softmax_replay_result:
+        with ZipFile(args.softmax_replay_result) as archive:
+            source_report = json.loads(archive.read("artifacts/report.json"))
+        with ZipFile(args.softmax_replay_control or args.softmax_replay_result) as archive:
+            control_report = json.loads(archive.read("artifacts/report.json"))
+            probability_bytes = archive.read(f"artifacts/{args.split}-58830231-probabilities.csv")
+            probability_metadata = json.loads(archive.read(f"artifacts/{args.split}-58830231-metadata.json"))
+        comparison = source_report["comparison"]
+        variants = comparison["variants"]
+        control_variants = control_report["comparison"]["variants"]
+        if (source_report["status"] != "complete" or source_report["scope"] != args.split
+                or control_report["status"] != "complete" or control_report["scope"] != args.split
+                or source_report["extension_sha256"] != previous["extension_sha256"]
+                or source_report["increment_sha256"] != increment["sha256"]
+                or control_report["extension_sha256"] != source_report["extension_sha256"]
+                or control_report["increment_sha256"] != source_report["increment_sha256"]
+                or control_report["job_id"] != probability_metadata["compute_request_id"]
+                or sha256(probability_bytes).hexdigest() != probability_metadata["probability_sha256"]
+                or abs(probability_metadata["log_loss"] - word_loss) > 1e-6
+                or abs(variants["blend_sparse_character_and_words"]["log_loss"] - word_loss) > 1e-6
+                or abs(control_variants["sparse_character_and_words"]["log_loss"]
+                       - variants["sparse_character_and_words"]["log_loss"]) > 1e-6
+                or not variants["sparse_softmax"]["training"]["converged"]):
+            raise ValueError("The streamed replay requires audited scores and the same-fold probability fingerprint")
+        replay = {
+            "probability_metadata": probability_metadata,
+            "historical_ovr_head_log_loss": variants["sparse_character_and_words"]["log_loss"],
+            "historical_saga": {
+                "log_loss": variants["blend_sparse_softmax"]["log_loss"],
+                "subsets": variants["blend_sparse_softmax"]["subsets"],
+                "fit_stage": comparison["stages"]["sparse_softmax_saga_fit"],
+                "fit_nonzero": variants["sparse_softmax"]["training"]["nonzero"],
+            },
+        }
     with ZipFile(args.r35) as source, ZipFile(args.output, "x", ZIP_DEFLATED) as target:
         for name in source.namelist():
             if (name.startswith("runtime/") or name == "lan_ml_api.py") and name != "runtime/char_svd_references.json":
@@ -161,10 +228,12 @@ def main():
             module = entry.parents[1] / "scripts/prompt_literal_features.py"
             compile(module.read_bytes(), module.name, "exec")
             target.write(module, "runtime/scripts/prompt_literal_features.py")
-        if args.sparse_word_features:
+        if args.sparse_word_features or args.sparse_word_matches or args.sparse_softmax:
             module = entry.parents[1] / "scripts/compare_e1_sparse_words.py"
             compile(module.read_bytes(), module.name, "exec")
             target.write(module, "runtime/scripts/compare_e1_sparse_words.py")
+        if word_loss is not None:
+            records["expected_word_blend_log_loss"] = word_loss
         if args.catboost_wheel:
             module = entry.parents[1] / "scripts/compare_e1_catboost.py"
             compile(module.read_bytes(), module.name, "exec")
@@ -179,6 +248,18 @@ def main():
         target.writestr("runtime/char_svd_references.json", json.dumps(records))
         target.writestr("runtime/compute2-references.json", json.dumps(reference))
         target.writestr(entry.name, runner)
+        if args.streamed_softmax_freeze:
+            target.write(args.streamed_softmax_freeze, "runtime/streamed-softmax-freeze.json")
+        if args.streamed_time_calibration:
+            calibration_entry = entry.with_name("run_e1_task_time_calibration.py")
+            compile(calibration_entry.read_bytes(), calibration_entry.name, "exec")
+            target.write(calibration_entry, calibration_entry.name)
+        if args.softmax_replay_result:
+            replay_entry = entry.with_name("run_e1_sparse_softmax_replay.py")
+            compile(replay_entry.read_bytes(), replay_entry.name, "exec")
+            target.write(replay_entry, replay_entry.name)
+            target.writestr(f"runtime/frozen-word-blend-{args.split}.csv", probability_bytes)
+            target.writestr("runtime/sparse-softmax-replay.json", json.dumps(replay))
         if increment is not None:
             target.writestr("runtime/arena100k-outside-window.json", json.dumps(increment))
         if window is not None:
