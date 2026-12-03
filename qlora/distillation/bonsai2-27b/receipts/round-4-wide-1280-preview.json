@@ -1,7 +1,8 @@
 {
   "notebook": "https://www.kaggle.com/code/hungrym/fite3010-qwen-r-distill-145309-wide-1280-late",
   "version": 1,
-  "checked_at": "2026-12-02T19:53:06+08:00",
-  "state": "QUEUED",
+  "checked_at": "2026-12-03T04:04:44+08:00",
+  "state": "COMPLETE",
+  "verified_rows": 3,
   "runtime_estimate_minutes_excluding_queue": [5, 12]
 }

@@ -205,9 +205,14 @@
     "sha256": "04214102bb5a02099a9f315e151b900e1dba39cc903c96c377cdc9f2c89fd534"
   },
   "qlora/distillation/bonsai2-27b/receipts/round-4-wide-1280-preview.json": {
-    "bytes": 239,
+    "bytes": 263,
     "kind": "receipt",
-    "sha256": "f5e0be31032208bb804f9f42c67526b208fbd8654868c113c6003b89870b5f9e"
+    "sha256": "6343430b6e4919754bd0c42e97a4ce1348c782be883ad823d3f47d8dbe3b1c52"
+  },
+  "qlora/distillation/bonsai2-27b/receipts/round-4-wide-1280-submission.json": {
+    "bytes": 573,
+    "kind": "receipt",
+    "sha256": "1928ba85a5b441ed80a802acbe380e332f78ba96000907dad5ca490b1e8f6ced"
   },
   "qlora/distillation/bonsai2-27b/receipts/round-4-wide-1280-t4.json": {
     "bytes": 1841,

@@ -1,0 +1,14 @@
+{
+  "notebook": "https://www.kaggle.com/code/hungrym/fite3010-qwen-r-distill-145309-wide-1280-late",
+  "version": 1,
+  "rows": 3,
+  "sha256": "e834673ce676078af2d2489c98f46a7c10d269d80f523f55a3591d51c84d39ea",
+  "notebook_sha256": "ff9dd5706a80ec960f8ff04f27d0003a795ff5d9a35436b0c07533c726c92e03",
+  "adapter_sha256": "86e09b9b716c1b7d4a1dafe92ee88ca533245196288de648fbc878ccfd8200a6",
+  "ref": 59269451,
+  "state": "COMPLETE",
+  "public_score": "0.87758",
+  "private_score": "0.96363",
+  "error": null,
+  "verified_at": "2026-12-03T16:00:30.848085+08:00"
+}
