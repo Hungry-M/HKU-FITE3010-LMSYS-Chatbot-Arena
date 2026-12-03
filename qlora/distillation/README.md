@@ -1,6 +1,6 @@
 # 蒸馏与同预算对照
 
-两条路线的学生都是 Qwen R 9B，初始化自 [R 适配器](../qwen-r-9b/README.md)，HF 底模为 `empero-ai/Qwen3.8-9B-Distill` 修订 `0934f3d2327ff2df2197495278c4c46ae5a56bd9`。
+两条路线的学生都是 Qwen3.8 9B，HF 底模为 `empero-ai/Qwen3.8-9B-Distill` 修订 `0934f3d2327ff2df2197495278c4c46ae5a56bd9`。先导以本组初版分类适配器为起点，Bonsai 第四轮从第二轮的硬标签适配器继续训练。 [Qwen3.8 9B 权重与训练](../qwen-r-9b/README.md)
 
 - **人工硬标签**是人类投票的单个 A 胜、B 胜或平局类别。用 100% 人工硬标签续训的是 **0% 教师同预算对照**。
 - **教师软标签**是离线生成的 A 胜、B 胜和平局概率。混合组按各自实验配置加权交叉熵。教师双序先把反序映射回原列再平均。
@@ -8,5 +8,5 @@
 
 | 教师 | 训练与部署 |
 | --- | --- |
-| [25% 扩量 Gemma＋75% Qwen R 完整双序](../fusion-25-75/README.md) | [先导硬标签对照、50% 混合、512 步及 1,024／1,280 部署](fusion-25-75/README.md) |
+| [25% Gemma 4 E4B IT＋75% Qwen3.8 9B 完整双序](../fusion-25-75/README.md) | [先导硬标签对照、50% 混合、512 步及 1,024／1,280 部署](fusion-25-75/README.md) |
 | [Ternary Bonsai 2 27B PTQ1_0＋`143800` LoRA 和分类头](../bonsai2-27b/README.md) | [先导、三类教师混合、条件 A/B 和第 4 轮](bonsai2-27b/README.md) |

@@ -1,15 +1,37 @@
 # FITE3010 QLoRA、融合、推理提速与蒸馏
 
-`route/qlora` 汇总训练代码、离线 Notebook、模型与数据版本、计分回执和权重入口。发布于 2026-12-02，计分更新至 2026-12-03。训练记录中的人类投票、已封存标签、逐题预测和权重通过文件清单中的授权来源获取。
+`route/qlora` 汇总训练代码、离线 Notebook、模型与数据版本、计分回执和权重入口。成绩于 2026-12-04 重新核对。训练记录中的人类投票、已封存标签、逐题预测和权重通过文件清单中的授权来源获取。
 
-| 路线 | 复现入口 | Kaggle Public／Private Log Loss |
-| --- | --- | --- |
-| Gemma 4 E4B IT | [55k、扩量 F0/F1、短题组批](gemma-e4b/README.md) | 扩量 `58681505`，**0.89455／0.97643** |
-| Qwen R 9B | [三阶段训练、权重和原版推理](qwen-r-9b/README.md) | 同起点学生及硬标签对照见蒸馏 |
-| 25% Gemma＋75% Qwen R | [完整双序、部分补序、配平单序](fusion-25-75/README.md) | 配平单序 `59081277`，**0.87737／0.96609** |
-| 早期四位 Qwen3.8-27B | [冻结底模的提示裁判和双 T4 计时](qwen-27b-pe/README.md)；提示路线另见 [route/prompt-engineering](https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/tree/route/prompt-engineering) | F0 抽样小测 |
-| 后期 Ternary Bonsai 2 27B | [教师专用 LoRA、动态解包、原生 CUDA](bonsai2-27b/README.md) | 教师用官方 F0 与外部开发集评估 |
-| 蒸馏与同预算对照 | [监督定义与两套教师／学生](distillation/README.md) | 25:75 学生 1,280-token 双序 `59256044`，**0.87631／0.96876**；1,024-token `59197842`，**0.87827／0.97083**；[Bonsai 第四轮 25% 条件 A/B](distillation/bonsai2-27b/README.md) `59269451`，**0.87758／0.96363**；Bonsai 先导混合软标签 `59105763`，**0.87561／0.96343**；先导硬标签对照 `59080797`，**0.87666／0.96308** |
+| 路线 | 复现入口 |
+| --- | --- |
+| Gemma 4 E4B IT | [55k、扩量 F0/F1、短题组批](gemma-e4b/README.md) |
+| Qwen3.8 9B | [三阶段训练、原适配器和硬标签续训](qwen-r-9b/README.md) |
+| 25% Gemma 4 E4B IT＋75% Qwen3.8 9B | [完整双序、部分补序、配平单序](fusion-25-75/README.md) |
+| 早期四位 Qwen3.8-27B | [冻结底模的提示裁判和双 T4 计时](qwen-27b-pe/README.md) · [提示工程分支](https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/tree/route/prompt-engineering) |
+| Ternary Bonsai 2 27B | [教师专用 LoRA、动态解包、原生 CUDA](bonsai2-27b/README.md) |
+| 蒸馏与同预算对照 | [监督定义与两套教师／学生](distillation/README.md) |
+
+## Kaggle 计分对照
+
+按 Private Log Loss 从低到高排，本组最低是 **Qwen3.8 9B 硬标签续训的 0.96308**。该版用 4,096 道题的人类投票续训，Bonsai 教师在训练目标中的权重为 0%，提交时只运行 9B。官方前三取竞赛最终 Private 榜，Public 按同一队伍对齐。项目晚提交分数与官方榜分并列对照，官方名次沿用最终榜。 [硬标签回执](distillation/bonsai2-27b/receipts/pilot-hard-submission.json) · [Kaggle 官方榜单](https://www.kaggle.com/competitions/lmsys-chatbot-arena/leaderboard)
+
+| 路线与版本 | 提交编号／官方名次 | Public | Private |
+| --- | --- | ---: | ---: |
+| **[QLoRA (Qwen3.8 9B)]** 硬标签续训 | `59080797` | 0.87666 | **0.96308** |
+| **[QLoRA (Bonsai 2 27B → Qwen3.8 9B)]** 先导 50% 教师 | `59105763` | 0.87561 | 0.96343 |
+| **[QLoRA (Bonsai 2 27B → Qwen3.8 9B)]** 第四轮 25% 教师，1,280-token 双序 | `59269451` | 0.87758 | 0.96363 |
+| **[QLoRA (Gemma 4 E4B IT + Qwen3.8 9B)]** 25/75 配平单序提速 | `59081277` | 0.87737 | 0.96609 |
+| **[QLoRA (25/75 → Qwen3.8 9B)]** 1,280-token 双序 | `59256044` | 0.87631 | 0.96876 |
+| **[Kaggle]** BlackPearl (no leak) | 官方第 1 | 0.83705 | 0.96898 |
+| **[QLoRA (25/75 → Qwen3.8 9B)]** 1,024-token 双序 | `59197842` | 0.87827 | 0.97083 |
+| **[Kaggle]** [Rist] pref (no leak) | 官方第 2 | 0.83101 | 0.97425 |
+| **[QLoRA (Gemma 4 E4B IT)]** 扩量单模 | `58681505` | 0.89455 | 0.97643 |
+| **[Kaggle]** In The Arena (no leak) | 官方第 3 | 0.84122 | 0.97770 |
+| **[ML+PE (LightGBM + Gemma 4 12B IT)]** 新版 50:50 | `59160558` | 0.97099 | 1.03184 |
+| **[ML (LightGBM)]** 固定平局、条件 A/B 调权 | `58964621` | 1.00450 | 1.05917 |
+| **[PE (Gemma 4 12B IT)]** 零示例＋校准 | `58939834` | 1.01479 | 1.08421 |
+
+本组初版 Qwen3.8 9B 适配器 `4acfef26af` 有公开样例回执。Bonsai 2 27B 本体保留为离线教师，提速试验已停止，本体没有 late submit。表内的两项 Bonsai 蒸馏成绩均来自 9B 学生。 [Qwen3.8 9B 初版回执](qwen-r-9b/receipts/r-original-notebook.json) · [27B 教师与提速](bonsai2-27b/README.md) · [27B 蒸馏对照](distillation/bonsai2-27b/README.md)
 
 ## 数据与评分口径
 
