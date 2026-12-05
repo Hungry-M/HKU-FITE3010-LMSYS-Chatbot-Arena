@@ -1,0 +1,14 @@
+{
+  "instruction": "Predict the human preference between the two responses.",
+  "default_policy": "generic_review",
+  "review_weight": 0.5,
+  "rubrics": {
+    "original": "",
+    "requirements": "Check which response best fulfills the user's request and its explicit constraints.",
+    "material_errors": "Check for errors that materially affect the usefulness of each response.",
+    "code": "Check whether the code would work as requested and handle the stated constraints.",
+    "math": "Check the key reasoning steps and whether the conclusion follows.",
+    "transform": "Check whether each response preserves the source meaning and follows the requested language and format.",
+    "creative": "Check whether each response delivers the requested piece and fits the brief."
+  }
+}

@@ -62,13 +62,16 @@ def _turns(raw: object) -> list[str]:
     return [str(turn) if turn is not None else "" for turn in turns]
 
 
-def _render(turns: list[tuple[str, str, str]], swap: bool = False) -> str:
+def _render(turns: list[tuple[str, str, str]], swap: bool = False, rubric: str = "") -> str:
     turns = [(q, b, a) for q, a, b in turns] if swap else turns
     body = "\n\n".join(
         f"Turn {i}\nQuestion:\n{q}\nResponse A:\n{a}\nResponse B:\n{b}"
         for i, (q, a, b) in enumerate(turns, start=1)
     )
-    return f"Predict the human preference between the two responses.\n\n{body}\n\nPreference:"
+    instruction = "Predict the human preference between the two responses."
+    if rubric:
+        instruction += f"\n{rubric}"
+    return f"{instruction}\n\n{body}\n\nPreference:"
 
 
 def _head_tail(text: str, length: int) -> str:
@@ -92,10 +95,13 @@ class PackedPreference:
 class PreferenceEncoder:
     """Keep the same source spans under both tokenizers and both answer orders."""
 
-    def __init__(self, tokenizer, comparison_tokenizer, max_tokens: int = 1024):
+    def __init__(self, tokenizer, comparison_tokenizer, max_tokens: int = 1024, *, rubrics=("",)):
         self.tokenizer = tokenizer
-        self.tokenizers = (tokenizer, comparison_tokenizer)
+        self.tokenizers = (tokenizer, comparison_tokenizer) if comparison_tokenizer is not None else (tokenizer,)
         self.max_tokens = max_tokens
+        self.rubrics = tuple(dict.fromkeys(rubrics))
+        if not self.rubrics:
+            raise ValueError("At least one rubric must be reserved in the input budget")
 
     @staticmethod
     def _token_ids(tokenizer, text: str) -> list[int]:
@@ -103,16 +109,17 @@ class PreferenceEncoder:
         return [tokenizer.bos_token_id, *ids] if tokenizer.bos_token_id is not None else ids
 
     def _fits(self, turns: list[tuple[str, str, str]]) -> bool:
-        for order in (False, True):
-            text = _render(turns, swap=order)
-            if any(len(self._token_ids(tokenizer, text)) > self.max_tokens for tokenizer in self.tokenizers):
-                return False
-        return True
+        return all(
+            len(self._token_ids(tokenizer, _render(turns, swap=order, rubric=rubric))) <= self.max_tokens
+            for order in (False, True)
+            for rubric in self.rubrics
+            for tokenizer in self.tokenizers
+        )
 
-    def encode(self, prompt: str, a: str, b: str, label: int, *, swap: bool = False) -> PackedPreference:
+    def retain_turns(self, prompt: str, a: str, b: str) -> tuple[list[tuple[str, str, str]], bool]:
         turns = list(zip_longest(_turns(prompt), _turns(a), _turns(b), fillvalue=""))
-        if not turns or label not in range(len(LABEL_COLUMNS)):
-            raise ValueError("A preference row needs turns and an A/B/tie label")
+        if not turns:
+            raise ValueError("A preference row needs turns")
         start = 0
         while start < len(turns) - 1 and not self._fits(turns[start:]):
             start += 1
@@ -137,9 +144,21 @@ class PreferenceEncoder:
                 else:
                     hi = budget - 1
             truncated = True
-        ids = self._token_ids(self.tokenizer, _render(kept, swap=swap))
+        return kept, truncated
+
+    def tokenize(self, turns: list[tuple[str, str, str]], *, swap: bool = False, rubric: str = "") -> list[int]:
+        if rubric not in self.rubrics:
+            raise ValueError("Rubric was not reserved in the shared input budget")
+        ids = self._token_ids(self.tokenizer, _render(turns, swap=swap, rubric=rubric))
         if not ids or len(ids) > self.max_tokens:
             raise ValueError("The shared input template exceeds the token limit")
+        return ids
+
+    def encode(self, prompt: str, a: str, b: str, label: int, *, swap: bool = False) -> PackedPreference:
+        if label not in range(len(LABEL_COLUMNS)):
+            raise ValueError("A preference row needs an A/B/tie label")
+        kept, truncated = self.retain_turns(prompt, a, b)
+        ids = self.tokenize(kept, swap=swap)
         return PackedPreference(ids, (1 - label if swap and label != 2 else label), truncated, len(kept))
 
 

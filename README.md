@@ -13,6 +13,8 @@ The `route/fusion` branch contains the [ML + PE delivery and four-way fusion rep
 > has an exploratory 1.024502 OOF log loss: calibration was fitted and scored
 > on the same OOF predictions.
 
+The [selective-review experiments](reports/agent_selective_review.md) document the order-disagreement Agent, topic prompts, and evidence tools.
+
 ## Project objective
 
 Build a reproducible, well-validated preference model that does more than copy a

@@ -1,0 +1,41 @@
+{
+  "stage": "confirm",
+  "protocol": "660c53bef39a011e410e1a515d00c32f03abf9792f8a06c54dce52dafc12d459",
+  "rows": 512,
+  "scores": {
+    "original": 0.8496254408582882,
+    "material_errors": 0.8468115582614884
+  },
+  "gpu_seconds": [
+    888.9099861600014,
+    1037.5159836230011
+  ],
+  "last_segment_wall_seconds": 632.16444191,
+  "truncated": 42,
+  "candidate": "material_errors",
+  "delta": -0.0028138825967997274,
+  "ci95": [
+    -0.006058514196984523,
+    0.000381178411335359
+  ],
+  "improved": false,
+  "mean_abs_probability_change": 0.008372767373809134,
+  "subsets": {
+    "true_A": {
+      "rows": 191,
+      "delta": 0.00013726137924224304
+    },
+    "true_B": {
+      "rows": 177,
+      "delta": -0.007798360644162281
+    },
+    "true_tie": {
+      "rows": 144,
+      "delta": -0.0006014929095833685
+    },
+    "long": {
+      "rows": 87,
+      "delta": -0.0014535818527512078
+    }
+  }
+}

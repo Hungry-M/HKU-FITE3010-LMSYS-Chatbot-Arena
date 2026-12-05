@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "max_tokens": 1536,
+  "long_answer_chars": 4500,
+  "routing": {
+    "min_probability": 0.55,
+    "min_margin": 0.15,
+    "min_audit_routed": 15,
+    "min_audit_precision": 0.8,
+    "min_specialized_training": 20
+  },
+  "rubrics": {
+    "original": "",
+    "requirements": "Check which response best fulfills the user's request and its explicit constraints.",
+    "material_errors": "Check for errors that materially affect the usefulness of each response.",
+    "code": "Check whether the code would work as requested and handle the stated constraints.",
+    "math": "Check the key reasoning steps and whether the conclusion follows.",
+    "transform": "Check whether each response preserves the source meaning and follows the requested language and format.",
+    "creative": "Check whether each response delivers the requested piece and fits the brief."
+  }
+}
