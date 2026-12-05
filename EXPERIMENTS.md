@@ -25,6 +25,22 @@ scored 1.02507 and 1.00386 weighted development Log Loss. The paired difference
 was −0.02121 [−0.03025, −0.01235]. The latter is the earlier research baseline.
 See the [F2 report and reproduction command](reports/prompt_engineering.md#independent-f2-confirmation-of-tie-only-calibration).
 
+## Selective review on F0
+
+Quan Heng ran these experiments with Arena Qwen 9B, a 1,536-token cap, seed 42,
+and the locked grouped F0 split (30,483 fit and 15,439 validation rows). The
+[reproduction guide](reports/agent_selective_review.md) records the data checksum,
+frozen configuration, code and model assets. The
+[Agent F0 Release](https://github.com/Hungry-M/HKU-FITE3010-LMSYS-Chatbot-Arena/releases/tag/agent-f0-repro-v1)
+pins the delivery commit and carries the source hashes, sample IDs and
+predictions for the historical runs. These runs were scored on F0.
+
+| Run | Date and hardware | Matched F0 log loss | Decision |
+| --- | --- | --- | --- |
+| Short-rubric screen and confirmation | 2026-11-25 to 2026-11-27, two T4s | 192-group screen 0.809394 → 0.806857, then 512-group confirmation 0.849625 → 0.846812 | Keep the original first-pass prompt because the confirmation interval crossed zero. |
+| Order-disagreement reread | 2026-11-27, two T4s | 0.897220 → 0.896577, 1,024 groups (187 reviews) | Enable generic reread in the Agent profile. |
+| Topic prompts and evidence review | 2026-12-01, RTX 4060 Laptop GPU | 0.907357 → 0.905708 on 1,024 general items and 0.814855 → 0.812470 on 55 tool-eligible items | Keep as a diagnostic experiment. General-sample forward time rose 20.4% and the paired interval crossed zero. |
+
 ## Rules
 
 - Add an entry before interpreting a leaderboard score.

@@ -11,6 +11,24 @@ Before merging:
 - record data and split versions;
 - ensure no private paths or credentials remain.
 
+## Selective review experiments
+
+The [reproduction guide](../reports/agent_selective_review.md) covers the inputs,
+locked cohorts, CPU replay and pinned model assets.
+
+| Notebook | Experiment |
+| --- | --- |
+| [evaluate_preference_agent_f0.ipynb](evaluate_preference_agent_f0.ipynb) | Confirm generic reread on 1,024 F0 prompt groups using the order-disagreement gate. |
+| [evaluate_react_f0.ipynb](evaluate_react_f0.ipynb) | Compare topic prompts, evidence review and controls on separate general and tool-eligible samples. |
+| [qwen_r_cross_t4.ipynb](qwen_r_cross_t4.ipynb) | Screen seven short rubrics and confirm one fixed candidate on independent F0 groups. |
+
+The notebooks bundle the code used to freeze each historical run. For a fresh
+lock from the current code, use `scripts/build_agent_kaggle_notebook.py` or
+`scripts/build_react_f0_notebook.py` with `--work` pointing to the corresponding
+prepared run directory. These builders write the new notebook into that
+directory. `scripts/build_qwen_cross_notebook.py` builds the short-rubric
+notebook from the current checkout.
+
 ## LLM fine-tuning notebook standard
 
 The first Qwen and Gemma notebooks should use the same F0 data, training

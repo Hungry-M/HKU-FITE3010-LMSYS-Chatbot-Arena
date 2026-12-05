@@ -1,0 +1,27 @@
+{
+  "rows": 1024,
+  "stage": "confirmation",
+  "reviewed": 187,
+  "review_rate": 0.1826171875,
+  "specialized_reviews": 0,
+  "scores": {
+    "original": 0.8972195145841947,
+    "generic_review": 0.8965772855002785
+  },
+  "comparisons": {
+    "generic_vs_original": {
+      "delta": -0.0006422290839161896,
+      "ci95": [
+        -0.0011775845542290877,
+        -0.00011226332887010883
+      ]
+    }
+  },
+  "selected_policy": "generic_review",
+  "lock_sha256": "10820ac837fc1644a7d71f3c2482cc00cdf19c3ae86aee87c63347d93de3af3c",
+  "topic_status": {
+    "selection_sha256": "86281523edb8078ee9201329d34e171186999ce079b43f25614c34117e42e4d2",
+    "enabled": false,
+    "reason": "no_threshold_met_oof_precision_floor"
+  }
+}

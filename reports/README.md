@@ -12,6 +12,8 @@ The `route/fusion` branch delivers ML + PE and evaluates the four-way blend. The
 - [四路融合交付与总结](four-way-fusion-summary.md)
 - [详细融合实验](fusion.md) · [分组协议](grouping.md) · [工作区证据索引](fusion-evidence.md)
 
+- [Selective review on F0](agent_selective_review.md)
+
 The final report must cover:
 
 - problem and data;
